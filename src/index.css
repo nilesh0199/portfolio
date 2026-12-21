@@ -242,118 +242,84 @@ details.term-accordion[open]::details-content {
   animation: tab-enter 420ms var(--ease-pop) both;
 }
 
-/* Cute minimal pixel-cat animations (two cats strolling continuously along the divider) */
-@keyframes cat-patrol-a {
-  0% {
-    left: 1%;
-    transform: scaleX(1);
-  }
-  47% {
-    left: calc(100% - 34px);
-    transform: scaleX(1);
-  }
-  50% {
-    left: calc(100% - 34px);
-    transform: scaleX(-1);
-  }
-  97% {
-    left: 1%;
-    transform: scaleX(-1);
-  }
-  100% {
-    left: 1%;
-    transform: scaleX(1);
-  }
+/* Smooth minimal vector cat mascot animations (sleeping, peeking, bongo, happy loaf) */
+@keyframes cute-breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.045); }
 }
 
-@keyframes cat-patrol-b {
-  0% {
-    left: calc(100% - 34px);
-    transform: scaleX(-1);
-  }
-  47% {
-    left: 1%;
-    transform: scaleX(-1);
-  }
-  50% {
-    left: 1%;
-    transform: scaleX(1);
-  }
-  97% {
-    left: calc(100% - 34px);
-    transform: scaleX(1);
-  }
-  100% {
-    left: calc(100% - 34px);
-    transform: scaleX(-1);
-  }
+@keyframes cute-tail-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(10deg); }
 }
 
-@keyframes cat-step-a {
-  0%, 49% { transform: translateY(0); }
-  50%, 100% { transform: translateY(-1px); }
+@keyframes cute-blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  93%, 96% { transform: scaleY(0.1); }
 }
 
-@keyframes cat-step-b {
-  0%, 49% { transform: translateY(-1px); }
-  50%, 100% { transform: translateY(0); }
+@keyframes cute-z-float {
+  0% { opacity: 0; transform: translate(0, 3px) scale(0.85); }
+  35% { opacity: 0.85; }
+  100% { opacity: 0; transform: translate(5px, -11px) scale(1.05); }
 }
 
-@keyframes cat-tail-wag {
-  0%, 100% { transform: rotate(-5deg); }
-  50% { transform: rotate(9deg); }
+@keyframes cute-heart {
+  0% { opacity: 0; transform: translateY(4px) scale(0.7); }
+  30% { opacity: 1; transform: translateY(-2px) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-15px) scale(0.95); }
 }
 
-@keyframes cat-blink {
-  0%, 92%, 100% { opacity: 1; }
-  94%, 98% { opacity: 0.15; }
+@keyframes cute-paw-tap {
+  0%, 45%, 100% { transform: translateY(0); }
+  18% { transform: translateY(-3.5px); }
 }
 
-@keyframes cat-hop {
-  0% { transform: translateY(0) scale(1); }
-  35% { transform: translateY(-10px) scale(1.06, 0.96); }
-  70% { transform: translateY(0) scale(0.96, 1.04); }
-  100% { transform: translateY(0) scale(1); }
+@keyframes cute-laptop-glow {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
 }
 
-@keyframes cat-heart {
-  0% { opacity: 0; transform: translate(-50%, 4px) scale(0.7); }
-  25% { opacity: 1; transform: translate(-50%, -2px) scale(1.1); }
-  100% { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
-}
-
-.cat-patrol-a {
-  animation: cat-patrol-a 16s linear infinite;
-}
-
-.cat-patrol-b {
-  animation: cat-patrol-b 23s linear infinite;
-}
-
-.cat-legs-a {
-  animation: cat-step-a 0.36s steps(1, end) infinite;
-}
-
-.cat-legs-b {
-  animation: cat-step-b 0.36s steps(1, end) infinite;
-}
-
-.cat-tail {
+.cute-breathe {
   transform-box: fill-box;
-  transform-origin: bottom right;
-  animation: cat-tail-wag 1.1s ease-in-out infinite;
+  transform-origin: bottom center;
+  animation: cute-breathe 3.6s ease-in-out infinite;
 }
 
-.cat-eyes {
-  animation: cat-blink 4.5s infinite;
+.cute-tail-sway {
+  transform-box: fill-box;
+  transform-origin: bottom left;
+  animation: cute-tail-sway 3.2s ease-in-out infinite;
 }
 
-.cat-hop {
-  animation: cat-hop 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+.cute-blink {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: cute-blink 4.6s ease-in-out infinite;
 }
 
-.cat-heart {
-  animation: cat-heart 0.62s ease-out forwards;
+.cute-z-1 {
+  animation: cute-z-float 2.8s ease-in-out infinite;
+}
+
+.cute-z-2 {
+  animation: cute-z-float 2.8s ease-in-out 1.4s infinite;
+}
+
+.cute-heart {
+  animation: cute-heart 0.85s ease-out forwards;
+}
+
+.cute-paw-l {
+  animation: cute-paw-tap 0.72s ease-in-out infinite;
+}
+
+.cute-paw-r {
+  animation: cute-paw-tap 0.72s ease-in-out 0.36s infinite;
+}
+
+.cute-laptop-dot {
+  animation: cute-laptop-glow 2.2s ease-in-out infinite;
 }
 
 /* Subtle blinking terminal block cursor */
@@ -469,8 +435,15 @@ details.term-accordion[open]::details-content {
   .animate-fade-in-up,
   .section-reveal,
   .tab-enter,
-  .cat-hop,
-  .cat-heart {
+  .cute-breathe,
+  .cute-tail-sway,
+  .cute-blink,
+  .cute-z-1,
+  .cute-z-2,
+  .cute-heart,
+  .cute-paw-l,
+  .cute-paw-r,
+  .cute-laptop-dot {
     animation: none !important;
   }
   details.term-accordion::details-content,

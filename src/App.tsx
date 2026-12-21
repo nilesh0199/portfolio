@@ -22,7 +22,7 @@ import { ProjectModal } from './components/ProjectModal';
 import { ResumeModal } from './components/ResumeModal';
 import { TypedDomain } from './components/TypedDomain';
 import { FloatingTabs, TABS, type TabId } from './components/FloatingTabs';
-import { DividerCats } from './components/DividerCats';
+import { BongoCat, HappyLoafCat, PeekingCat, SleepingCatDivider } from './components/CuteCats';
 import { ThemeToggle, type Theme } from './components/ThemeToggle';
 
 function useKolkataClock(): string {
@@ -274,10 +274,8 @@ export default function App() {
               </div>
             </section>
 
-            {/* Cute strolling pixel cats patrolling continuously across generous air */}
-            <div className="pt-2">
-              <DividerCats />
-            </div>
+            {/* Cozy sleeping loaf cat resting gently along the hairline divider */}
+            <SleepingCatDivider />
 
             {/* Just 2 flagship projects with generous calm spacing */}
             <section className="space-y-6">
@@ -301,7 +299,7 @@ export default function App() {
         {/* PROJECTS — clean 2-column grid of all 6 latest hackathon builds */}
         {activeTab === 'projects' && (
           <div key="projects" className="tab-enter space-y-10">
-            <div className="flex items-end justify-between gap-4 border-b border-zinc-200/80 pb-6 dark:border-zinc-800/70">
+            <div className="relative flex items-end justify-between gap-4 border-b border-zinc-200/80 pb-6 dark:border-zinc-800/70">
               <div>
                 <h1
                   className="text-2xl font-medium tracking-[-0.025em] text-zinc-950 dark:text-zinc-100"
@@ -322,6 +320,8 @@ export default function App() {
                 GitHub
                 <ArrowUpRight className="h-3 w-3" />
               </a>
+              {/* Cute cat peeking over the Projects heading line */}
+              <PeekingCat className="absolute right-16 -bottom-[2px] hidden sm:block" />
             </div>
 
             <ProjectsSection onSelect={setSelectedProject} />
@@ -332,7 +332,7 @@ export default function App() {
         {activeTab === 'activity' && (
           <div key="activity" className="tab-enter space-y-14">
             <section className="space-y-7">
-              <div className="flex items-end justify-between gap-4 border-b border-zinc-200/80 pb-6 dark:border-zinc-800/70">
+              <div className="relative flex items-end justify-between gap-4 border-b border-zinc-200/80 pb-6 dark:border-zinc-800/70">
                 <div>
                   <h1
                     className="text-2xl font-medium tracking-[-0.025em] text-zinc-950 dark:text-zinc-100"
@@ -353,6 +353,8 @@ export default function App() {
                   @{PROFILE.username}
                   <ArrowUpRight className="h-3 w-3" />
                 </a>
+                {/* Tiny bongo coding cat tapping away above the contribution heatmap */}
+                <BongoCat className="pointer-events-none absolute right-28 -bottom-[1px] hidden sm:block" />
               </div>
 
               <ContributionGraph onLiveStats={handleLiveStats} />
@@ -379,7 +381,8 @@ export default function App() {
         {activeTab === 'about' && (
           <div key="about" className="tab-enter space-y-14">
             {/* Bio & quick stats */}
-            <section className="space-y-7 border-b border-zinc-200/80 pb-10 dark:border-zinc-800/70">
+            <section className="relative border-b border-zinc-200/80 pb-14 dark:border-zinc-800/70">
+              <div className="space-y-7">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <img
@@ -436,6 +439,9 @@ export default function App() {
                   </div>
                 ))}
               </div>
+              </div>
+              {/* Happy loaf cat resting gently along the bottom divider with clear space below stats */}
+              <HappyLoafCat className="pointer-events-none absolute right-6 -bottom-[1px] hidden sm:block" />
             </section>
 
             {/* Focus & Currently Exploring */}
