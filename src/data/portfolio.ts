@@ -1,0 +1,586 @@
+export interface ProjectItem {
+  slug: string;
+  title: string;
+  shortLabel: string;
+  tagline: string;
+  summary: string;
+  year: string;
+  language: string;
+  highlight?: string;
+  stack: string[];
+  repoUrl: string;
+  liveUrl?: string;
+  videoUrl?: string;
+  coverImage?: string;
+  featured: boolean;
+  pattern: 'checker' | 'dots' | 'grid' | 'lines';
+  accent: string;
+  motif: string;
+}
+
+export interface EducationItem {
+  id: string;
+  institution: string;
+  credential: string;
+  period: string;
+  location?: string;
+}
+
+export interface TimelineItem {
+  id: string;
+  title: string;
+  role: string;
+  date: string;
+  badge: string;
+  badgeColor: string;
+  summary: string;
+  tags?: string[];
+  url?: string;
+}
+
+export interface CredentialItem {
+  id: string;
+  title: string;
+  issuer: string;
+  date: string;
+  url?: string;
+  featured?: boolean;
+}
+
+export interface EventItem {
+  id: string;
+  title: string;
+  detail: string;
+  date: string;
+}
+
+export interface FocusItem {
+  label: string;
+  value: string;
+}
+
+export interface StackGroup {
+  category: string;
+  items: string[];
+}
+
+export interface NoteItem {
+  title: string;
+  source: string;
+  date: string;
+  url: string;
+  kind: 'article' | 'demo';
+}
+
+export interface SocialLink {
+  id: 'email' | 'github' | 'linkedin' | 'dev';
+  label: string;
+  handle: string;
+  href: string;
+  external: boolean;
+}
+
+export const PROFILE = {
+  name: 'Nilesh H. Thipe',
+  shortName: 'Nilesh Thipe',
+  username: 'nilesh0199',
+  domain: 'nileshterminal.dev',
+  role: 'BCA Student · AI & Backend Builder',
+  location: 'Nagpur, India',
+  timezone: 'Asia/Kolkata',
+  email: '123nilctz@gmail.com',
+  avatarUrl: '/avatar.png',
+  githubUrl: 'https://github.com/nilesh0199',
+  linkedinUrl: 'https://www.linkedin.com/in/nilesh-h-thipe-372291253/',
+  devUrl: 'https://dev.to/nileshthipe',
+  bio: 'Second-year BCA student in Nagpur building AI agents, backend systems, and practical web tools. Focused on cloud, cybersecurity, and shipping fast.',
+  aboutParagraphs: [
+    'I am a second-year BCA student at GH Raisoni University, Nagpur, and an aspiring software developer with a strong interest in cybersecurity, cloud technologies, agentic AI, and problem solving. I enjoy understanding how systems work under the hood and turning rough ideas into working prototypes.',
+    'Across Python, TypeScript/JavaScript, C, C++, SQL, Git, Google Cloud, and AWS, I learn by shipping—actively participating in hackathons, open-source programs, technical workshops, and coding challenges.',
+  ],
+  resumePath: '', // Drop a PDF at public/resume.pdf and set '/resume.pdf' to link it directly
+  version: 'v1.0.0',
+  lastUpdated: 'Dec 21, 2026',
+  fallbackContributions: {
+    total: 652,
+    activeDays: 71,
+    longestStreak: 19,
+  },
+} as const;
+
+export const SOCIALS: SocialLink[] = [
+  {
+    id: 'email',
+    label: 'Email',
+    handle: '123nilctz@gmail.com',
+    href: 'mailto:123nilctz@gmail.com',
+    external: false,
+  },
+  {
+    id: 'github',
+    label: 'GitHub',
+    handle: '@nilesh0199',
+    href: 'https://github.com/nilesh0199',
+    external: true,
+  },
+  {
+    id: 'linkedin',
+    label: 'LinkedIn',
+    handle: 'nilesh-h-thipe',
+    href: 'https://www.linkedin.com/in/nilesh-h-thipe-372291253/',
+    external: true,
+  },
+  {
+    id: 'dev',
+    label: 'DEV',
+    handle: '@nileshthipe',
+    href: 'https://dev.to/nileshthipe',
+    external: true,
+  },
+];
+
+export const PROJECTS: ProjectItem[] = [
+  {
+    slug: 'clearhale',
+    title: 'ClearHale',
+    shortLabel: 'CLEARHALE',
+    tagline: 'Hyperlocal air quality & smog protection.',
+    summary:
+      "India's winter smog guide combining OpenAQ v3 live readings, CPCB breakpoint modeling, and CADR-based indoor air protection guidance. Scored 97.19/100 in Hack2Skill PromptWars Challenge 6.",
+    year: 'Dec 2026',
+    language: 'TypeScript',
+    highlight: '97.19/100 · PromptWars #6',
+    stack: ['TypeScript', 'Next.js', 'OpenAQ v3', 'CPCB', 'CADR'],
+    repoUrl: 'https://github.com/nilesh0199/ClearHale',
+    liveUrl: 'https://clearhale-vercel.vercel.app/',
+    videoUrl: 'https://www.youtube.com/watch?v=lGcJ2hVKRLY',
+    featured: true,
+    pattern: 'dots',
+    accent: '#22c55e',
+    motif: 'AQI · PM2.5',
+  },
+  {
+    slug: 'winter-hacks',
+    title: 'Secret Santa, Sorted',
+    shortLabel: 'SANTA.SH',
+    tagline: 'Constraint-aware, organizer-blind gift exchange.',
+    summary:
+      'Built with Team Bugging Bad for WeMakeDevs × AWS Winter Hacks. Enforces pairing exclusions and keeps assignments blind even from the organizer, deployed on AWS ECS.',
+    year: 'Dec 2026',
+    language: 'TypeScript',
+    highlight: 'WeMakeDevs × AWS',
+    stack: ['Next.js 15', 'TypeScript', 'AWS ECS'],
+    repoUrl: 'https://github.com/nilesh0199/winter-hacks',
+    liveUrl: 'https://se-fa4a1739adc3467198c1d7e12df6b227.ecs.ap-southeast-2.on.aws',
+    videoUrl: 'https://www.youtube.com/watch?v=2oOvU4MXZXw',
+    featured: true,
+    pattern: 'checker',
+    accent: '#38bdf8',
+    motif: 'BUGGING BAD',
+  },
+  {
+    slug: 'metromarg',
+    title: 'MetroMarg',
+    shortLabel: 'METROMARG',
+    tagline: 'Graph-powered Delhi Metro closure agent.',
+    summary:
+      'Solo Graph Hacks Track 1 entry using FalkorDB and Gemini to model Delhi Metro station closures, surface alternate routes toward Jantar Mantar, and expose the underlying Cypher queries.',
+    year: 'Nov 2026',
+    language: 'Python',
+    highlight: 'Graph Hacks · FalkorDB',
+    stack: ['Python', 'FalkorDB', 'Gemini', 'Cypher'],
+    repoUrl: 'https://github.com/nilesh0199/MetroMarg-GraphHacks-2026',
+    liveUrl: 'https://metromarg-graphhacks-2026.onrender.com/',
+    videoUrl: 'https://youtu.be/gkXa_tMcAOI',
+    coverImage: '/projects/metromarg.jpg',
+    featured: true,
+    pattern: 'lines',
+    accent: '#f59e0b',
+    motif: 'CYPHER GRAPH',
+  },
+  {
+    slug: 'aayojan-ace',
+    title: 'Aayojan Ace',
+    shortLabel: 'AAYOJAN',
+    tagline: 'Culture-aware adaptive event planner.',
+    summary:
+      'Event orchestration platform for PromptWars Virtual Challenge 5 that dynamically re-plans schedules around budget or timeline changes.',
+    year: 'Nov 2026',
+    language: 'TypeScript',
+    highlight: 'PromptWars #5',
+    stack: ['Next.js', 'TypeScript', 'Gemini', 'Firebase'],
+    repoUrl: 'https://github.com/nilesh0199/ayojan_ace_promptwars_virtual_challenge5',
+    liveUrl: 'https://ayojan-ace.vercel.app/',
+    videoUrl: 'https://youtu.be/MADncJBkCgo',
+    coverImage: '/projects/aayojan-ace-hero.png',
+    featured: true,
+    pattern: 'checker',
+    accent: '#34d399',
+    motif: 'EVENT AI',
+  },
+  {
+    slug: 'offerclara',
+    title: 'OfferClara',
+    shortLabel: 'OFFERCLARA',
+    tagline: 'Privacy-first job offer red-flag checker.',
+    summary:
+      'Zero-sign-in assistant built for No Hands: The Wispr Challenge (WeMakeDevs × Wispr Flow). Flags suspicious internship fees or clauses while masking personal details client-side before AI analysis.',
+    year: 'Oct 2026',
+    language: 'TypeScript',
+    highlight: 'Wispr Flow × WeMakeDevs',
+    stack: ['TypeScript', 'Client-side Masking', 'AI Review'],
+    repoUrl: 'https://github.com/nilesh0199/OfferClara-WisprFlow-Hackathon',
+    liveUrl: 'https://offerclara-wisprflow.vercel.app/',
+    videoUrl: 'https://youtu.be/uXINb5E6vwg',
+    coverImage: '/projects/offerclara-hero.png',
+    featured: true,
+    pattern: 'grid',
+    accent: '#a78bfa',
+    motif: 'NO SIGN-IN',
+  },
+  {
+    slug: 'labellens',
+    title: 'LabelLens',
+    shortLabel: 'LABELLENS',
+    tagline: 'Legal Metrology compliance scanner (SIH).',
+    summary:
+      'Smart India Hackathon 2026 (SIH26034) enforcement platform checking Indian packaged commodity labels with OCR and structured AI validation.',
+    year: 'Sep 2026',
+    language: 'JavaScript',
+    highlight: 'SIH26034',
+    stack: ['Next.js', 'Supabase', 'Cloud Vision', 'Gemini'],
+    repoUrl: 'https://github.com/nilesh0199/LabelLens',
+    videoUrl: 'https://www.youtube.com/watch?v=ipgaAOk-3Lc',
+    featured: true,
+    pattern: 'dots',
+    accent: '#fb7185',
+    motif: 'SIH 2026',
+  },
+];
+
+export const EDUCATION: EducationItem[] = [
+  {
+    id: 'ghru',
+    institution: 'GH Raisoni University',
+    credential: 'Bachelor of Computer Applications',
+    period: 'Jul 2025 – May 2028',
+    location: 'Nagpur',
+  },
+  {
+    id: 'sprsjc',
+    institution: 'Shri Prabhu Ramchandra Science Jr College',
+    credential: 'Higher Secondary (Science)',
+    period: '2023 – 2025',
+  },
+  {
+    id: 'avn',
+    institution: 'Ambuja Vidya Niketan, Upparwahi',
+    credential: 'Schooling',
+    period: '2010 – 2023',
+  },
+];
+
+export const TIMELINE: TimelineItem[] = [
+  {
+    id: 'nvidia-6g',
+    title: 'NVIDIA 6G Developer Program',
+    role: 'Program Member · AI & Wireless Networks',
+    date: 'Dec 2026',
+    badge: 'NV',
+    badgeColor: '#84cc16',
+    summary:
+      'Accepted into the NVIDIA 6G Developer Program to explore AI-native wireless technologies and intelligent networking.',
+    tags: ['AI', '6G', 'Networking'],
+  },
+  {
+    id: 'clearhale-pw6',
+    title: 'PromptWars Challenge 6',
+    role: 'ClearHale · 97.19/100',
+    date: 'Dec 2026',
+    badge: 'CH',
+    badgeColor: '#22c55e',
+    summary:
+      'Built ClearHale for Hack2Skill PromptWars Challenge 6, delivering hyperlocal air-quality intelligence backed by OpenAQ v3, Open-Meteo, Groq, and Gemini.',
+    tags: ['TypeScript', 'OpenAQ v3', 'Gemini'],
+    url: 'https://github.com/nilesh0199/ClearHale',
+  },
+  {
+    id: 'winter-hacks',
+    title: 'WeMakeDevs × AWS Winter Hacks',
+    role: 'Team Bugging Bad · Secret Santa, Sorted',
+    date: 'Dec 2026',
+    badge: 'WH',
+    badgeColor: '#38bdf8',
+    summary:
+      'Shipped a constraint-aware, organizer-blind gift exchange platform in Next.js 15 deployed on AWS ECS.',
+    tags: ['Next.js 15', 'AWS ECS'],
+    url: 'https://github.com/nilesh0199/winter-hacks',
+  },
+  {
+    id: 'promptwars-offline',
+    title: 'PromptWars — Build with AI (SVPCET)',
+    role: 'Top 50 · 90.28/100 · Perspectra',
+    date: 'Oct 2026',
+    badge: 'PW',
+    badgeColor: '#c084fc',
+    summary:
+      'Invite-only 3-hour offline hackathon (400+ registrations, 200 shortlisted) by Hack2skill & GDG Cloud Nagpur. Built Perspectra solo.',
+    tags: ['TypeScript', 'AI Reasoning'],
+    url: 'https://github.com/nilesh0199/nileshthipe_promptwars',
+  },
+  {
+    id: 'sih-2026',
+    title: 'Smart India Hackathon 2026',
+    role: 'Top 60 Shortlisted · SIH26034 · LabelLens',
+    date: 'Sep 2026',
+    badge: 'SI',
+    badgeColor: '#fb7185',
+    summary:
+      'Shortlisted in Top 60 at the GHRSTU internal hackathon with LabelLens — a Legal Metrology compliance checker built with Next.js, Supabase, Cloud Vision, and Gemini.',
+    tags: ['Next.js', 'Supabase', 'Cloud Vision'],
+    url: 'https://github.com/nilesh0199/LabelLens',
+  },
+  {
+    id: 'cloud-arcade',
+    title: 'Google Cloud Arcade',
+    role: 'Legend Tier · 121 Arcade Points',
+    date: 'Aug 2026',
+    badge: 'GC',
+    badgeColor: '#34d399',
+    summary:
+      'Completed hands-on cloud labs across compute, IAM, Kubernetes, and GenAI on Google Cloud to reach Legend Tier (121 points).',
+    tags: ['Google Cloud', 'Labs'],
+  },
+  {
+    id: 'gssoc-2026',
+    title: 'GirlScript Summer of Code (GSSoC 2026)',
+    role: 'Open-Source Contributor',
+    date: 'May–Aug 2026',
+    badge: 'GS',
+    badgeColor: '#fb923c',
+    summary:
+      'Contributed to real-world open-source repositories through issue solving, pull requests, and collaborative development.',
+    tags: ['Open Source', 'Git', 'PRs'],
+  },
+  {
+    id: 'techkrunch-2026',
+    title: 'TechKrunch 2026 — Brain Bytes Quiz',
+    role: '1st Place (Solo) · GHRCEMN Nagpur',
+    date: 'Apr 2026',
+    badge: 'TK',
+    badgeColor: '#facc15',
+    summary:
+      'Competed solo across 3 rounds (MCQs, flash code, rapid fire) covering Programming, OS, DSA, and DBMS to win 1st place and cash prize against senior teams.',
+    tags: ['DSA', 'OS', 'DBMS'],
+  },
+  {
+    id: 'technoquest-2026',
+    title: 'Technoquest 2026',
+    role: '2nd Place · 30+ Teams · GHRSTU',
+    date: 'Feb 2026',
+    badge: 'TQ',
+    badgeColor: '#f59e0b',
+    summary:
+      'Placement-style BCA department competition spanning coding, aptitude, error analysis, and tech quiz against seniors and 30+ teams.',
+    tags: ['Coding', 'Problem Solving'],
+  },
+];
+
+export const FOCUS_AREAS: FocusItem[] = [
+  { label: 'Core focus', value: 'Backend engineering, agentic AI & cloud infrastructure' },
+  { label: 'Exploring', value: 'DSA in Python, PostgreSQL/Supabase, Linux internals & web security' },
+  { label: 'Programs', value: 'NVIDIA 6G Dev Program, Google Cloud Arcade (Legend), GSSoC ’26' },
+  { label: 'Open to', value: 'Hackathons, internships, AI tools & open-source collaboration' },
+];
+
+export const EVENTS: EventItem[] = [
+  {
+    id: 'acdngp26',
+    title: 'AWS Community Day Nagpur 2026',
+    detail: 'Persistent Systems · AWS User Group Nagpur',
+    date: 'Sep 2026',
+  },
+  {
+    id: 'bisag-n',
+    title: 'Industrial Visit — BISAG-N, Gandhinagar',
+    detail: 'Space applications, AI & geo-informatics sessions',
+    date: 'Sep 2026',
+  },
+  {
+    id: 'einfochips',
+    title: 'Industrial Visit — eInfochips, Ahmedabad',
+    detail: 'DevOps & end-to-end engineering exposure',
+    date: '2026',
+  },
+  {
+    id: 'aws-lambda',
+    title: 'Serverless Applications with AWS Lambda',
+    detail: 'Session by AWS Student Builder Group IGDTUW',
+    date: '2026',
+  },
+  {
+    id: 'devfest-2025',
+    title: 'Google DevFest Nagpur 2025',
+    detail: 'Think Track · GenAI, AI agents & on-device inference',
+    date: 'Dec 2025',
+  },
+];
+
+export const CREDENTIALS: CredentialItem[] = [
+  {
+    id: 'tcs-cyber',
+    title: 'Tata Cybersecurity Analyst Job Simulation',
+    issuer: 'Forage',
+    date: 'Jun 2026',
+    url: 'https://www.theforage.com/completion-certificates/ifobHAoMjQs9s6bKS/gmf3ypEXBj2wvfQWC_ifobHAoMjQs9s6bKS_68e268adaf8a91203cc9670a_1781520990410_completion_certificate.pdf',
+    featured: true,
+  },
+  {
+    id: 'geekstreak60',
+    title: '60 Day POTD Challenge (#GeekStreak60)',
+    issuer: 'GeeksforGeeks × NPCI',
+    date: 'May 2026',
+    featured: true,
+  },
+  {
+    id: 'genai-academy',
+    title: 'Google Cloud Gen AI Academy (APAC Cohort 1)',
+    issuer: 'Hack2skill',
+    date: 'Apr 2026',
+    url: 'https://certificate.hack2skill.com/verify/2026H2S04GCGENAIAPACC1-P01902',
+    featured: true,
+  },
+  {
+    id: 'aws-kdkce',
+    title: 'Local Code to Live URL — AWS Workshop',
+    issuer: 'GFG KDKCE × AWS UG Nagpur',
+    date: 'Mar 2026',
+    featured: true,
+  },
+  {
+    id: 'sql-letsupgrade',
+    title: 'Advanced SQL Set Operations Essentials',
+    issuer: 'LetsUpgrade',
+    date: 'Feb 2026',
+    url: 'https://verify.letsupgrade.in/certificate/LUESOFEB12623',
+  },
+  {
+    id: 'git-letsupgrade',
+    title: 'Git & GitHub Bootcamp',
+    issuer: 'LetsUpgrade',
+    date: 'Feb 2026',
+    url: 'https://verify.letsupgrade.in/certificate/LUEGGFEB126136',
+  },
+  {
+    id: 'be10x-ai',
+    title: 'AI Tools Workshop',
+    issuer: 'Be10x',
+    date: 'Feb 2026',
+    url: 'https://certx.in/certificate/0270772f-3809-4400-b29b-1e1c61cd09971024855',
+  },
+  {
+    id: 'copilot-wilco',
+    title: 'GitHub Copilot Prompt Quest',
+    issuer: 'Wilco',
+    date: 'Jan 2026',
+  },
+  {
+    id: 'devfest-ngp',
+    title: 'Google DevFest Nagpur 2025 — Attendee',
+    issuer: 'GDG Nagpur',
+    date: 'Dec 2025',
+  },
+  {
+    id: 'devfest-gdg',
+    title: 'Google DevFest 2025 — Attendee',
+    issuer: 'Google Developers Group',
+    date: 'Dec 2025',
+  },
+];
+
+export const STACK: StackGroup[] = [
+  { category: 'languages', items: ['TypeScript', 'JavaScript', 'Python', 'C', 'C++', 'SQL'] },
+  { category: 'web', items: ['React', 'Next.js', 'Node.js', 'Express', 'Vite', 'Tailwind'] },
+  { category: 'ai / agents', items: ['Gemini', 'Google ADK', 'Groq', 'FalkorDB', 'Prompt Eng'] },
+  { category: 'cloud / db', items: ['Google Cloud', 'AWS', 'Supabase', 'Firebase', 'MongoDB'] },
+  { category: 'tools', items: ['Git', 'GitHub', 'Linux', 'Vercel', 'Render'] },
+];
+
+export const NOTES: NoteItem[] = [
+  {
+    title: 'Before you pay for that internship: building OfferClara with Wispr Flow',
+    source: 'dev.to',
+    date: 'Oct 2026',
+    url: 'https://dev.to/nileshthipe/before-you-pay-for-that-internship-building-offerclara-with-wispr-flow-no-2n3e',
+    kind: 'article',
+  },
+  {
+    title: 'Secret Santa, Sorted — Winter Hacks walkthrough',
+    source: 'youtube',
+    date: 'Dec 2026',
+    url: 'https://www.youtube.com/watch?v=2oOvU4MXZXw',
+    kind: 'demo',
+  },
+  {
+    title: 'ClearHale — clean air intelligence demo',
+    source: 'youtube',
+    date: 'Dec 2026',
+    url: 'https://www.youtube.com/watch?v=lGcJ2hVKRLY',
+    kind: 'demo',
+  },
+  {
+    title: 'MetroMarg — FalkorDB + Gemini graph routing demo',
+    source: 'youtube',
+    date: 'Nov 2026',
+    url: 'https://youtu.be/gkXa_tMcAOI',
+    kind: 'demo',
+  },
+];
+
+export const FALLBACK_RECENT_REPOS = [
+  {
+    name: 'winter-hacks',
+    description: 'Constraint-aware, organizer-blind Secret Santa platform',
+    language: 'TypeScript',
+    updatedAt: 'Dec 21, 2026',
+    url: 'https://github.com/nilesh0199/winter-hacks',
+  },
+  {
+    name: 'ClearHale',
+    description: "Your family's guide to India's winter smog",
+    language: 'TypeScript',
+    updatedAt: 'Dec 11, 2026',
+    url: 'https://github.com/nilesh0199/ClearHale',
+  },
+  {
+    name: 'ClearHale-Vaayu-Scaler-x-WisprFlow',
+    description: 'Voice-first clean air intelligence for Bharat',
+    language: 'TypeScript',
+    updatedAt: 'Dec 7, 2026',
+    url: 'https://github.com/nilesh0199/ClearHale-Vaayu-Scaler-x-WisprFlow',
+  },
+  {
+    name: 'Internship-Task',
+    description: 'Daybook Mail — AI inbox triage desk',
+    language: 'JavaScript',
+    updatedAt: 'Nov 21, 2026',
+    url: 'https://github.com/nilesh0199/Internship-Task',
+  },
+  {
+    name: 'MetroMarg-GraphHacks-2026',
+    description: 'Graph-powered Delhi Metro closure agent',
+    language: 'Python',
+    updatedAt: 'Nov 10, 2026',
+    url: 'https://github.com/nilesh0199/MetroMarg-GraphHacks-2026',
+  },
+];
+
+export const LANG_COLORS: Record<string, string> = {
+  TypeScript: '#3178c6',
+  JavaScript: '#f1e05a',
+  Python: '#3572a5',
+  HTML: '#e34c26',
+  CSS: '#a855f7',
+  C: '#9ca3af',
+  'C++': '#f34b7d',
+};

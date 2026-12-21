@@ -1,0 +1,715 @@
+import { useCallback, useEffect, useState } from 'react';
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, Copy, Terminal } from 'lucide-react';
+import {
+  CREDENTIALS,
+  EDUCATION,
+  EVENTS,
+  FALLBACK_RECENT_REPOS,
+  FOCUS_AREAS,
+  NOTES,
+  PROFILE,
+  PROJECTS,
+  SOCIALS,
+  STACK,
+  TIMELINE,
+  type ProjectItem,
+} from './data/portfolio';
+import { ContributionGraph, type RepoSummary } from './components/ContributionGraph';
+import { ProjectsSection } from './components/ProjectsSection';
+import { SocialsDock } from './components/SocialsDock';
+import { TerminalModal } from './components/TerminalModal';
+import { ProjectModal } from './components/ProjectModal';
+import { ResumeModal } from './components/ResumeModal';
+import { TypedDomain } from './components/TypedDomain';
+import { FloatingTabs, TABS, type TabId } from './components/FloatingTabs';
+import { DividerCats } from './components/DividerCats';
+import { ThemeToggle, type Theme } from './components/ThemeToggle';
+
+function useKolkataClock(): string {
+  const format = () =>
+    new Date().toLocaleTimeString('en-IN', {
+      timeZone: PROFILE.timezone,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+
+  const [time, setTime] = useState(format);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setTime(format()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return `${time} IST`;
+}
+
+function getInitialTab(): TabId {
+  if (typeof window === 'undefined') return 'home';
+  const hash = window.location.hash.replace('#', '').toLowerCase();
+  return TABS.some((t) => t.id === hash) ? (hash as TabId) : 'home';
+}
+
+function getInitialTheme(): Theme {
+  if (typeof document === 'undefined') return 'dark';
+  return document.documentElement.classList.contains('light') ? 'light' : 'dark';
+}
+
+export default function App() {
+  const clock = useKolkataClock();
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [activeTab, setActiveTab] = useState<TabId>(getInitialTab);
+  const [terminalOpen, setTerminalOpen] = useState(false);
+  const [resumeOpen, setResumeOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [showAllCreds, setShowAllCreds] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [liveStats, setLiveStats] = useState<{
+    total: number;
+    streak: number;
+    isLive: boolean;
+    repos: RepoSummary[];
+  }>({
+    total: PROFILE.fallbackContributions.total,
+    streak: PROFILE.fallbackContributions.longestStreak,
+    isLive: false,
+    repos: FALLBACK_RECENT_REPOS,
+  });
+
+  const handleLiveStats = useCallback(
+    (stats: { total: number; streak: number; isLive: boolean; repos: RepoSummary[] }) => {
+      setLiveStats(stats);
+    },
+    [],
+  );
+
+  const selectTab = (id: TabId) => {
+    setActiveTab(id);
+    if (window.location.hash !== `#${id}`) {
+      window.history.replaceState(null, '', id === 'home' ? window.location.pathname : `#${id}`);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Sync browser back/forward hash navigation
+  useEffect(() => {
+    const onHash = () => setActiveTab(getInitialTab());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  // Lock background scroll while any overlay modal is open
+  useEffect(() => {
+    const anyModalOpen = terminalOpen || resumeOpen || selectedProject !== null;
+    if (!anyModalOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [terminalOpen, resumeOpen, selectedProject]);
+
+  // Global keyboard shortcuts: Cmd/Ctrl+K or '/' opens the interactive terminal
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable);
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setTerminalOpen((prev) => !prev);
+      } else if (e.key === '/' && !isTyping && !terminalOpen && !selectedProject && !resumeOpen) {
+        e.preventDefault();
+        setTerminalOpen(true);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [terminalOpen, selectedProject, resumeOpen]);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email);
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      window.location.href = `mailto:${PROFILE.email}`;
+    }
+  };
+
+  const handleSelectProjectSlug = (slug: string) => {
+    const found = PROJECTS.find((p) => p.slug === slug);
+    if (found) setSelectedProject(found);
+  };
+
+  const mainWidth = activeTab === 'home' ? 'max-w-[740px]' : 'max-w-[680px]';
+
+  return (
+    <div className="min-h-screen bg-[#f7f7f4]/80 text-zinc-900 dark:bg-[#09090b]/85 dark:text-zinc-200">
+      {/* Top chrome: typed domain (left) | floating frosted sliding tabs (center) | theme toggle + ⌘K (right) */}
+      <header className="no-print sticky top-0 z-30 border-b border-transparent bg-[#f7f7f4]/72 backdrop-blur-md dark:bg-[#09090b]/65">
+        <div className="mx-auto grid max-w-[1160px] grid-cols-[1fr_auto] items-center gap-y-2.5 px-5 py-4 text-xs md:grid-cols-[1fr_auto_1fr] lg:px-8">
+          <div className="justify-self-start md:col-start-1 md:row-start-1">
+            <TypedDomain text={PROFILE.domain} />
+          </div>
+
+          {/* Sliding frosted tabs — dead-center on md+, centered row below on mobile */}
+          <div className="col-span-2 row-start-2 justify-self-center md:col-span-1 md:col-start-2 md:row-start-1">
+            <FloatingTabs active={activeTab} onChange={selectTab} />
+          </div>
+
+          <div className="flex items-center gap-2 justify-self-end md:col-start-3 md:row-start-1">
+            <ThemeToggle theme={theme} onChange={setTheme} />
+            <button
+              type="button"
+              onClick={() => setTerminalOpen(true)}
+              className="pressable inline-flex h-[28px] cursor-pointer items-center gap-1.5 rounded-md border border-zinc-300/80 bg-white/80 px-2 text-[11px] text-zinc-600 shadow-xs hover:border-zinc-400 hover:bg-white hover:text-zinc-950 dark:border-zinc-800/90 dark:bg-zinc-900/50 dark:text-zinc-400 dark:shadow-none dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+              aria-label="Open interactive terminal"
+            >
+              <Terminal className="h-3 w-3 text-emerald-600 dark:text-emerald-500" />
+              <span className="hidden sm:inline">terminal</span>
+              <kbd className="rounded bg-zinc-200/80 px-1 py-0.2 text-[10px] text-zinc-600 dark:bg-zinc-800/80 dark:text-zinc-400">
+                ⌘K
+              </kbd>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main
+        className={`no-print mx-auto px-5 pb-36 sm:pb-44 ${mainWidth} ${
+          activeTab === 'home' ? 'pt-14 sm:pt-20' : 'pt-10 sm:pt-14'
+        }`}
+      >
+        {/* HOME — rich, unhurried, gallery-calm editorial space */}
+        {activeTab === 'home' && (
+          <div key="home" className="tab-enter space-y-12 sm:space-y-16">
+            {/* Airy hero with crisp LinkedIn portrait */}
+            <section className="space-y-7">
+              <div className="flex items-center gap-4">
+                <div className="relative shrink-0">
+                  <img
+                    src={PROFILE.avatarUrl}
+                    alt={PROFILE.name}
+                    width={64}
+                    height={64}
+                    decoding="sync"
+                    fetchPriority="high"
+                    className="h-[64px] w-[64px] rounded-2xl bg-white object-cover object-top ring-1 ring-zinc-900/10 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.16)] dark:ring-white/15 dark:shadow-[0_10px_28px_-8px_rgba(0,0,0,0.75)]"
+                  />
+                  <span
+                    title="Available"
+                    aria-hidden="true"
+                    className="absolute -right-0.5 -bottom-0.5 h-3.5 w-3.5 rounded-full border-2 border-[#f7f7f4] bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)] dark:border-[#09090b]"
+                  />
+                </div>
+                <div>
+                  <h1
+                    className="text-[15px] font-semibold tracking-[-0.02em] text-zinc-900 dark:text-zinc-100"
+                    style={{ fontFamily: 'var(--font-sans)' }}
+                  >
+                    {PROFILE.name}
+                  </h1>
+                  <p className="mt-0.5 text-[11px] text-zinc-500 tabular-nums">
+                    {PROFILE.location} <span className="mx-1.5 text-zinc-300 dark:text-zinc-700">·</span> {clock}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <h2
+                  className="max-w-[24ch] text-[30px] font-medium leading-[1.14] tracking-[-0.035em] text-zinc-950 sm:text-[38px] dark:text-zinc-100"
+                  style={{ fontFamily: 'var(--font-sans)' }}
+                >
+                  I build AI agents, backend systems, and hackathon software.
+                </h2>
+                <p className="text-xs leading-6 text-zinc-600 dark:text-zinc-400">
+                  2nd-year BCA @ GH Raisoni · 1st TechKrunch · PromptWars 97.19 · GSSoC ’26
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-xs">
+                {PROFILE.resumePath ? (
+                  <a
+                    href={PROFILE.resumePath}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pressable inline-flex items-center gap-1 font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 hover:text-emerald-700 hover:decoration-emerald-500/50 dark:font-normal dark:text-zinc-200 dark:decoration-zinc-700 dark:hover:text-emerald-400"
+                  >
+                    Resume
+                    <ArrowUpRight className="h-3 w-3 text-zinc-400 dark:text-zinc-500" />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setResumeOpen(true)}
+                    className="pressable inline-flex cursor-pointer items-center gap-1 font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 hover:text-emerald-700 hover:decoration-emerald-500/50 dark:font-normal dark:text-zinc-200 dark:decoration-zinc-700 dark:hover:text-emerald-400"
+                  >
+                    Resume
+                    <ArrowUpRight className="h-3 w-3 text-zinc-400 dark:text-zinc-500" />
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  className="pressable inline-flex cursor-pointer items-center gap-1.5 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+                >
+                  {copiedEmail ? (
+                    <>
+                      <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                      <span className="text-emerald-600 dark:text-emerald-400">Copied email</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3 text-zinc-400 dark:text-zinc-600" />
+                      <span>{PROFILE.email}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </section>
+
+            {/* Cute strolling pixel cats patrolling continuously across generous air */}
+            <div className="pt-2">
+              <DividerCats />
+            </div>
+
+            {/* Just 2 flagship projects with generous calm spacing */}
+            <section className="space-y-6">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-zinc-500">Selected work</span>
+                <button
+                  type="button"
+                  onClick={() => selectTab('projects')}
+                  className="pressable inline-flex cursor-pointer items-center gap-1 text-zinc-600 hover:text-emerald-700 dark:text-zinc-400 dark:hover:text-emerald-400"
+                >
+                  All {PROJECTS.length} projects
+                  <ArrowRight className="h-3 w-3" />
+                </button>
+              </div>
+
+              <ProjectsSection limit={2} onSelect={setSelectedProject} />
+            </section>
+          </div>
+        )}
+
+        {/* PROJECTS — clean 2-column grid of all 6 latest hackathon builds */}
+        {activeTab === 'projects' && (
+          <div key="projects" className="tab-enter space-y-10">
+            <div className="flex items-end justify-between gap-4 border-b border-zinc-200/80 pb-6 dark:border-zinc-800/70">
+              <div>
+                <h1
+                  className="text-2xl font-medium tracking-[-0.025em] text-zinc-950 dark:text-zinc-100"
+                  style={{ fontFamily: 'var(--font-sans)' }}
+                >
+                  Projects
+                </h1>
+                <p className="mt-1.5 text-xs text-zinc-500">
+                  {PROJECTS.length} latest hackathon builds · click any card for details.
+                </p>
+              </div>
+              <a
+                href={`${PROFILE.githubUrl}?tab=repositories`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pressable inline-flex shrink-0 items-center gap-1 text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+              >
+                GitHub
+                <ArrowUpRight className="h-3 w-3" />
+              </a>
+            </div>
+
+            <ProjectsSection onSelect={setSelectedProject} />
+          </div>
+        )}
+
+        {/* ACTIVITY — live GitHub contribution heatmap, recent repos & stack */}
+        {activeTab === 'activity' && (
+          <div key="activity" className="tab-enter space-y-14">
+            <section className="space-y-7">
+              <div className="flex items-end justify-between gap-4 border-b border-zinc-200/80 pb-6 dark:border-zinc-800/70">
+                <div>
+                  <h1
+                    className="text-2xl font-medium tracking-[-0.025em] text-zinc-950 dark:text-zinc-100"
+                    style={{ fontFamily: 'var(--font-sans)' }}
+                  >
+                    Activity
+                  </h1>
+                  <p className="mt-1.5 text-xs text-zinc-500">
+                    Live GitHub contributions and latest pushed repositories.
+                  </p>
+                </div>
+                <a
+                  href={PROFILE.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pressable inline-flex shrink-0 items-center gap-1 text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+                >
+                  @{PROFILE.username}
+                  <ArrowUpRight className="h-3 w-3" />
+                </a>
+              </div>
+
+              <ContributionGraph onLiveStats={handleLiveStats} />
+            </section>
+
+            <section className="space-y-5 border-t border-zinc-200/80 pt-12 dark:border-zinc-800/70">
+              <h2 className="text-xs text-zinc-500">Stack</h2>
+              <dl className="divide-y divide-zinc-200/70 text-xs dark:divide-zinc-800/50">
+                {STACK.map((group) => (
+                  <div
+                    key={group.category}
+                    className="grid grid-cols-[100px_1fr] gap-4 py-3 first:pt-0 last:pb-0 sm:grid-cols-[120px_1fr]"
+                  >
+                    <dt className="text-zinc-500">{group.category}</dt>
+                    <dd className="text-zinc-800 dark:text-zinc-300">{group.items.join(', ')}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          </div>
+        )}
+
+        {/* ABOUT — full verified story, focus, education, achievements, events & certifications */}
+        {activeTab === 'about' && (
+          <div key="about" className="tab-enter space-y-14">
+            {/* Bio & quick stats */}
+            <section className="space-y-7 border-b border-zinc-200/80 pb-10 dark:border-zinc-800/70">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <img
+                    src={PROFILE.avatarUrl}
+                    alt={PROFILE.name}
+                    width={52}
+                    height={52}
+                    className="h-[52px] w-[52px] rounded-xl bg-white object-cover object-top ring-1 ring-zinc-900/10 shadow-sm dark:ring-white/15 dark:shadow-none"
+                  />
+                  <div>
+                    <h1
+                      className="text-xl font-medium tracking-[-0.02em] text-zinc-950 dark:text-zinc-100"
+                      style={{ fontFamily: 'var(--font-sans)' }}
+                    >
+                      {PROFILE.name}
+                    </h1>
+                    <p className="mt-0.5 text-[11px] text-zinc-500">
+                      {PROFILE.role} · {PROFILE.location}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setResumeOpen(true)}
+                  className="pressable inline-flex shrink-0 cursor-pointer items-center gap-1 pt-1 text-xs font-medium text-emerald-700 hover:text-emerald-600 dark:font-normal dark:text-emerald-400 dark:hover:text-emerald-300"
+                >
+                  Resume
+                  <ArrowUpRight className="h-3 w-3" />
+                </button>
+              </div>
+
+              <div className="space-y-3.5 text-xs leading-6 text-zinc-600 dark:text-zinc-400">
+                {PROFILE.aboutParagraphs.map((para, idx) => (
+                  <p key={idx}>{para}</p>
+                ))}
+              </div>
+
+              {/* Compact verified stats strip */}
+              <div className="grid grid-cols-2 gap-3 pt-1 sm:grid-cols-4">
+                {[
+                  { value: `${PROJECTS.length}`, label: 'hackathon builds' },
+                  { value: liveStats.total.toLocaleString(), label: 'contribs / year' },
+                  { value: '1st · 2nd', label: 'campus podiums' },
+                  { value: `${CREDENTIALS.length}`, label: 'certifications' },
+                ].map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="rounded-xl border border-zinc-200/90 bg-white px-3.5 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.025)] dark:border-zinc-800/80 dark:bg-zinc-950/60 dark:shadow-none"
+                  >
+                    <div className="text-sm font-semibold text-zinc-900 tabular-nums dark:font-medium dark:text-zinc-100">
+                      {stat.value}
+                    </div>
+                    <div className="mt-0.5 text-[10.5px] text-zinc-500">{stat.label}</div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Focus & Currently Exploring */}
+            <section className="space-y-4">
+              <h2 className="text-xs text-zinc-500">Focus &amp; direction</h2>
+              <dl className="divide-y divide-zinc-200/70 text-xs dark:divide-zinc-800/50">
+                {FOCUS_AREAS.map((row) => (
+                  <div
+                    key={row.label}
+                    className="grid grid-cols-1 gap-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[120px_1fr] sm:gap-4"
+                  >
+                    <dt className="text-zinc-500">{row.label}</dt>
+                    <dd className="text-zinc-800 dark:text-zinc-300">{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            {/* Education timeline */}
+            <section className="space-y-5 border-t border-zinc-200/80 pt-12 dark:border-zinc-800/70">
+              <div className="flex items-center justify-between text-xs">
+                <h2 className="text-zinc-500">Education</h2>
+                <a
+                  href={PROFILE.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pressable inline-flex items-center gap-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
+                >
+                  LinkedIn
+                  <ArrowUpRight className="h-3 w-3" />
+                </a>
+              </div>
+              <ol className="relative space-y-6 border-l border-zinc-300/80 pl-5 dark:border-zinc-800/80">
+                {EDUCATION.map((edu, idx) => (
+                  <li key={edu.id} className="relative">
+                    <span
+                      aria-hidden="true"
+                      className={`absolute -left-[24.5px] top-[5px] h-2 w-2 rounded-full border ${
+                        idx === 0
+                          ? 'border-emerald-500 bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.65)]'
+                          : 'border-zinc-400 bg-[#f7f7f4] dark:border-zinc-700 dark:bg-zinc-950'
+                      }`}
+                    />
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                      <span className="text-xs font-medium text-zinc-900 dark:font-normal dark:text-zinc-100">
+                        {edu.institution}
+                      </span>
+                      <span className="shrink-0 text-[11px] text-zinc-500 tabular-nums">
+                        {edu.period}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-zinc-500">
+                      {edu.credential}
+                      {edu.location ? ` · ${edu.location}` : ''}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            {/* Highlights accordions */}
+            <section className="space-y-4 border-t border-zinc-200/80 pt-12 dark:border-zinc-800/70">
+              <h2 className="text-xs text-zinc-500">Highlights</h2>
+              <div className="space-y-3.5">
+                {TIMELINE.map((item) => (
+                  <details key={item.id} className="term-accordion group">
+                    <summary className="flex items-start justify-between gap-4 rounded-md py-1.5 hover:text-zinc-950 dark:hover:text-white">
+                      <div className="flex items-start gap-3">
+                        <span
+                          className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold text-zinc-950 shadow-xs"
+                          style={{ backgroundColor: item.badgeColor }}
+                        >
+                          {item.badge}
+                        </span>
+                        <div>
+                          <div className="text-xs font-medium text-zinc-900 group-hover:text-black dark:font-normal dark:text-zinc-200 dark:group-hover:text-white">
+                            {item.title}
+                          </div>
+                          <div className="mt-0.5 text-[11px] text-zinc-500">
+                            <span className="mr-1 text-zinc-300 dark:text-zinc-700">↳</span>
+                            {item.role}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5 pt-0.5 text-[11px] text-zinc-500 tabular-nums">
+                        <span>{item.date}</span>
+                        <ChevronDown className="accordion-chevron h-3.5 w-3.5 text-zinc-400 dark:text-zinc-600" />
+                      </div>
+                    </summary>
+
+                    <div className="pl-8 pt-2.5 pb-1 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
+                      <p>{item.summary}</p>
+                      <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-500">
+                        {item.tags && <span>{item.tags.join(' · ')}</span>}
+                        {item.url && (
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="pressable inline-flex items-center gap-0.5 font-medium text-emerald-700 hover:text-emerald-600 dark:font-normal dark:text-emerald-400/90 dark:hover:text-emerald-300"
+                          >
+                            repo
+                            <ArrowUpRight className="h-3 w-3" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </section>
+
+            {/* Community, Events & Industrial Visits */}
+            <section className="space-y-4 border-t border-zinc-200/80 pt-12 dark:border-zinc-800/70">
+              <h2 className="text-xs text-zinc-500">Community &amp; exposure</h2>
+              <ul className="space-y-3.5 text-xs">
+                {EVENTS.map((ev) => (
+                  <li key={ev.id} className="flex items-baseline justify-between gap-4">
+                    <div className="min-w-0">
+                      <div className="font-medium text-zinc-800 dark:font-normal dark:text-zinc-200">
+                        {ev.title}
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-zinc-500">{ev.detail}</div>
+                    </div>
+                    <span className="shrink-0 text-[11px] text-zinc-500 tabular-nums">
+                      {ev.date}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {/* Certifications (top 4 shown, expandable to all 10) */}
+            <section className="space-y-4 border-t border-zinc-200/80 pt-12 dark:border-zinc-800/70">
+              <div className="flex items-center justify-between text-xs">
+                <h2 className="text-zinc-500">Certifications ({CREDENTIALS.length})</h2>
+                <button
+                  type="button"
+                  onClick={() => setShowAllCreds((prev) => !prev)}
+                  className="pressable inline-flex cursor-pointer items-center gap-1 text-[11px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
+                >
+                  <span>{showAllCreds ? 'Show top 4' : `Show all ${CREDENTIALS.length}`}</span>
+                  <ChevronDown
+                    className={`h-3 w-3 transition-transform duration-200 ${
+                      showAllCreds ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+              </div>
+              <ul className="space-y-2.5 text-xs">
+                {(showAllCreds ? CREDENTIALS : CREDENTIALS.filter((c) => c.featured)).map(
+                  (cred) => (
+                    <li key={cred.id}>
+                      {cred.url ? (
+                        <a
+                          href={cred.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="pressable group flex items-baseline justify-between gap-4"
+                        >
+                          <span className="text-zinc-800 transition-colors group-hover:text-emerald-700 dark:text-zinc-300 dark:group-hover:text-emerald-400">
+                            {cred.title}
+                          </span>
+                          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-zinc-500 tabular-nums group-hover:text-zinc-900 dark:group-hover:text-zinc-300">
+                            <span className="hidden sm:inline">{cred.issuer} ·</span>
+                            <span>{cred.date}</span>
+                            <ArrowUpRight className="h-3 w-3 opacity-60" />
+                          </span>
+                        </a>
+                      ) : (
+                        <div className="flex items-baseline justify-between gap-4">
+                          <span className="text-zinc-800 dark:text-zinc-300">{cred.title}</span>
+                          <span className="shrink-0 text-[11px] text-zinc-500 tabular-nums">
+                            <span className="hidden sm:inline">{cred.issuer} · </span>
+                            <span>{cred.date}</span>
+                          </span>
+                        </div>
+                      )}
+                    </li>
+                  ),
+                )}
+              </ul>
+            </section>
+
+            {/* Notes & Demos */}
+            <section className="space-y-4 border-t border-zinc-200/80 pt-12 dark:border-zinc-800/70">
+              <div className="flex items-center justify-between text-xs">
+                <h2 className="text-zinc-500">Notes &amp; demos</h2>
+                <a
+                  href={PROFILE.devUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pressable inline-flex items-center gap-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
+                >
+                  DEV
+                  <ArrowUpRight className="h-3 w-3" />
+                </a>
+              </div>
+              <ul className="space-y-2.5 text-xs">
+                {NOTES.map((note) => (
+                  <li key={note.url}>
+                    <a
+                      href={note.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="pressable group flex items-baseline justify-between gap-4"
+                    >
+                      <span className="text-zinc-800 transition-colors group-hover:text-emerald-700 dark:text-zinc-300 dark:group-hover:text-emerald-400">
+                        <span className="mr-2 text-zinc-300 dark:text-zinc-700">›</span>
+                        {note.title}
+                      </span>
+                      <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-zinc-500 group-hover:text-zinc-900 dark:text-zinc-600 dark:group-hover:text-zinc-400">
+                        <span>{note.source}</span>
+                        <ArrowUpRight className="h-3 w-3 opacity-60" />
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {/* Connect & Version footer */}
+            <footer className="flex flex-col justify-between gap-6 border-t border-zinc-200/80 pt-12 text-xs sm:flex-row dark:border-zinc-800/70">
+              <ul className="space-y-2">
+                {SOCIALS.map((social) => (
+                  <li key={social.id}>
+                    <a
+                      href={social.href}
+                      target={social.external ? '_blank' : undefined}
+                      rel={social.external ? 'noopener noreferrer' : undefined}
+                      className="pressable group inline-flex items-center gap-2 text-zinc-800 hover:text-emerald-700 dark:text-zinc-300 dark:hover:text-emerald-400"
+                    >
+                      <span>{social.label}</span>
+                      <span className="text-[11px] text-zinc-500 group-hover:text-zinc-800 dark:text-zinc-600 dark:group-hover:text-zinc-400">
+                        {social.handle}
+                      </span>
+                      <ArrowUpRight className="h-3 w-3 opacity-60" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="space-y-1 text-[11px] text-zinc-500 sm:text-right tabular-nums dark:text-zinc-600">
+                <p>Version {PROFILE.version}</p>
+                <p>Updated {PROFILE.lastUpdated}</p>
+                <p>
+                  Activity{' '}
+                  <span className="text-emerald-600 dark:text-emerald-500/80">
+                    +{liveStats.total.toLocaleString()}
+                  </span>{' '}
+                  <span className="text-zinc-400 dark:text-zinc-700">−0</span>
+                </p>
+              </div>
+            </footer>
+          </div>
+        )}
+      </main>
+
+      {/* Signature pixelwrld.co-inspired floating socials pill */}
+      <SocialsDock />
+
+      {/* Interactive overlays */}
+      <TerminalModal
+        open={terminalOpen}
+        onClose={() => setTerminalOpen(false)}
+        onOpenResume={() => setResumeOpen(true)}
+        onSelectProjectSlug={handleSelectProjectSlug}
+        stats={liveStats}
+      />
+      <ProjectModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
+      <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
+    </div>
+  );
+}
