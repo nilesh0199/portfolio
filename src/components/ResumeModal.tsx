@@ -50,7 +50,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
         {/* Toolbar (hidden when printing) */}
         <div className="no-print mb-6 flex items-center justify-between border-b border-zinc-200 pb-4 dark:border-zinc-800">
           <span className="text-[11px] text-zinc-600 dark:text-zinc-400">
-            resume.pdf — preview (print to save PDF)
+            resume.pdf — preview (updated {PROFILE.lastUpdated} · print to save PDF)
           </span>
           <div className="flex items-center gap-3">
             <button
@@ -87,6 +87,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-zinc-600 dark:text-zinc-400 print:text-zinc-600">
               <span>{PROFILE.email}</span>
               <span>github.com/{PROFILE.username}</span>
+              <span>linkedin.com/in/nilesh-h-thipe-372291253</span>
               <span>{PROFILE.domain}</span>
             </div>
           </header>
@@ -135,6 +136,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
                     <span className="font-medium text-zinc-950 dark:font-normal dark:text-zinc-100 print:text-black">{edu.institution}</span>
                     <span className="text-zinc-600 dark:text-zinc-400 print:text-zinc-600">
                       {' '}— {edu.credential}
+                      {edu.location ? ` (${edu.location})` : ''}
                     </span>
                   </div>
                   <span className="shrink-0 text-[11px] text-zinc-600 tabular-nums dark:text-zinc-400">
