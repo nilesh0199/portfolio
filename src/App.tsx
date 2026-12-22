@@ -25,10 +25,11 @@ import { FloatingTabs, TABS, type TabId } from './components/FloatingTabs';
 import {
   SittingWatchCat,
   SleepingCatDivider,
-  StretchingCat,
   TypingCat,
 } from './components/CuteCats';
-import { ThemeToggle, type Theme } from './components/ThemeToggle';
+import type { Theme } from './components/ThemeToggle';
+import { RiveCat } from './components/RiveCat';
+import { RiveThemeToggle } from './components/RiveThemeToggle';
 
 function useKolkataClock(): string {
   const format = () =>
@@ -168,7 +169,7 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2 justify-self-end md:col-start-3 md:row-start-1">
-            <ThemeToggle theme={theme} onChange={setTheme} />
+            <RiveThemeToggle theme={theme} onChange={setTheme} />
             <button
               type="button"
               onClick={() => setTerminalOpen(true)}
@@ -388,7 +389,7 @@ export default function App() {
         {activeTab === 'about' && (
           <div key="about" className="tab-enter space-y-14">
             {/* Bio & quick stats */}
-            <section className="relative border-b border-zinc-200/90 pb-20 dark:border-zinc-800/80">
+            <section className="relative border-b border-zinc-200/90 pb-32 dark:border-zinc-800/80">
               <div className="space-y-7">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
@@ -447,8 +448,8 @@ export default function App() {
                 ))}
               </div>
               </div>
-              {/* Big-stretch cat resting flush along the bottom divider with clear air below stats */}
-              <StretchingCat className="absolute right-6 bottom-[-1px] hidden sm:block" />
+              {/* Interactive Rive cat following the mouse along the bottom-right */}
+              <RiveCat className="absolute right-0 bottom-4 hidden sm:block" />
             </section>
 
             {/* Focus & Currently Exploring */}

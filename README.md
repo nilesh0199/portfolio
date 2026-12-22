@@ -24,3 +24,7 @@ npm run dev
 1. Push this directory to a GitHub repository.
 2. Import the repository on Vercel (Framework Preset: **Vite** — `vercel.json` is already configured).
 3. In Vercel Project Settings → **Domains**, add `nileshterminal.dev` and configure the DNS record shown by Vercel.
+
+## Credits
+- [Cat following the mouse](https://rive.app/community/files/3920-8202-cat-following-the-mouse/) by `pedroalpera` (CC BY 4.0)
+- [Cat Toggle](https://rive.app/marketplace/7544-14519-cat-toggle/) by `Seenu` (CC BY 4.0)
