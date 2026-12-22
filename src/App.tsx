@@ -721,6 +721,9 @@ export default function App() {
         onClose={() => setTerminalOpen(false)}
         onOpenResume={() => setResumeOpen(true)}
         onSelectProjectSlug={handleSelectProjectSlug}
+        onSwitchTab={selectTab}
+        theme={theme}
+        onSetTheme={setTheme}
         stats={liveStats}
       />
       <ProjectModal
