@@ -115,7 +115,7 @@ export const SOCIALS: SocialLink[] = [
     label: 'Email',
     handle: 'nileshthipe123@gmail.com',
     href: 'mailto:nileshthipe123@gmail.com',
-    external: false,
+    external: true,
   },
   {
     id: 'github',
