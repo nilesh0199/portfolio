@@ -22,7 +22,9 @@ export function RiveThemeToggle({
 }: RiveThemeToggleProps) {
   const isDark = theme === 'dark';
   const smNameRef = useRef<string>(stateMachine);
-  const syncedInitialRef = useRef(false);
+  const sourceWrapRef = useRef<HTMLDivElement>(null);
+  const displayCanvasRef = useRef<HTMLCanvasElement>(null);
+  const themeTimerRef = useRef<number | null>(null);
 
   const { rive, RiveComponent } = useRive({
     src,
@@ -34,7 +36,7 @@ export function RiveThemeToggle({
     }),
   });
 
-  // Start state machine and sync initial switch side once if booting in dark mode
+  // Start state machine cleanly on mount without triggering an unprompted swat animation
   useEffect(() => {
     if (!rive) return;
     const sm = rive.stateMachineNames.includes(stateMachine)
@@ -43,37 +45,120 @@ export function RiveThemeToggle({
     if (!sm) return;
     smNameRef.current = sm;
     if (!rive.isPlaying) rive.play(sm);
+  }, [rive, stateMachine]);
 
-    if (!syncedInitialRef.current) {
-      syncedInitialRef.current = true;
-      if (isDark) {
-        const inputs = rive.stateMachineInputs(sm);
-        const clickInput = inputs?.find((i) => i.name === 'Click' && i.type === StateMachineInputType.Trigger);
-        clickInput?.fire();
+  // Clear pending theme transition on unmount
+  useEffect(() => {
+    return () => {
+      if (themeTimerRef.current !== null) window.clearTimeout(themeTimerRef.current);
+    };
+  }, []);
+
+  // Edge flood-fill out the opaque white artboard background so the cat's peeking ears
+  // and paw/hand slap animate unclipped over both Light and Dark headers.
+  useEffect(() => {
+    let rafId = 0;
+
+    const renderFrame = () => {
+      const srcCanvas = sourceWrapRef.current?.querySelector('canvas');
+      const outCanvas = displayCanvasRef.current;
+
+      if (srcCanvas && outCanvas && srcCanvas.width > 0 && srcCanvas.height > 0) {
+        if (outCanvas.width !== srcCanvas.width || outCanvas.height !== srcCanvas.height) {
+          outCanvas.width = srcCanvas.width;
+          outCanvas.height = srcCanvas.height;
+        }
+
+        const ctx = outCanvas.getContext('2d', { willReadFrequently: true });
+        if (ctx) {
+          const w = outCanvas.width;
+          const h = outCanvas.height;
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(srcCanvas, 0, 0, w, h);
+
+          const img = ctx.getImageData(0, 0, w, h);
+          const data = img.data;
+          const total = w * h;
+          const visited = new Uint8Array(total);
+          const queue = new Int32Array(total);
+          let head = 0;
+          let tail = 0;
+
+          const isOuterWhite = (p: number) => {
+            const i = p * 4;
+            return data[i] >= 240 && data[i + 1] >= 240 && data[i + 2] >= 240;
+          };
+
+          // Seed BFS along outer border
+          for (let x = 0; x < w; x++) {
+            const top = x;
+            const bot = (h - 1) * w + x;
+            if (!visited[top] && isOuterWhite(top)) {
+              visited[top] = 1;
+              queue[tail++] = top;
+            }
+            if (!visited[bot] && isOuterWhite(bot)) {
+              visited[bot] = 1;
+              queue[tail++] = bot;
+            }
+          }
+          for (let y = 1; y < h - 1; y++) {
+            const left = y * w;
+            const right = left + (w - 1);
+            if (!visited[left] && isOuterWhite(left)) {
+              visited[left] = 1;
+              queue[tail++] = left;
+            }
+            if (!visited[right] && isOuterWhite(right)) {
+              visited[right] = 1;
+              queue[tail++] = right;
+            }
+          }
+
+          while (head < tail) {
+            const p = queue[head++];
+            data[p * 4 + 3] = 0;
+            const x = p % w;
+            const y = (p - x) / w;
+            if (x > 0 && !visited[p - 1] && isOuterWhite(p - 1)) {
+              visited[p - 1] = 1;
+              queue[tail++] = p - 1;
+            }
+            if (x < w - 1 && !visited[p + 1] && isOuterWhite(p + 1)) {
+              visited[p + 1] = 1;
+              queue[tail++] = p + 1;
+            }
+            if (y > 0 && !visited[p - w] && isOuterWhite(p - w)) {
+              visited[p - w] = 1;
+              queue[tail++] = p - w;
+            }
+            if (y < h - 1 && !visited[p + w] && isOuterWhite(p + w)) {
+              visited[p + w] = 1;
+              queue[tail++] = p + w;
+            }
+          }
+
+          ctx.putImageData(img, 0, 0);
+        }
       }
-    }
-  }, [rive, stateMachine, isDark]);
+
+      rafId = window.requestAnimationFrame(renderFrame);
+    };
+
+    rafId = window.requestAnimationFrame(renderFrame);
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
 
   const setHover = (hovered: boolean) => {
     if (!rive) return;
     const inputs = rive.stateMachineInputs(smNameRef.current);
-    const hoverInput = inputs?.find((i) => i.name === 'Hover' && i.type === StateMachineInputType.Boolean);
+    const hoverInput = inputs?.find(
+      (i) => i.name === 'Hover' && i.type === StateMachineInputType.Boolean,
+    );
     if (hoverInput) hoverInput.value = hovered;
   };
 
-  const handleToggle = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    const next: Theme = isDark ? 'light' : 'dark';
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
-
-    // Trigger Seenu's cat toggle animation
-    if (rive) {
-      const inputs = rive.stateMachineInputs(smNameRef.current);
-      const clickInput = inputs?.find((i) => i.name === 'Click' && i.type === StateMachineInputType.Trigger);
-      clickInput?.fire();
-    }
-
+  const triggerThemeReveal = async (next: Theme, x: number, y: number) => {
     const apply = () => {
       const root = document.documentElement;
       root.classList.remove('light', 'dark');
@@ -127,19 +212,56 @@ export function RiveThemeToggle({
     }
   };
 
+  const handleToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const next: Theme = isDark ? 'light' : 'dark';
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+
+    // Fire Seenu's cat paw/toggle animation first, then sweep theme reveal shortly after
+    if (rive) {
+      const inputs = rive.stateMachineInputs(smNameRef.current);
+      const clickInput = inputs?.find(
+        (i) => i.name === 'Click' && i.type === StateMachineInputType.Trigger,
+      );
+      clickInput?.fire();
+    }
+
+    if (themeTimerRef.current !== null) window.clearTimeout(themeTimerRef.current);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      void triggerThemeReveal(next, x, y);
+    } else {
+      themeTimerRef.current = window.setTimeout(() => {
+        themeTimerRef.current = null;
+        void triggerThemeReveal(next, x, y);
+      }, 360);
+    }
+  };
+
   return (
     <button
       type="button"
       onClick={handleToggle}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
-      onFocus={() => setHover(true)}
-      onBlur={() => setHover(false)}
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
       title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      className="pressable relative inline-flex h-[32px] w-[52px] cursor-pointer items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-300/80 shadow-xs hover:ring-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 dark:ring-white/20 dark:shadow-none dark:hover:ring-white/35"
+      className="pressable relative inline-flex h-[32px] w-[58px] cursor-pointer items-center justify-center overflow-visible rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
     >
-      <RiveComponent className="pointer-events-none h-[116px] w-[116px] shrink-0 translate-y-[4px]" />
+      {/* Unclipped transparent-keyed canvas lets cat ears and paw animation appear freely above pill */}
+      <canvas
+        ref={displayCanvasRef}
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[132px] w-[132px] -translate-x-1/2 -translate-y-[48%] dark:drop-shadow-[0_0_2px_rgba(255,255,255,0.45)]"
+      />
+      {/* Invisible Rive source canvas */}
+      <div
+        ref={sourceWrapRef}
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[132px] w-[132px] -translate-x-1/2 -translate-y-1/2 opacity-0"
+        aria-hidden="true"
+      >
+        <RiveComponent className="h-full w-full" />
+      </div>
     </button>
   );
 }

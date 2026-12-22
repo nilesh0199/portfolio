@@ -448,8 +448,8 @@ export default function App() {
                 ))}
               </div>
               </div>
-              {/* Interactive Rive cat following the mouse along the bottom-right */}
-              <RiveCat className="absolute right-0 bottom-4 hidden sm:block" />
+              {/* Interactive Rive cat following the mouse along the bottom-right divider */}
+              <RiveCat theme={theme} className="absolute right-2 bottom-[-1px] hidden sm:block" />
             </section>
 
             {/* Focus & Currently Exploring */}
