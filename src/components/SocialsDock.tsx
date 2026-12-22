@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
-import { PROFILE, SOCIALS, type SocialLink } from '../data/portfolio';
+import { SOCIALS, type SocialLink } from '../data/portfolio';
 
 function SocialGlyph({ id }: { id: SocialLink['id'] }) {
   switch (id) {
@@ -121,10 +121,22 @@ export function SocialsDock() {
         aria-label="Social links dock"
         className={`socials-dock-surface socials-dock-morph relative overflow-hidden transition-[width,height,border-radius,padding,transform] duration-[460ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
           expanded
-            ? 'h-[150px] w-[356px] rounded-[28px] px-5 pt-6 pb-3.5 sm:h-[148px] sm:w-[376px] sm:rounded-[34px] sm:px-7 sm:pt-5'
+            ? 'h-[116px] w-[360px] rounded-[28px] px-7 pt-5 pb-4 sm:h-[118px] sm:w-[404px] sm:rounded-[34px] sm:px-9'
             : 'h-[32px] w-[68px] cursor-pointer rounded-full hover:scale-[1.06] active:scale-[0.94]'
         }`}
       >
+        {/* Close button pinned cleanly in outer top-right corner, well clear of icons */}
+        {expanded && (isTouch || pinned || isNarrow) && (
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label="Close social links"
+            className="pressable absolute top-2.5 right-3 z-20 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/6 text-zinc-600 hover:bg-black/12 hover:text-zinc-950 dark:bg-white/10 dark:text-zinc-300 dark:hover:bg-white/18 dark:hover:text-white"
+          >
+            <X className="h-3 w-3" />
+          </button>
+        )}
+
         {/* Collapsed 3-dots trigger */}
         <button
           type="button"
@@ -151,25 +163,13 @@ export function SocialsDock() {
 
         {/* Expanded socials layout */}
         <div
-          className={`flex h-full flex-col items-center justify-between transition-all duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`flex h-full flex-col items-center justify-center transition-all duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
             expanded
               ? 'opacity-100 delay-100 translate-y-0 scale-100'
               : 'pointer-events-none opacity-0 translate-y-2.5 scale-95'
           }`}
         >
-          {/* Close button shown on touch, narrow viewports, or when clicked open */}
-          {(isTouch || pinned || isNarrow) && (
-            <button
-              type="button"
-              onClick={handleClose}
-              aria-label="Close social links"
-              className="pressable absolute top-2.5 right-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/6 text-zinc-600 hover:bg-black/12 hover:text-zinc-950 dark:bg-white/8 dark:text-zinc-300 dark:hover:bg-white/15 dark:hover:text-white"
-            >
-              <X className="h-3 w-3" />
-            </button>
-          )}
-
-          <div className="flex w-full items-start justify-center gap-5 pt-1 sm:gap-7">
+          <div className="flex w-full items-start justify-center gap-5 sm:gap-7">
             {SOCIALS.map((social, idx) => (
               <a
                 key={social.id}
@@ -195,10 +195,6 @@ export function SocialsDock() {
               </a>
             ))}
           </div>
-
-          <p className="text-[11px] font-medium tracking-[0.01em] text-zinc-500">
-            {PROFILE.domain} · © {new Date().getFullYear()}
-          </p>
         </div>
       </div>
     </div>

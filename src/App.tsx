@@ -698,6 +698,11 @@ export default function App() {
             </footer>
           </div>
         )}
+
+        {/* Minimal quiet footer pinned cleanly at the bottom of the page */}
+        <footer className="mt-16 border-t border-zinc-200/80 pt-6 text-center text-[11px] tracking-[0.01em] text-zinc-500 dark:border-zinc-800/70 dark:text-zinc-500">
+          {PROFILE.domain} · © {new Date().getFullYear()}
+        </footer>
       </main>
 
       {/* Signature pixelwrld.co-inspired floating socials pill */}
