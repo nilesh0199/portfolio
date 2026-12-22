@@ -391,110 +391,134 @@ export function TypingCat({ className = '' }: { className?: string }) {
 }
 
 /**
- * About tab: adorable big-stretch cat bowing happily with outstretched paws,
- * raised tail, and smiling ^ ^ eyes resting flush on the divider.
+ * About tab: articulated big-stretch cat continuously performing a smooth
+ * looping yoga stretch (body elongates, head dips low, paws slide forward, tail lifts).
  */
 export function StretchingCat({ className = '' }: { className?: string }) {
-  const [happy, setHappy] = useState(false);
+  const [petted, setPetted] = useState(false);
 
   return (
     <button
       type="button"
       onClick={() => {
-        setHappy(true);
-        window.setTimeout(() => setHappy(false), 1100);
+        setPetted(true);
+        window.setTimeout(() => setPetted(false), 1100);
       }}
-      onMouseEnter={() => setHappy(true)}
-      onMouseLeave={() => setHappy(false)}
       aria-label="Say hi to the stretching cat"
-      title={happy ? 'biiig stretch!' : 'stretch'}
+      title="biiig stretch!"
       className={`group relative block cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-none ${className}`}
     >
-      {happy && (
+      {petted && (
         <span
           aria-hidden="true"
-          className="cute-heart pointer-events-none absolute -top-2 left-8 text-[12px] leading-none text-emerald-500"
+          className="cute-heart pointer-events-none absolute -top-3 left-8 text-[12px] leading-none text-emerald-500"
         >
           ♥
         </span>
       )}
+      <span
+        aria-hidden="true"
+        className="stretch-spark pointer-events-none absolute top-0 right-1 font-mono text-[10px] text-emerald-500/80"
+      >
+        ✦
+      </span>
       <svg
-        width="98"
-        height="54"
-        viewBox="0 0 98 54"
+        width="104"
+        height="56"
+        viewBox="0 0 104 56"
         fill="none"
         aria-hidden="true"
         className="block overflow-visible"
       >
-        {/* Tall happy swaying tail */}
+        {/* Subtle floor shadow expanding as the cat stretches */}
+        <ellipse
+          cx="46"
+          cy="54"
+          rx="34"
+          ry="2.2"
+          fill="var(--cat-a-body)"
+          opacity="0.1"
+          className="stretch-shadow"
+        />
+
+        {/* Tail pivoting from rump base */}
         <path
-          d="M72 28 C78 18, 76 8, 84 6"
+          d="M75 29 C82 19, 80 8, 89 6"
           stroke="var(--cat-a-body)"
           strokeWidth="5.4"
           strokeLinecap="round"
-          className="cute-tail-sway"
+          className="stretch-tail"
         />
 
-        <g className="cute-breathe">
-          {/* Iconic yoga big-stretch silhouette */}
+        {/* Hind legs anchored solidly flush on divider baseline (y=53) */}
+        <rect x="64" y="34" width="7.2" height="19.5" rx="3.6" fill="var(--cat-a-body)" />
+        <rect x="57.5" y="38" width="6.5" height="15.5" rx="3.2" fill="var(--cat-a-body)" />
+        <ellipse cx="66.5" cy="52.6" rx="4.8" ry="2.2" fill="var(--cat-a-body)" />
+        <ellipse cx="59.5" cy="52.6" rx="4.5" ry="2.2" fill="var(--cat-a-body)" />
+
+        {/* Articulated body arching & elongating during the stretch */}
+        <g className="stretch-body">
           <path
-            d="M12 51.5 C12 48, 22 46, 30 43 C38 40, 44 26, 56 22 C66 19, 76 23, 76 36 C76 43, 72 48, 69 52 L61 52 C61 45, 58 40, 52 40 C44 40, 39 48, 32 51.5 Z"
+            d="M24 44 C33 41, 43 24, 58 21 C69 19, 77 25, 75 37 C72 44, 62 44, 52 42 C42 40, 34 46, 26 49 Z"
             fill="var(--cat-a-body)"
           />
-          {/* Hind leg resting straight down flush on divider */}
+          {/* Subtle back stripes */}
           <path
-            d="M66 36 L70 51.5"
-            stroke="var(--cat-a-body)"
-            strokeWidth="7.5"
-            strokeLinecap="round"
-          />
-          {/* Subtle rump stripes */}
-          <path
-            d="M58 23.5 C59 27, 58.5 29.5, 57.5 31 M63.5 23.2 C64.5 26.5, 64 29.5, 63 31"
+            d="M57 22.8 C58.2 26.8, 57.6 30, 56.5 31.8 M63.2 22.5 C64.2 26.5, 63.6 29.8, 62.5 31.5"
             stroke="var(--cat-a-eye)"
-            strokeWidth="1.6"
+            strokeWidth="1.7"
             strokeLinecap="round"
-            opacity="0.16"
+            opacity="0.18"
           />
           {/* Emerald collar */}
           <path
-            d="M27 36 Q32 41 37 36.5"
+            d="M28 38 Q33 43 38 38.5"
             stroke="#10b981"
             strokeWidth="2.4"
             strokeLinecap="round"
           />
-          {/* Cute dipped head with smiling ^ ^ eyes */}
-          <g>
-            {/* Ears */}
-            <path d="M20 35 L17 24 L27 29 Z" fill="var(--cat-a-body)" />
-            <path d="M29 29 L36 22 L38 34 Z" fill="var(--cat-a-body)" />
-            <path d="M21 33.4 L19.4 27.2 L25 30 Z" fill="#f4a8b8" opacity="0.68" />
-            <path d="M30.5 29.8 L34.8 25.5 L35.8 32.5 Z" fill="#f4a8b8" opacity="0.68" />
-            {/* Face */}
-            <ellipse cx="28" cy="36.5" rx="10.5" ry="8.4" fill="var(--cat-a-body)" />
-            {/* Happy ^ ^ eyes */}
-            <path
-              d="M22.2 36.4 Q24 34 25.8 36.4"
-              stroke="var(--cat-a-eye)"
-              strokeWidth="1.55"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <path
-              d="M30 36.4 Q31.8 34 33.6 36.4"
-              stroke="var(--cat-a-eye)"
-              strokeWidth="1.55"
-              strokeLinecap="round"
-              fill="none"
-            />
-            {/* Blush & tiny nose */}
-            <ellipse cx="20.4" cy="38.5" rx="1.8" ry="1" fill="#f472b6" opacity="0.36" />
-            <ellipse cx="35.2" cy="38.5" rx="1.8" ry="1" fill="#f472b6" opacity="0.36" />
-            <circle cx="27.9" cy="38" r="0.9" fill="#f4a8b8" />
-          </g>
-          {/* Long stretched front paws flush on divider */}
-          <ellipse cx="14" cy="51.2" rx="6.5" ry="2.6" fill="var(--cat-a-body)" />
-          <ellipse cx="22" cy="51.5" rx="6" ry="2.5" fill="var(--cat-a-body)" />
+        </g>
+
+        {/* Extended front paws sliding forward along the divider */}
+        <g className="stretch-paws">
+          <path
+            d="M34 45 L16 52.2"
+            stroke="var(--cat-a-body)"
+            strokeWidth="6.4"
+            strokeLinecap="round"
+          />
+          <ellipse cx="14.5" cy="52.6" rx="6.6" ry="2.4" fill="var(--cat-a-body)" />
+          <ellipse cx="22" cy="52.8" rx="6" ry="2.3" fill="var(--cat-a-body)" />
+        </g>
+
+        {/* Head dipping down happily into the bow */}
+        <g className="stretch-head">
+          {/* Ears */}
+          <path d="M21 35 L18 23.5 L28 29 Z" fill="var(--cat-a-body)" />
+          <path d="M30 29 L37 21.5 L39 34 Z" fill="var(--cat-a-body)" />
+          <path d="M22 33.4 L20.4 27 L26 30 Z" fill="#f4a8b8" opacity="0.68" />
+          <path d="M31.5 29.8 L35.8 25.3 L36.8 32.5 Z" fill="#f4a8b8" opacity="0.68" />
+          {/* Face */}
+          <ellipse cx="29" cy="36.5" rx="10.8" ry="8.6" fill="var(--cat-a-body)" />
+          {/* Happy ^ ^ eyes */}
+          <path
+            d="M23 36.4 Q24.8 33.8 26.6 36.4"
+            stroke="var(--cat-a-eye)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M31 36.4 Q32.8 33.8 34.6 36.4"
+            stroke="var(--cat-a-eye)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            fill="none"
+          />
+          {/* Blush & tiny nose */}
+          <ellipse cx="21.2" cy="38.6" rx="1.9" ry="1.05" fill="#f472b6" opacity="0.4" />
+          <ellipse cx="36.2" cy="38.6" rx="1.9" ry="1.05" fill="#f472b6" opacity="0.4" />
+          <circle cx="28.9" cy="38.1" r="0.95" fill="#f4a8b8" />
         </g>
       </svg>
     </button>

@@ -339,6 +339,99 @@ details.term-accordion[open]::details-content {
   animation: cute-code-pulse 1.6s ease-in-out 0.7s infinite;
 }
 
+/* Continuous articulated big-stretch cycle for About cat */
+@keyframes stretch-body-anim {
+  0%, 100% {
+    transform: scaleX(1) scaleY(1) translate(0, 0);
+  }
+  45%, 60% {
+    transform: scaleX(1.09) scaleY(0.92) translate(-3px, 3px);
+  }
+}
+
+@keyframes stretch-head-anim {
+  0%, 100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  45%, 60% {
+    transform: translate(-6px, 4.5px) rotate(-7deg);
+  }
+}
+
+@keyframes stretch-paws-anim {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  45%, 60% {
+    transform: translateX(-6px);
+  }
+}
+
+@keyframes stretch-tail-anim {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  45%, 60% {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes stretch-shadow-anim {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: 0.1;
+  }
+  45%, 60% {
+    transform: scaleX(1.18);
+    opacity: 0.15;
+  }
+}
+
+@keyframes stretch-spark-anim {
+  0%, 30%, 82%, 100% {
+    opacity: 0;
+    transform: translateY(3px) scale(0.7);
+  }
+  52% {
+    opacity: 0.9;
+    transform: translateY(-2px) scale(1.1);
+  }
+}
+
+.stretch-body {
+  transform-box: fill-box;
+  transform-origin: right bottom;
+  animation: stretch-body-anim 3.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.stretch-head {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: stretch-head-anim 3.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.stretch-paws {
+  transform-box: fill-box;
+  transform-origin: right bottom;
+  animation: stretch-paws-anim 3.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.stretch-tail {
+  transform-box: fill-box;
+  transform-origin: bottom left;
+  animation: stretch-tail-anim 3.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.stretch-shadow {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: stretch-shadow-anim 3.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.stretch-spark {
+  animation: stretch-spark-anim 3.4s ease-in-out infinite;
+}
+
 /* Subtle blinking terminal block cursor */
 @keyframes cursor-blink {
   0%, 49% { opacity: 1; }
