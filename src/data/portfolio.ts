@@ -45,6 +45,7 @@ export interface CredentialItem {
   date: string;
   url?: string;
   featured?: boolean;
+  kind?: 'certification' | 'participation';
 }
 
 export interface EventItem {
@@ -434,13 +435,14 @@ export const CREDENTIALS: CredentialItem[] = [
     date: 'Jun 2026',
     url: 'https://www.theforage.com/completion-certificates/ifobHAoMjQs9s6bKS/gmf3ypEXBj2wvfQWC_ifobHAoMjQs9s6bKS_68e268adaf8a91203cc9670a_1781520990410_completion_certificate.pdf',
     featured: true,
+    kind: 'certification',
   },
   {
     id: 'geekstreak60',
     title: '60 Day POTD Challenge (#GeekStreak60)',
     issuer: 'GeeksforGeeks × NPCI',
     date: 'May 2026',
-    featured: true,
+    kind: 'certification',
   },
   {
     id: 'genai-academy',
@@ -449,13 +451,7 @@ export const CREDENTIALS: CredentialItem[] = [
     date: 'Apr 2026',
     url: 'https://certificate.hack2skill.com/verify/2026H2S04GCGENAIAPACC1-P01902',
     featured: true,
-  },
-  {
-    id: 'aws-kdkce',
-    title: 'Local Code to Live URL — AWS Workshop',
-    issuer: 'GFG KDKCE × AWS UG Nagpur',
-    date: 'Mar 2026',
-    featured: true,
+    kind: 'certification',
   },
   {
     id: 'sql-letsupgrade',
@@ -463,6 +459,8 @@ export const CREDENTIALS: CredentialItem[] = [
     issuer: 'LetsUpgrade',
     date: 'Feb 2026',
     url: 'https://verify.letsupgrade.in/certificate/LUESOFEB12623',
+    featured: true,
+    kind: 'certification',
   },
   {
     id: 'git-letsupgrade',
@@ -470,6 +468,25 @@ export const CREDENTIALS: CredentialItem[] = [
     issuer: 'LetsUpgrade',
     date: 'Feb 2026',
     url: 'https://verify.letsupgrade.in/certificate/LUEGGFEB126136',
+    featured: true,
+    kind: 'certification',
+  },
+  {
+    id: 'copilot-wilco',
+    title: 'GitHub Copilot Prompt Quest',
+    issuer: 'Wilco',
+    date: 'Jan 2026',
+    kind: 'certification',
+  },
+];
+
+export const PARTICIPATION_CERTIFICATES: CredentialItem[] = [
+  {
+    id: 'aws-kdkce',
+    title: 'Local Code to Live URL — AWS Workshop',
+    issuer: 'GFG KDKCE × AWS UG Nagpur',
+    date: 'Mar 2026',
+    kind: 'participation',
   },
   {
     id: 'be10x-ai',
@@ -477,24 +494,21 @@ export const CREDENTIALS: CredentialItem[] = [
     issuer: 'Be10x',
     date: 'Feb 2026',
     url: 'https://certx.in/certificate/0270772f-3809-4400-b29b-1e1c61cd09971024855',
-  },
-  {
-    id: 'copilot-wilco',
-    title: 'GitHub Copilot Prompt Quest',
-    issuer: 'Wilco',
-    date: 'Jan 2026',
+    kind: 'participation',
   },
   {
     id: 'devfest-ngp',
     title: 'Google DevFest Nagpur 2025 — Attendee',
     issuer: 'GDG Nagpur',
     date: 'Dec 2025',
+    kind: 'participation',
   },
   {
     id: 'devfest-gdg',
     title: 'Google DevFest 2025 — Attendee',
     issuer: 'Google Developers Group',
     date: 'Dec 2025',
+    kind: 'participation',
   },
 ];
 

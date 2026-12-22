@@ -5,6 +5,7 @@ import {
   EDUCATION,
   EVENTS,
   NOTES,
+  PARTICIPATION_CERTIFICATES,
   PROFILE,
   PROJECTS,
   SOCIALS,
@@ -502,12 +503,18 @@ export function TerminalModal({
       return;
     }
     if (base === 'certs' || base === 'certifications') {
-      pushEntry(
-        cmdText,
-        CREDENTIALS.map((c) => ({
+      pushEntry(cmdText, [
+        { text: `certifications (${CREDENTIALS.length})`, tone: 'head' },
+        ...CREDENTIALS.map((c) => ({
           text: `${c.date.padEnd(10, ' ')} ${c.title} (${c.issuer})`,
         })),
-      );
+        { text: '', tone: 'muted' },
+        { text: `participation & workshops (${PARTICIPATION_CERTIFICATES.length})`, tone: 'head' },
+        ...PARTICIPATION_CERTIFICATES.map((c) => ({
+          text: `${c.date.padEnd(10, ' ')} ${c.title} (${c.issuer})`,
+          tone: 'muted' as const,
+        })),
+      ]);
       return;
     }
     if (base === 'events') {
@@ -748,6 +755,11 @@ export function TerminalModal({
         CREDENTIALS.forEach((c) => {
           if (`${c.title} ${c.issuer} ${c.date}`.toLowerCase().includes(argLower)) {
             hits.push({ text: `about/certs.txt: ${c.title} (${c.issuer})`, tone: 'default' });
+          }
+        });
+        PARTICIPATION_CERTIFICATES.forEach((c) => {
+          if (`${c.title} ${c.issuer} ${c.date}`.toLowerCase().includes(argLower)) {
+            hits.push({ text: `about/certs.txt [participation]: ${c.title} (${c.issuer})`, tone: 'muted' });
           }
         });
         STACK.forEach((g) => {

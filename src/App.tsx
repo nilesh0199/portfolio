@@ -7,6 +7,7 @@ import {
   FALLBACK_RECENT_REPOS,
   FOCUS_AREAS,
   NOTES,
+  PARTICIPATION_CERTIFICATES,
   PROFILE,
   PROJECTS,
   SOCIALS,
@@ -582,16 +583,22 @@ export default function App() {
               </ul>
             </section>
 
-            {/* Certifications (top 4 shown, expandable to all 10) */}
+            {/* Certifications (real count only; participation certificates shown separately when expanded) */}
             <section className="space-y-4 border-t border-zinc-200/90 pt-12 dark:border-zinc-800/80">
               <div className="flex items-center justify-between text-xs">
-                <h2 className="font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">Certifications ({CREDENTIALS.length})</h2>
+                <h2 className="font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">
+                  Certifications ({CREDENTIALS.length})
+                </h2>
                 <button
                   type="button"
                   onClick={() => setShowAllCreds((prev) => !prev)}
                   className="pressable inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-zinc-700 hover:text-emerald-700 dark:font-normal dark:text-zinc-300 dark:hover:text-emerald-400"
                 >
-                  <span>{showAllCreds ? 'Show top 4' : `Show all ${CREDENTIALS.length}`}</span>
+                  <span>
+                    {showAllCreds
+                      ? 'Show top 4'
+                      : `Show all (${CREDENTIALS.length} + ${PARTICIPATION_CERTIFICATES.length})`}
+                  </span>
                   <ChevronDown
                     className={`h-3 w-3 transition-transform duration-200 ${
                       showAllCreds ? 'rotate-180' : ''
@@ -632,6 +639,45 @@ export default function App() {
                   ),
                 )}
               </ul>
+
+              {showAllCreds && (
+                <div className="space-y-3 border-t border-zinc-200/80 pt-5 dark:border-zinc-800/70">
+                  <h3 className="text-[11px] font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">
+                    Participation &amp; workshops ({PARTICIPATION_CERTIFICATES.length})
+                  </h3>
+                  <ul className="space-y-2.5 text-xs">
+                    {PARTICIPATION_CERTIFICATES.map((cred) => (
+                      <li key={cred.id}>
+                        {cred.url ? (
+                          <a
+                            href={cred.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="pressable group flex items-baseline justify-between gap-4"
+                          >
+                            <span className="text-zinc-800 transition-colors group-hover:text-emerald-700 dark:text-zinc-300 dark:group-hover:text-emerald-400">
+                              {cred.title}
+                            </span>
+                            <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-zinc-600 tabular-nums group-hover:text-zinc-950 dark:text-zinc-400 dark:group-hover:text-zinc-100">
+                              <span className="hidden sm:inline">{cred.issuer} ·</span>
+                              <span>{cred.date}</span>
+                              <ArrowUpRight className="h-3 w-3 opacity-75" />
+                            </span>
+                          </a>
+                        ) : (
+                          <div className="flex items-baseline justify-between gap-4">
+                            <span className="text-zinc-800 dark:text-zinc-300">{cred.title}</span>
+                            <span className="shrink-0 text-[11px] text-zinc-600 tabular-nums dark:text-zinc-400">
+                              <span className="hidden sm:inline">{cred.issuer} · </span>
+                              <span>{cred.date}</span>
+                            </span>
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </section>
 
             {/* Notes & Demos */}

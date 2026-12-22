@@ -1,6 +1,14 @@
 import { useEffect } from 'react';
 import { Printer, X } from 'lucide-react';
-import { CREDENTIALS, EDUCATION, PROFILE, PROJECTS, STACK, TIMELINE } from '../data/portfolio';
+import {
+  CREDENTIALS,
+  EDUCATION,
+  PARTICIPATION_CERTIFICATES,
+  PROFILE,
+  PROJECTS,
+  STACK,
+  TIMELINE,
+} from '../data/portfolio';
 import { useAnimatedPresence } from '../hooks/useAnimatedPresence';
 
 interface ResumeModalProps {
@@ -158,12 +166,29 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
 
           <section>
             <h3 className="mb-2 text-[11px] font-medium uppercase tracking-wider text-zinc-600 dark:font-normal dark:text-zinc-400 print:text-zinc-700">
-              Certifications
+              Certifications ({CREDENTIALS.length})
             </h3>
             <ul className="space-y-1">
               {CREDENTIALS.map((c) => (
                 <li key={c.id} className="flex items-baseline justify-between gap-3 text-[11px]">
                   <span className="text-zinc-800 dark:text-zinc-200 print:text-zinc-900">
+                    {c.title}{' '}
+                    <span className="text-zinc-600 dark:text-zinc-400 print:text-zinc-600">({c.issuer})</span>
+                  </span>
+                  <span className="shrink-0 text-zinc-600 tabular-nums dark:text-zinc-400">{c.date}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section>
+            <h3 className="mb-2 text-[11px] font-medium uppercase tracking-wider text-zinc-600 dark:font-normal dark:text-zinc-400 print:text-zinc-700">
+              Participation &amp; Workshops ({PARTICIPATION_CERTIFICATES.length})
+            </h3>
+            <ul className="space-y-1">
+              {PARTICIPATION_CERTIFICATES.map((c) => (
+                <li key={c.id} className="flex items-baseline justify-between gap-3 text-[11px]">
+                  <span className="text-zinc-700 dark:text-zinc-300 print:text-zinc-800">
                     {c.title}{' '}
                     <span className="text-zinc-600 dark:text-zinc-400 print:text-zinc-600">({c.issuer})</span>
                   </span>
