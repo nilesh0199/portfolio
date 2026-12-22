@@ -154,7 +154,7 @@ export default function App() {
   const mainWidth = activeTab === 'home' ? 'max-w-[740px]' : 'max-w-[680px]';
 
   return (
-    <div className="min-h-screen bg-[#f7f7f4]/80 text-zinc-900 dark:bg-[#09090b]/85 dark:text-zinc-200">
+    <div className="flex min-h-screen flex-col bg-[#f7f7f4]/80 text-zinc-900 dark:bg-[#09090b]/85 dark:text-zinc-200">
       {/* Top chrome: typed domain (left) | floating frosted sliding tabs (center) | theme toggle + ⌘K (right) */}
       <header className="no-print sticky top-0 z-30 border-b border-transparent bg-[#f7f7f4]/72 backdrop-blur-md dark:bg-[#09090b]/65">
         <div className="mx-auto grid max-w-[1160px] grid-cols-[1fr_auto] items-center gap-y-2.5 px-5 py-4 text-xs md:grid-cols-[1fr_auto_1fr] lg:px-8">
@@ -186,7 +186,7 @@ export default function App() {
       </header>
 
       <main
-        className={`no-print mx-auto px-5 pb-36 sm:pb-44 ${mainWidth} ${
+        className={`no-print mx-auto w-full flex-1 px-5 pb-20 sm:pb-24 ${mainWidth} ${
           activeTab === 'home' ? 'pt-14 sm:pt-20' : 'pt-10 sm:pt-14'
         }`}
       >
@@ -705,12 +705,12 @@ export default function App() {
             </footer>
           </div>
         )}
-
-        {/* Minimal quiet footer pinned cleanly at the bottom of the page */}
-        <footer className="mt-16 border-t border-zinc-200/80 pt-6 text-center text-[11px] tracking-[0.01em] text-zinc-500 dark:border-zinc-800/70 dark:text-zinc-500">
-          {PROFILE.domain} · © {new Date().getFullYear()}
-        </footer>
       </main>
+
+      {/* Minimal footer anchored cleanly at bottom-left, aligned with header */}
+      <footer className="no-print mx-auto w-full max-w-[1160px] px-5 pt-6 pb-20 text-[11px] tracking-[0.01em] text-zinc-500 sm:pb-9 lg:px-8">
+        {PROFILE.domain} · © {new Date().getFullYear()}
+      </footer>
 
       {/* Signature pixelwrld.co-inspired floating socials pill */}
       <SocialsDock />

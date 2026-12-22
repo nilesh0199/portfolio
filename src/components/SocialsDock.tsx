@@ -46,7 +46,6 @@ const BADGE_STYLE: Record<SocialLink['id'], string> = {
  */
 export function SocialsDock() {
   const [expanded, setExpanded] = useState(false);
-  const [pinned, setPinned] = useState(false);
   const [isTouch, setIsTouch] = useState(false);
   const [isNarrow, setIsNarrow] = useState(false);
   const dockRef = useRef<HTMLDivElement>(null);
@@ -72,13 +71,11 @@ export function SocialsDock() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setExpanded(false);
-        setPinned(false);
       }
     };
     const onPointerDown = (e: MouseEvent) => {
       if (dockRef.current && !dockRef.current.contains(e.target as Node)) {
         setExpanded(false);
-        setPinned(false);
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -94,18 +91,16 @@ export function SocialsDock() {
   };
 
   const handleMouseLeave = () => {
-    if (!isTouch && !pinned) setExpanded(false);
+    if (!isTouch && !isNarrow) setExpanded(false);
   };
 
   const handleCollapsedClick = () => {
     setExpanded(true);
-    setPinned(true);
   };
 
   const handleClose = (e: React.MouseEvent) => {
     e.stopPropagation();
     setExpanded(false);
-    setPinned(false);
   };
 
   return (
@@ -125,8 +120,8 @@ export function SocialsDock() {
             : 'h-[32px] w-[68px] cursor-pointer rounded-full hover:scale-[1.06] active:scale-[0.94]'
         }`}
       >
-        {/* Close button pinned cleanly in outer top-right corner, well clear of icons */}
-        {expanded && (isTouch || pinned || isNarrow) && (
+        {/* Close button shown only on mobile / touch / narrow screens — desktop closes on mouseleave */}
+        {expanded && (isTouch || isNarrow) && (
           <button
             type="button"
             onClick={handleClose}
