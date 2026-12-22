@@ -266,7 +266,7 @@ details.term-accordion[open]::details-content {
 
 @keyframes cute-paw-tap {
   0%, 45%, 100% { transform: translateY(0); }
-  18% { transform: translateY(-3.5px); }
+  18% { transform: translateY(-5.5px); }
 }
 
 @keyframes cute-laptop-glow {

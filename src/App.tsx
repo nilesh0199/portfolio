@@ -299,8 +299,8 @@ export default function App() {
         {/* PROJECTS — clean 2-column grid of all 6 latest hackathon builds */}
         {activeTab === 'projects' && (
           <div key="projects" className="tab-enter space-y-10">
-            <div className="relative flex items-end justify-between gap-4 border-b border-zinc-200/80 pb-6 dark:border-zinc-800/70">
-              <div>
+            <div className="flex items-end justify-between gap-4 border-b border-zinc-200/80 pb-0 dark:border-zinc-800/70">
+              <div className="pb-6">
                 <h1
                   className="text-2xl font-medium tracking-[-0.025em] text-zinc-950 dark:text-zinc-100"
                   style={{ fontFamily: 'var(--font-sans)' }}
@@ -311,17 +311,18 @@ export default function App() {
                   {PROJECTS.length} latest hackathon builds · click any card for details.
                 </p>
               </div>
-              <a
-                href={`${PROFILE.githubUrl}?tab=repositories`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="pressable inline-flex shrink-0 items-center gap-1 text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
-              >
-                GitHub
-                <ArrowUpRight className="h-3 w-3" />
-              </a>
-              {/* Cute cat peeking over the Projects heading line */}
-              <PeekingCat className="absolute right-16 -bottom-[2px] hidden sm:block" />
+              <div className="flex shrink-0 items-end gap-5">
+                <PeekingCat className="hidden translate-y-[2px] sm:block" />
+                <a
+                  href={`${PROFILE.githubUrl}?tab=repositories`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pressable inline-flex items-center gap-1 pb-6 text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+                >
+                  GitHub
+                  <ArrowUpRight className="h-3 w-3" />
+                </a>
+              </div>
             </div>
 
             <ProjectsSection onSelect={setSelectedProject} />
@@ -332,8 +333,8 @@ export default function App() {
         {activeTab === 'activity' && (
           <div key="activity" className="tab-enter space-y-14">
             <section className="space-y-7">
-              <div className="relative flex items-end justify-between gap-4 border-b border-zinc-200/80 pb-6 dark:border-zinc-800/70">
-                <div>
+              <div className="flex items-end justify-between gap-4 border-b border-zinc-200/80 pb-0 dark:border-zinc-800/70">
+                <div className="pb-6">
                   <h1
                     className="text-2xl font-medium tracking-[-0.025em] text-zinc-950 dark:text-zinc-100"
                     style={{ fontFamily: 'var(--font-sans)' }}
@@ -344,17 +345,18 @@ export default function App() {
                     Live GitHub contributions and latest pushed repositories.
                   </p>
                 </div>
-                <a
-                  href={PROFILE.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="pressable inline-flex shrink-0 items-center gap-1 text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
-                >
-                  @{PROFILE.username}
-                  <ArrowUpRight className="h-3 w-3" />
-                </a>
-                {/* Tiny bongo coding cat tapping away above the contribution heatmap */}
-                <BongoCat className="pointer-events-none absolute right-28 -bottom-[1px] hidden sm:block" />
+                <div className="flex shrink-0 items-end gap-5">
+                  <BongoCat className="pointer-events-none hidden translate-y-[1px] sm:block" />
+                  <a
+                    href={PROFILE.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pressable inline-flex items-center gap-1 pb-6 text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+                  >
+                    @{PROFILE.username}
+                    <ArrowUpRight className="h-3 w-3" />
+                  </a>
+                </div>
               </div>
 
               <ContributionGraph onLiveStats={handleLiveStats} />
@@ -381,7 +383,7 @@ export default function App() {
         {activeTab === 'about' && (
           <div key="about" className="tab-enter space-y-14">
             {/* Bio & quick stats */}
-            <section className="relative border-b border-zinc-200/80 pb-14 dark:border-zinc-800/70">
+            <section className="relative border-b border-zinc-200/80 pb-16 dark:border-zinc-800/70">
               <div className="space-y-7">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
