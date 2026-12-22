@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
-import { SOCIALS, type SocialLink } from '../data/portfolio';
+import { Check, X } from 'lucide-react';
+import { PROFILE, SOCIALS, type SocialLink } from '../data/portfolio';
 
 function SocialGlyph({ id }: { id: SocialLink['id'] }) {
   switch (id) {
@@ -46,9 +46,26 @@ const BADGE_STYLE: Record<SocialLink['id'], string> = {
  */
 export function SocialsDock() {
   const [expanded, setExpanded] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
   const [isTouch, setIsTouch] = useState(false);
   const [isNarrow, setIsNarrow] = useState(false);
   const dockRef = useRef<HTMLDivElement>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const handleEmailClick = () => {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(PROFILE.email).catch(() => {});
+    }
+    setCopiedEmail(true);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopiedEmail(false), 2000);
+  };
 
   useEffect(() => {
     const touchMq = window.matchMedia('(hover: none), (pointer: coarse)');
@@ -165,30 +182,41 @@ export function SocialsDock() {
           }`}
         >
           <div className="flex w-full items-start justify-center gap-5 sm:gap-7">
-            {SOCIALS.map((social, idx) => (
-              <a
-                key={social.id}
-                href={social.href}
-                target={social.external ? '_blank' : undefined}
-                rel={social.external ? 'noopener noreferrer' : undefined}
-                tabIndex={expanded ? 0 : -1}
-                style={{
-                  transitionDelay: expanded ? `${85 + idx * 45}ms` : '0ms',
-                }}
-                className={`group pressable flex flex-col items-center gap-2 text-zinc-700 transition-all duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-zinc-950 focus-visible:outline-none dark:text-zinc-200 dark:hover:text-white ${
-                  expanded ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
-                }`}
-              >
-                <span
-                  className={`flex h-[42px] w-[42px] items-center justify-center rounded-full transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 group-hover:scale-105 group-active:scale-95 group-focus-visible:ring-2 group-focus-visible:ring-emerald-500 ${BADGE_STYLE[social.id]}`}
+            {SOCIALS.map((social, idx) => {
+              const isEmailCopied = social.id === 'email' && copiedEmail;
+              return (
+                <a
+                  key={social.id}
+                  href={social.href}
+                  target={social.external ? '_blank' : undefined}
+                  rel={social.external ? 'noopener noreferrer' : undefined}
+                  onClick={social.id === 'email' ? handleEmailClick : undefined}
+                  title={social.id === 'email' ? `Email ${PROFILE.email} (also copies address)` : social.label}
+                  tabIndex={expanded ? 0 : -1}
+                  style={{
+                    transitionDelay: expanded ? `${85 + idx * 45}ms` : '0ms',
+                  }}
+                  className={`group pressable flex flex-col items-center gap-2 text-zinc-700 transition-all duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-zinc-950 focus-visible:outline-none dark:text-zinc-200 dark:hover:text-white ${
+                    expanded ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
+                  }`}
                 >
-                  <SocialGlyph id={social.id} />
-                </span>
-                <span className="whitespace-nowrap text-[12px] font-medium tracking-[-0.01em] text-zinc-800 transition-colors group-hover:text-zinc-950 dark:text-zinc-200 dark:group-hover:text-white">
-                  {social.label}
-                </span>
-              </a>
-            ))}
+                  <span
+                    className={`flex h-[42px] w-[42px] items-center justify-center rounded-full transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 group-hover:scale-105 group-active:scale-95 group-focus-visible:ring-2 group-focus-visible:ring-emerald-500 ${BADGE_STYLE[social.id]}`}
+                  >
+                    {isEmailCopied ? <Check className="h-[19px] w-[19px]" aria-hidden="true" /> : <SocialGlyph id={social.id} />}
+                  </span>
+                  <span
+                    className={`whitespace-nowrap text-[12px] font-medium tracking-[-0.01em] transition-colors ${
+                      isEmailCopied
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-zinc-800 group-hover:text-zinc-950 dark:text-zinc-200 dark:group-hover:text-white'
+                    }`}
+                  >
+                    {isEmailCopied ? 'Copied' : social.label}
+                  </span>
+                </a>
+              );
+            })}
           </div>
         </div>
       </div>

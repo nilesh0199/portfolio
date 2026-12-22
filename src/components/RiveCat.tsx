@@ -106,115 +106,46 @@ export function RiveCat({
           const total = w * h;
           const isDark = themeRef.current === 'dark';
 
-          // Track yellow/orange background mask + fur mask for Dark Mode tinting
-          const isBg = new Uint8Array(total);
-          const isBright = new Uint8Array(total);
-
+          // Track yellow/orange background pixels smoothly so edges stay razor-clean
           for (let p = 0; p < total; p++) {
             const i = p * 4;
             const r = data[i];
             const g = data[i + 1];
             const b = data[i + 2];
             const a = data[i + 3];
-            if (a === 0) {
-              isBg[p] = 1;
-              continue;
-            }
+            if (a === 0) continue;
 
             // Warm yellow/orange background pixels have high min(R,G) - B
             const warmth = Math.min(r, g) - b;
-            if (warmth > 48) {
-              // Smooth anti-aliased alpha fade across border fringes
-              const t = Math.min(1, Math.max(0, (warmth - 48) / 48));
-              data[i + 3] = Math.round(a * (1 - t));
-              if (t > 0.72) isBg[p] = 1;
-            } else if (warmth > 20 && r + g + b < 240) {
-              // Desaturate slight orange fringe pixels touching black fur
-              const lum = Math.round(r * 0.299 + g * 0.587 + b * 0.114);
-              data[i] = lum;
-              data[i + 1] = lum;
-              data[i + 2] = lum;
-              const t = (warmth - 20) / 56;
-              data[i + 3] = Math.round(a * (1 - t * 0.55));
+            let newAlpha = a;
+            if (warmth > 36) {
+              const t = Math.min(1, Math.max(0, (warmth - 36) / 46));
+              newAlpha = Math.round(a * (1 - t));
+            }
+            if (newAlpha === 0) {
+              data[i + 3] = 0;
+              continue;
             }
 
-            if (data[i + 3] > 20 && r > 175 && g > 175 && b > 175) {
-              isBright[p] = 1;
-            }
-          }
+            // Convert edge warmth cleanly to neutral luminance first so zero orange fringe survives
+            const lum = r * 0.299 + g * 0.587 + b * 0.114;
 
-          // In Dark Mode, softly recolor only the outer fur silhouette to warm cream (#e4e4e7)
-          // using a fast BFS that stops at bright white eyes so pupils remain dark & crisp.
-          if (isDark) {
-            const visited = new Uint8Array(total);
-            const queue = new Int32Array(total);
-            let head = 0;
-            let tail = 0;
-
-            // Seed from every dark pixel bordering transparent background
-            for (let y = 0; y < h; y++) {
-              const row = y * w;
-              for (let x = 0; x < w; x++) {
-                const p = row + x;
-                if (isBg[p] || isBright[p]) continue;
-                const a = data[p * 4 + 3];
-                if (a < 24) continue;
-                const touchesBg =
-                  (x > 0 && isBg[p - 1]) ||
-                  (x < w - 1 && isBg[p + 1]) ||
-                  (y > 0 && isBg[p - w]) ||
-                  (y < h - 1 && isBg[p + w]) ||
-                  x === 0 ||
-                  x === w - 1 ||
-                  y === h - 1;
-                if (touchesBg && !visited[p]) {
-                  visited[p] = 1;
-                  queue[tail++] = p;
-                }
-              }
+            if (isDark) {
+              // Smooth continuous inversion (zero BFS jagged seams!):
+              // black fur (#0a0a0a) -> silky cream (#e4e4e7) matching the other cats,
+              // white sclera -> deep dark eyes (#111114), pupils -> crisp light highlight dots
+              const v = Math.max(0, Math.min(255, Math.round(234 - lum * 0.86)));
+              data[i] = v;
+              data[i + 1] = v;
+              data[i + 2] = Math.min(255, v + 3);
+            } else if (warmth > 16 && lum < 120) {
+              const n = Math.round(lum);
+              data[i] = n;
+              data[i + 1] = n;
+              data[i + 2] = n;
             }
 
-            while (head < tail) {
-              const p = queue[head++];
-              const i = p * 4;
-              // Preserve subtle shading relative to fur darkness
-              const lum = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
-              const shade = Math.min(1, lum / 90);
-              data[i] = Math.round(228 - shade * 28);
-              data[i + 1] = Math.round(228 - shade * 28);
-              data[i + 2] = Math.round(231 - shade * 24);
-
-              const x = p % w;
-              const y = (p - x) / w;
-              if (x > 0) {
-                const np = p - 1;
-                if (!visited[np] && !isBg[np] && !isBright[np] && data[np * 4 + 3] >= 24) {
-                  visited[np] = 1;
-                  queue[tail++] = np;
-                }
-              }
-              if (x < w - 1) {
-                const np = p + 1;
-                if (!visited[np] && !isBg[np] && !isBright[np] && data[np * 4 + 3] >= 24) {
-                  visited[np] = 1;
-                  queue[tail++] = np;
-                }
-              }
-              if (y > 0) {
-                const np = p - w;
-                if (!visited[np] && !isBg[np] && !isBright[np] && data[np * 4 + 3] >= 24) {
-                  visited[np] = 1;
-                  queue[tail++] = np;
-                }
-              }
-              if (y < h - 1) {
-                const np = p + w;
-                if (!visited[np] && !isBg[np] && !isBright[np] && data[np * 4 + 3] >= 24) {
-                  visited[np] = 1;
-                  queue[tail++] = np;
-                }
-              }
-            }
+            data[i + 3] = newAlpha;
           }
 
           ctx.putImageData(img, 0, 0);

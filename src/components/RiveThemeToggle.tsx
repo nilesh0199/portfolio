@@ -216,7 +216,7 @@ export function RiveThemeToggle({
           ],
         },
         {
-          duration: 560,
+          duration: 720,
           easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
           pseudoElement: '::view-transition-new(root)',
         },
@@ -232,7 +232,7 @@ export function RiveThemeToggle({
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
 
-    // Fire Seenu's `Click Trigger` so the cat's hand/paw visibly presses/swats the toggle
+    // Fire Seenu's `Click Trigger` and begin the circular theme sweep right as the paw pushes the knob
     const clickInput = getClickInput();
     clickInput?.fire();
 
@@ -244,7 +244,7 @@ export function RiveThemeToggle({
       themeTimerRef.current = window.setTimeout(() => {
         themeTimerRef.current = null;
         void triggerThemeReveal(next, x, y);
-      }, 650);
+      }, 500);
     }
   };
 
@@ -256,17 +256,17 @@ export function RiveThemeToggle({
       onMouseLeave={() => setHover(false)}
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
       title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      className="pressable relative inline-flex h-[32px] w-[58px] cursor-pointer items-center justify-center overflow-visible rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
+      className="pressable relative inline-flex h-[38px] w-[72px] cursor-pointer items-center justify-center overflow-visible rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"
     >
-      {/* Unclipped transparent-keyed canvas lets cat ears and paw animation appear freely above pill */}
+      {/* Unclipped transparent-keyed canvas lets cat ears and paw animation appear clearly above pill */}
       <canvas
         ref={displayCanvasRef}
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[132px] w-[132px] -translate-x-1/2 -translate-y-[48%] dark:brightness-110 dark:drop-shadow-[0_0_2.5px_rgba(255,255,255,0.55)]"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[162px] w-[162px] -translate-x-1/2 -translate-y-[47%] dark:[filter:brightness(1.28)_contrast(1.08)_drop-shadow(0_0_1.2px_rgba(255,255,255,0.92))_drop-shadow(0_0_5px_rgba(255,255,255,0.26))]"
       />
       {/* Invisible Rive source canvas */}
       <div
         ref={sourceWrapRef}
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[132px] w-[132px] -translate-x-1/2 -translate-y-1/2 opacity-0"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[162px] w-[162px] -translate-x-1/2 -translate-y-1/2 opacity-0"
         aria-hidden="true"
       >
         <RiveComponent className="h-full w-full" />

@@ -89,7 +89,7 @@ export const PROFILE = {
   role: 'BCA Student · AI & Backend Builder',
   location: 'Nagpur, India',
   timezone: 'Asia/Kolkata',
-  email: '123nilctz@gmail.com',
+  email: 'nileshthipe123@gmail.com',
   avatarUrl: '/avatar.png',
   githubUrl: 'https://github.com/nilesh0199',
   linkedinUrl: 'https://www.linkedin.com/in/nilesh-h-thipe-372291253/',
@@ -113,8 +113,8 @@ export const SOCIALS: SocialLink[] = [
   {
     id: 'email',
     label: 'Email',
-    handle: '123nilctz@gmail.com',
-    href: 'mailto:123nilctz@gmail.com',
+    handle: 'nileshthipe123@gmail.com',
+    href: 'mailto:nileshthipe123@gmail.com',
     external: false,
   },
   {

@@ -157,9 +157,9 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f7f7f4]/80 text-zinc-900 dark:bg-[#09090b]/85 dark:text-zinc-100">
-      {/* Top chrome: typed domain (left) | floating frosted sliding tabs (center) | theme toggle + ⌘K (right) */}
-      <header className="no-print sticky top-0 z-30 border-b border-transparent bg-[#f7f7f4]/80 backdrop-blur-md dark:bg-[#09090b]/75">
-        <div className="mx-auto grid max-w-[1160px] grid-cols-[1fr_auto] items-center gap-y-2.5 px-5 py-4 text-xs md:grid-cols-[1fr_auto_1fr] lg:px-8">
+      {/* Top chrome: typed domain (left) | floating frosted sliding tabs (center) | cat toggle + terminal (right) */}
+      <header className="no-print sticky top-0 z-30 border-b border-zinc-200/80 bg-[#f7f7f4]/88 backdrop-blur-xl shadow-[0_1px_18px_-12px_rgba(15,23,42,0.14)] dark:border-zinc-800/80 dark:bg-[#09090b]/84 dark:shadow-[0_1px_22px_-10px_rgba(0,0,0,0.75)]">
+        <div className="mx-auto grid min-h-[76px] max-w-[1200px] grid-cols-[1fr_auto] items-center gap-y-3 px-5 py-4.5 text-xs md:grid-cols-[1fr_auto_1fr] lg:px-8">
           <div className="justify-self-start md:col-start-1 md:row-start-1">
             <TypedDomain text={PROFILE.domain} />
           </div>
@@ -169,17 +169,17 @@ export default function App() {
             <FloatingTabs active={activeTab} onChange={selectTab} />
           </div>
 
-          <div className="flex items-center gap-2 justify-self-end md:col-start-3 md:row-start-1">
+          <div className="flex items-center gap-3.5 justify-self-end md:col-start-3 md:row-start-1">
             <RiveThemeToggle theme={theme} onChange={setTheme} />
             <button
               type="button"
               onClick={() => setTerminalOpen(true)}
-              className="pressable inline-flex h-[28px] cursor-pointer items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-2 text-[11px] font-medium text-zinc-700 shadow-xs hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-700/80 dark:bg-zinc-900/80 dark:font-normal dark:text-zinc-300 dark:shadow-none dark:hover:border-zinc-600 dark:hover:bg-zinc-900 dark:hover:text-white"
+              className="pressable inline-flex h-[36px] cursor-pointer items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 text-[12px] font-medium text-zinc-800 shadow-[0_1px_3px_rgba(15,23,42,0.06)] hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-700/90 dark:bg-zinc-900/90 dark:font-normal dark:text-zinc-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:hover:border-zinc-500 dark:hover:bg-zinc-800/90 dark:hover:text-white"
               aria-label="Open interactive terminal"
             >
-              <Terminal className="h-3 w-3 text-emerald-700 dark:text-emerald-400" />
+              <Terminal className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
               <span className="hidden sm:inline">terminal</span>
-              <kbd className="rounded bg-zinc-200/90 px-1 py-0.2 text-[10px] text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+              <kbd className="rounded-md bg-zinc-200/90 px-1.5 py-0.5 text-[10.5px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                 ⌘K
               </kbd>
             </button>

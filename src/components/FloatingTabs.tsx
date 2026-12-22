@@ -66,7 +66,7 @@ export function FloatingTabs({ active, onChange }: FloatingTabsProps) {
   return (
     <nav
       aria-label="Primary navigation"
-      className="no-print socials-dock-surface relative inline-flex items-center rounded-full p-1"
+      className="no-print socials-dock-surface relative inline-flex items-center rounded-full p-1.5"
       style={{ fontFamily: 'var(--font-sans)' }}
     >
       <div ref={listRef} role="tablist" className="relative flex items-center gap-0.5">
@@ -83,7 +83,7 @@ export function FloatingTabs({ active, onChange }: FloatingTabsProps) {
             tabIndex={active === tab.id ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className="pressable relative z-10 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12px] font-medium tracking-[-0.01em] text-zinc-600 transition-colors hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 sm:px-4 dark:text-zinc-300 dark:hover:text-white dark:focus-visible:ring-emerald-400/70"
+            className="pressable relative z-10 cursor-pointer whitespace-nowrap rounded-full px-4 py-2 text-[12.5px] font-medium tracking-[-0.01em] text-zinc-600 transition-colors hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 sm:px-5 sm:text-[13px] dark:text-zinc-300 dark:hover:text-white dark:focus-visible:ring-emerald-400/70"
           >
             {tab.label}
           </button>
@@ -96,12 +96,12 @@ export function FloatingTabs({ active, onChange }: FloatingTabsProps) {
             clipPath: `inset(0 ${clip.right}px 0 ${clip.left}px round 9999px)`,
             opacity: ready ? 1 : 0,
           }}
-          className="pointer-events-none absolute inset-0 z-20 flex items-center gap-0.5 bg-zinc-900 shadow-[0_3px_12px_rgba(24,24,27,0.22)] transition-[clip-path,opacity] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] dark:bg-zinc-100 dark:shadow-[0_2px_10px_rgba(255,255,255,0.14)]"
+          className="pointer-events-none absolute inset-0 z-20 flex items-center gap-0.5 bg-zinc-950 shadow-[0_4px_14px_rgba(9,9,11,0.28)] transition-[clip-path,opacity] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] dark:bg-zinc-50 dark:shadow-[0_3px_12px_rgba(255,255,255,0.18)]"
         >
           {TABS.map((tab) => (
             <span
               key={tab.id}
-              className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12px] font-semibold tracking-[-0.01em] text-zinc-50 sm:px-4 dark:text-zinc-950"
+              className="whitespace-nowrap rounded-full px-4 py-2 text-[12.5px] font-semibold tracking-[-0.01em] text-zinc-50 sm:px-5 sm:text-[13px] dark:text-zinc-950"
             >
               {tab.label}
             </span>
