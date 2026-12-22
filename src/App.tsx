@@ -754,8 +754,10 @@ export default function App() {
         )}
       </main>
 
-      {/* Minimal footer anchored cleanly at bottom-left, aligned with header */}
-      <footer className="no-print mx-auto w-full max-w-[1160px] px-5 pt-6 pb-20 text-[11px] tracking-[0.01em] text-zinc-600 sm:pb-9 lg:px-8 dark:text-zinc-400">
+      {/* Minimal footer aligned with the main content column */}
+      <footer
+        className={`no-print mx-auto w-full px-5 pt-6 pb-20 text-[11px] tracking-[0.01em] text-zinc-600 sm:pb-9 dark:text-zinc-400 ${mainWidth}`}
+      >
         {PROFILE.domain} · © {new Date().getFullYear()}
       </footer>
 
