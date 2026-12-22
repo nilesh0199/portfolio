@@ -1,40 +1,41 @@
 # nileshterminal.dev
 
-Minimal personal portfolio and interactive terminal for **Nilesh H. Thipe** — BCA student in Nagpur exploring AI agents, backend systems, and cloud security.
+Personal portfolio and interactive terminal of **Nilesh H. Thipe** — BCA student in Nagpur exploring AI agents, backend systems, and cloud security.
 
-## Features
-- **4-tab frosted navigation** (`Home · Projects · Activity · About`) with sliding GPU `clip-path` pill tabs, keyboard `←`/`→`, and URL hash sync
-- **Light & Dark themes** (`#f7f7f4` warm porcelain & `#09090b` obsidian) switched via a Rive **Cat Toggle** paired with a native View Transitions circular reveal
-- **Animated cat mascots**: cohesive animated SVG cats on `Home` (sleeping), `Projects` (sitting), and `Activity` (typing at a laptop), plus a **Rive cursor-tracking cat** on `About` with a transparent theme-matched fur shader
-- **Looping typewriter header** (`>_ nileshterminal.dev`) with a 4-second pause before re-typing
-- **Floating frosted socials capsule** inspired by `pixelwrld.co` (hover on desktop, tap with `X` close on touch/narrow viewports)
-- **Clean 2-column project grid**: 2 featured builds on `Home` and all 6 latest hackathon builds on `Projects` with a detail modal
-- **Live GitHub contribution heatmap** (`github-contributions-api.jogruber.de`) with pixel-clamped tooltip, mobile inline readout, longest streak, and recently pushed repositories
-- **Verified About & printable Resume**: education timeline, expandable highlight accordions, community/industrial visits, **`Certifications (6)`** separated from **`Participation & workshops (4)`**, notes/demos, and print-to-PDF resume preview
-- **Interactive terminal** (`⌘K` / `Ctrl+K` / `/`): keyboard-only on desktop (touch chips on mobile) with `gh`, `projects`, `ls [-a|-l|-la]`, `cd`, `pwd`, `tree`, `cat`, `grep`, `find`, `man`, `neofetch`, `theme`, `goto`, `resume`, `Tab` autocomplete, history, and `↑`/`↓`/`j`/`k`/`Enter` picker menus
+**Live:** [nileshterminal.dev](https://nileshterminal.dev)
 
-## Local Development
-```bash
-npm install
-npm run dev
-```
+---
 
-Build and preview production output:
-```bash
-npm run build
-npm run preview
-```
+## Overview
 
-## Customization
-- Edit profile info, headline, projects, education, highlights, events, certifications, participation certificates, stack, socials, and notes in `src/data/portfolio.ts`.
-- To serve a custom PDF instead of the built-in printable preview, place it at `public/resume.pdf` and set `resumePath: '/resume.pdf'` in `src/data/portfolio.ts`.
-- Replace `public/cat.riv` or `public/cat-toggle.riv` to swap the Rive animations.
+A minimal, editorial developer portfolio combining warm porcelain light mode and deep obsidian dark mode with subtle motion, live GitHub activity, and a keyboard-driven terminal overlay.
 
-## Deploy to Vercel
-1. Push `main` to `https://github.com/nilesh0199/portfolio`.
-2. Import the repository on Vercel (Framework Preset: **Vite** — `vercel.json` is already configured).
-3. In Vercel Project Settings → **Domains**, add `nileshterminal.dev` and configure the DNS record shown by Vercel.
+## Highlights
+
+- **Tabbed Layout** — Four focused views (`Home`, `Projects`, `Activity`, `About`) with sliding pill navigation, keyboard arrow support, and URL hash routing.
+- **Adaptive Themes** — Light and dark modes toggled by an interactive Rive cat switch with a circular View Transitions reveal.
+- **Hackathon Showcase** — Clean two-column gallery highlighting six recent hackathon builds (`ClearHale`, `Secret Santa, Sorted`, `MetroMarg`, `Aayojan Ace`, `OfferClara`, and `LabelLens`) with detail modals, demos, and source links.
+- **Live GitHub Activity** — Real-time annual contribution heatmap with date/count tooltips, longest streak tracking, and recently pushed repositories.
+- **Background & Resume** — Verified education timeline, expandable program highlights, community/industrial exposure, certifications separated from participation & workshop certificates, notes/demos, and a print-ready resume preview.
+- **Interactive Shell (`⌘K` / `Ctrl+K` / `/`)** — Keyboard-first terminal supporting interactive `gh` and `projects` pickers, `ls`, `cd`, `tree`, `cat`, `grep`, `find`, `man`, `neofetch`, `theme`, `goto`, `resume`, autocomplete, and command history (with touch controls on mobile).
+- **Character Mascots** — Animated vector cats across tabs alongside a cursor-tracking Rive cat on the About page that adapts to the active theme.
+- **Floating Socials Dock** — Compact glass capsule expanding into Email (opens new tab and copies address), GitHub, LinkedIn, and DEV links.
+
+## Tech Stack
+
+- **Frontend:** React 19, TypeScript, Vite
+- **Styling:** Tailwind CSS v4, View Transitions API
+- **Animation & Icons:** Rive (`@rive-app/react-canvas`), Lucide React
+- **Typography:** JetBrains Mono, Inter
 
 ## Credits
+
 - [Cat following the mouse](https://rive.app/community/files/3920-8202-cat-following-the-mouse/) by `pedroalpera` (CC BY 4.0)
 - [Cat Toggle](https://rive.app/marketplace/7544-14519-cat-toggle/) by `Seenu` (CC BY 4.0)
+
+## Contact
+
+- **Email:** [nileshthipe123@gmail.com](mailto:nileshthipe123@gmail.com)
+- **GitHub:** [@nilesh0199](https://github.com/nilesh0199)
+- **LinkedIn:** [nilesh-h-thipe-372291253](https://www.linkedin.com/in/nilesh-h-thipe-372291253/)
+- **DEV:** [@nileshthipe](https://dev.to/nileshthipe)
