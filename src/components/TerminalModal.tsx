@@ -54,40 +54,112 @@ interface TerminalModalProps {
   stats: { total: number; streak: number; isLive: boolean; repos: RepoSummary[] };
 }
 
+type DirKey = '~' | '~/projects' | '~/about' | '~/notes';
+
 const COMMAND_LIST = [
   'help',
-  'whoami',
-  'pwd',
+  'man',
   'ls',
   'cd',
+  'pwd',
+  'tree',
   'cat',
-  'projects',
-  'github',
+  'grep',
+  'find',
   'gh',
-  'repos',
-  'skills',
-  'stack',
-  'timeline',
-  'education',
-  'events',
-  'certs',
-  'notes',
-  'contact',
-  'socials',
-  'resume',
-  'theme',
-  'goto',
-  'neofetch',
+  'github',
+  'projects',
+  'whoami',
+  'id',
+  'hostname',
   'uname',
+  'uptime',
   'date',
+  'env',
+  'printenv',
   'echo',
   'history',
+  'theme',
+  'goto',
   'open',
+  'xdg-open',
+  'resume',
+  'neofetch',
+  'sudo',
   'clear',
   'exit',
+  'quit',
 ];
 
-const QUICK_CHIPS = ['help', 'github', 'projects', 'neofetch', 'theme', 'contact'];
+const MAN_PAGES: Record<string, string[]> = {
+  gh: [
+    'NAME',
+    '  gh - browse and open GitHub repositories',
+    'SYNOPSIS',
+    '  gh | gh repo list | gh repo view <name> | gh repo open <name> | gh status',
+    'KEYS (interactive menu)',
+    '  ↑/↓ or j/k   move cursor    1–9   jump    Enter   select    Esc/q   back',
+  ],
+  ls: [
+    'NAME',
+    '  ls - list directory contents',
+    'SYNOPSIS',
+    '  ls [-a] [-l] [-la] [dir]',
+    'OPTIONS',
+    '  -a   show hidden dotfiles (.gitconfig, .profile, .theme)',
+    '  -l   long listing format with permissions and dates',
+  ],
+  cat: [
+    'NAME',
+    '  cat - print file contents to stdout',
+    'SYNOPSIS',
+    '  cat <file | project-slug | path/to/file>',
+    'EXAMPLES',
+    '  cat README.md   cat .gitconfig   cat projects/clearhale.md',
+  ],
+  grep: [
+    'NAME',
+    '  grep - search projects, stack, timeline, certs, and notes',
+    'SYNOPSIS',
+    '  grep <pattern>',
+    'EXAMPLES',
+    '  grep gemini   grep aws   grep 2026',
+  ],
+  find: [
+    'NAME',
+    '  find - locate files matching substring',
+    'SYNOPSIS',
+    '  find [query]',
+  ],
+  theme: [
+    'NAME',
+    '  theme - switch UI color scheme',
+    'SYNOPSIS',
+    '  theme | theme set <light|dark> | theme toggle',
+  ],
+  goto: [
+    'NAME',
+    '  goto - switch active portfolio tab',
+    'SYNOPSIS',
+    '  goto <home|projects|activity|about>',
+  ],
+};
+
+const TOUCH_CHIPS = ['help', 'gh', 'projects', 'tree', 'neofetch', 'exit'];
+
+function useIsTouchDevice(): boolean {
+  const [isTouch, setIsTouch] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: none), (pointer: coarse)');
+    const sync = () => setIsTouch(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  return isTouch;
+}
 
 export function TerminalModal({
   open,
@@ -99,20 +171,22 @@ export function TerminalModal({
   onSetTheme,
   stats,
 }: TerminalModalProps) {
+  const isTouch = useIsTouchDevice();
   const [input, setInput] = useState('');
-  const [cwd, setCwd] = useState<'~' | '~/projects' | '~/about' | '~/notes'>('~');
+  const [cwd, setCwd] = useState<DirKey>('~');
   const [history, setHistory] = useState<string[]>([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
   const [picker, setPicker] = useState<ActivePicker | null>(null);
+  const [bootTime] = useState(() => Date.now());
   const [entries, setEntries] = useState<TerminalEntry[]>([
     {
       id: 0,
       prompt: '~',
       command: 'welcome',
       lines: [
-        { text: `${PROFILE.domain} — interactive shell (${PROFILE.version})`, tone: 'head' },
+        { text: `${PROFILE.domain} tty0 — interactive shell (${PROFILE.version})`, tone: 'head' },
         {
-          text: 'Try `github` or `projects` for keyboard picker menus (↑/↓ + Enter), `help` for all commands.',
+          text: 'Keyboard-only on desktop (touch enabled on mobile). Try `gh`, `projects`, `ls -la`, `tree`, or `man gh`.',
           tone: 'muted',
         },
       ],
@@ -125,28 +199,29 @@ export function TerminalModal({
   const scrollRef = useRef<HTMLDivElement>(null);
   const idRef = useRef(1);
 
+  const restoreFocus = () => {
+    if (picker) pickerRef.current?.focus();
+    else inputRef.current?.focus();
+  };
+
   useEffect(() => {
     if (!open) return;
-    const t = window.setTimeout(() => {
-      if (picker) pickerRef.current?.focus();
-      else inputRef.current?.focus();
-    }, 100);
+    const t = window.setTimeout(restoreFocus, 80);
     return () => window.clearTimeout(t);
   }, [open, picker]);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      // Ctrl+L clears screen inside terminal just like bash
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l') {
         e.preventDefault();
         setEntries([]);
         return;
       }
       if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
         if (picker) {
-          e.preventDefault();
-          e.stopPropagation();
           setPicker(picker.parent ?? null);
         } else {
           onClose();
@@ -174,11 +249,24 @@ export function TerminalModal({
     ]);
   };
 
+  const applyThemeValue = (next: Theme) => {
+    const root = document.documentElement;
+    root.classList.remove('light', 'dark');
+    root.classList.add(next);
+    try {
+      localStorage.setItem('nileshterminal-theme', next);
+    } catch {
+      // ignore storage errors
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', next === 'dark' ? '#09090b' : '#f7f7f4');
+    onSetTheme(next);
+  };
+
   const openProjectActions = (
     proj: {
       title: string;
       slug?: string;
-      summary?: string;
       repoUrl: string;
       liveUrl?: string;
       videoUrl?: string;
@@ -189,10 +277,12 @@ export function TerminalModal({
       {
         id: 'repo',
         label: 'Open repository on GitHub',
-        meta: proj.repoUrl.replace('https://', ''),
+        meta: 'github.com',
         onSelect: () => {
           window.open(proj.repoUrl, '_blank', 'noopener,noreferrer');
-          pushEntry(`open ${proj.title}`, [{ text: `opened ${proj.repoUrl}`, tone: 'accent' }]);
+          pushEntry(`gh repo open ${proj.slug ?? proj.title}`, [
+            { text: `opened ${proj.repoUrl}`, tone: 'accent' },
+          ]);
           setPicker(null);
         },
       },
@@ -200,8 +290,8 @@ export function TerminalModal({
 
     if (proj.slug) {
       items.push({
-        id: 'modal',
-        label: 'Inspect project card modal',
+        id: 'card',
+        label: 'Open project card details',
         meta: 'ui',
         onSelect: () => {
           setPicker(null);
@@ -214,11 +304,11 @@ export function TerminalModal({
     if (proj.liveUrl) {
       items.push({
         id: 'live',
-        label: 'Open live demo',
-        meta: proj.liveUrl.replace('https://', '').slice(0, 34),
+        label: 'Open live deployment',
+        meta: 'web',
         onSelect: () => {
           window.open(proj.liveUrl, '_blank', 'noopener,noreferrer');
-          pushEntry(`open ${proj.title} (live)`, [
+          pushEntry(`xdg-open ${proj.liveUrl}`, [
             { text: `opened ${proj.liveUrl}`, tone: 'accent' },
           ]);
           setPicker(null);
@@ -229,11 +319,11 @@ export function TerminalModal({
     if (proj.videoUrl) {
       items.push({
         id: 'video',
-        label: 'Watch YouTube demo video',
+        label: 'Watch YouTube demo',
         meta: 'youtube',
         onSelect: () => {
           window.open(proj.videoUrl, '_blank', 'noopener,noreferrer');
-          pushEntry(`open ${proj.title} (demo)`, [
+          pushEntry(`xdg-open ${proj.videoUrl}`, [
             { text: `opened ${proj.videoUrl}`, tone: 'accent' },
           ]);
           setPicker(null);
@@ -244,7 +334,7 @@ export function TerminalModal({
     if (parentPicker) {
       items.push({
         id: 'back',
-        label: '← Back to list',
+        label: '← Back',
         meta: 'Esc',
         onSelect: () => setPicker(parentPicker),
       });
@@ -252,7 +342,7 @@ export function TerminalModal({
 
     setPicker({
       title: proj.title,
-      hint: '↑/↓ or j/k move · Enter select · Esc back',
+      hint: isTouch ? 'Tap an option' : '↑/↓ or j/k · 1–9 · Enter · Esc',
       items,
       index: 0,
       parent: parentPicker,
@@ -262,15 +352,14 @@ export function TerminalModal({
   const openGithubPicker = (cmdText: string) => {
     pushEntry(cmdText, [
       {
-        text: `github/@${PROFILE.username} (${stats.isLive ? 'live' : 'snapshot'}) — ${stats.total.toLocaleString()} contribs/yr · ${stats.streak}d streak`,
+        text: `gh/@${PROFILE.username} (${stats.isLive ? 'live' : 'snapshot'}) · ${stats.total.toLocaleString()} contribs/yr · ${stats.streak}d streak`,
         tone: 'accent',
       },
-      { text: 'Use ↑/↓ + Enter to pick a repository:', tone: 'muted' },
     ]);
 
     const repoPicker: ActivePicker = {
-      title: `github/@${PROFILE.username} — repositories`,
-      hint: '↑/↓ or j/k move · 1–9 jump · Enter choose · Esc cancel',
+      title: `gh repo list @${PROFILE.username}`,
+      hint: isTouch ? 'Tap a repo' : '↑/↓ or j/k · 1–9 · Enter · Esc',
       index: 0,
       items: [],
     };
@@ -303,7 +392,7 @@ export function TerminalModal({
         meta: `@${PROFILE.username}`,
         onSelect: () => {
           window.open(PROFILE.githubUrl, '_blank', 'noopener,noreferrer');
-          pushEntry('open github', [{ text: `opened ${PROFILE.githubUrl}`, tone: 'accent' }]);
+          pushEntry('xdg-open github', [{ text: `opened ${PROFILE.githubUrl}`, tone: 'accent' }]);
           setPicker(null);
         },
       },
@@ -314,22 +403,19 @@ export function TerminalModal({
 
   const openProjectsPicker = (cmdText: string) => {
     pushEntry(cmdText, [
-      {
-        text: `projects (${PROJECTS.length}) — select with ↑/↓ + Enter:`,
-        tone: 'head',
-      },
+      { text: `~/projects — ${PROJECTS.length} hackathon builds`, tone: 'head' },
     ]);
 
     const projPicker: ActivePicker = {
-      title: '~/projects — hackathon builds',
-      hint: '↑/↓ or j/k move · 1–6 jump · Enter choose · Esc cancel',
+      title: 'select project',
+      hint: isTouch ? 'Tap a project' : '↑/↓ or j/k · 1–6 · Enter · Esc',
       index: 0,
       items: [],
     };
 
     projPicker.items = PROJECTS.map((p) => ({
       id: p.slug,
-      label: `${p.title}`,
+      label: p.title,
       meta: `${p.year} · ${p.language}`,
       onSelect: () =>
         openProjectActions(
@@ -347,37 +433,121 @@ export function TerminalModal({
     setPicker(projPicker);
   };
 
-  const applyThemeArg = (arg: string, cmdText: string) => {
-    if (arg === 'light' || arg === 'dark') {
-      const root = document.documentElement;
-      root.classList.remove('light', 'dark');
-      root.classList.add(arg);
-      try {
-        localStorage.setItem('nileshterminal-theme', arg);
-      } catch {
-        // ignore storage errors
-      }
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', arg === 'dark' ? '#09090b' : '#f7f7f4');
-      onSetTheme(arg);
-      pushEntry(cmdText, [{ text: `theme switched to ${arg}`, tone: 'accent' }]);
+  const printFile = (targetRaw: string, cmdText: string) => {
+    const cleaned = targetRaw
+      .trim()
+      .toLowerCase()
+      .replace(/^~\//, '')
+      .replace(/^\.\//, '');
+
+    if (cleaned === '.gitconfig') {
+      pushEntry(cmdText, [
+        { text: '[user]', tone: 'head' },
+        { text: `  name  = ${PROFILE.name}` },
+        { text: `  email = ${PROFILE.email}` },
+        { text: '[core]', tone: 'head' },
+        { text: '  editor = code' },
+        { text: '[url "https://github.com/nilesh0199/"]', tone: 'head' },
+        { text: '  insteadOf = gh:' },
+      ]);
       return;
     }
 
-    const next: Theme = theme === 'dark' ? 'light' : 'dark';
-    const root = document.documentElement;
-    root.classList.remove('light', 'dark');
-    root.classList.add(next);
-    try {
-      localStorage.setItem('nileshterminal-theme', next);
-    } catch {
-      // ignore storage errors
+    if (cleaned === '.profile') {
+      pushEntry(cmdText, [
+        { text: `export USER="${PROFILE.username}"` },
+        { text: `export HOSTNAME="${PROFILE.domain}"` },
+        { text: `export LOCATION="${PROFILE.location}"` },
+        { text: `export THEME="${theme}"` },
+        { text: 'export OPEN_TO="internships,hackathons,oss"' },
+      ]);
+      return;
     }
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', next === 'dark' ? '#09090b' : '#f7f7f4');
-    onSetTheme(next);
+
+    if (cleaned === '.theme') {
+      pushEntry(cmdText, [{ text: theme, tone: 'accent' }]);
+      return;
+    }
+
+    const base = cleaned
+      .replace(/^projects\//, '')
+      .replace(/^about\//, '')
+      .replace(/^notes\//, '')
+      .replace(/\.md$|\.txt$/, '');
+
+    if (base === 'readme' || base === 'bio') {
+      pushEntry(cmdText, [
+        { text: `# ${PROFILE.name}`, tone: 'accent' },
+        ...PROFILE.aboutParagraphs.map((t) => ({ text: t })),
+      ]);
+      return;
+    }
+    if (base === 'skills' || base === 'stack') {
+      pushEntry(
+        cmdText,
+        STACK.map((g) => ({ text: `${g.category.padEnd(13, ' ')} ${g.items.join(', ')}` })),
+      );
+      return;
+    }
+    if (base === 'contact' || base === 'socials') {
+      pushEntry(
+        cmdText,
+        SOCIALS.map((s) => ({
+          text: `${s.label.padEnd(10, ' ')} ${s.href.replace('mailto:', '')}`,
+        })),
+      );
+      return;
+    }
+    if (base === 'education') {
+      pushEntry(
+        cmdText,
+        EDUCATION.map((e) => ({
+          text: `${e.period.padEnd(21, ' ')} ${e.institution} — ${e.credential}`,
+        })),
+      );
+      return;
+    }
+    if (base === 'highlights' || base === 'timeline') {
+      pushEntry(
+        cmdText,
+        TIMELINE.map((t) => ({ text: `${t.date.padEnd(13, ' ')} ${t.title} — ${t.role}` })),
+      );
+      return;
+    }
+    if (base === 'certs' || base === 'certifications') {
+      pushEntry(
+        cmdText,
+        CREDENTIALS.map((c) => ({
+          text: `${c.date.padEnd(10, ' ')} ${c.title} (${c.issuer})`,
+        })),
+      );
+      return;
+    }
+    if (base === 'events') {
+      pushEntry(
+        cmdText,
+        EVENTS.map((ev) => ({ text: `${ev.date.padEnd(10, ' ')} ${ev.title} — ${ev.detail}` })),
+      );
+      return;
+    }
+
+    const proj = PROJECTS.find(
+      (p) => p.slug === base || p.title.toLowerCase().includes(base),
+    );
+    if (proj) {
+      pushEntry(cmdText, [
+        { text: `# ${proj.title} (${proj.year})`, tone: 'accent' },
+        { text: proj.summary },
+        { text: `stack: ${proj.stack.join(', ')}`, tone: 'muted' },
+        { text: `repo:  ${proj.repoUrl}`, tone: 'muted' },
+        ...(proj.liveUrl ? [{ text: `live:  ${proj.liveUrl}`, tone: 'muted' as const }] : []),
+        ...(proj.videoUrl ? [{ text: `demo:  ${proj.videoUrl}`, tone: 'muted' as const }] : []),
+      ]);
+      return;
+    }
+
     pushEntry(cmdText, [
-      { text: `theme toggled: ${theme} -> ${next} (tip: theme light | dark)`, tone: 'accent' },
+      { text: `cat: ${targetRaw}: No such file or directory`, tone: 'error' },
     ]);
   };
 
@@ -391,10 +561,11 @@ export function TerminalModal({
     setHistoryIdx(-1);
     setInput('');
 
-    const [cmdRaw, ...rest] = trimmed.split(/\s+/);
-    const cmd = cmdRaw.toLowerCase();
-    const arg = rest.join(' ').trim();
-    const argLower = arg.toLowerCase();
+    const parts = trimmed.split(/\s+/);
+    const cmd = parts[0].toLowerCase();
+    const args = parts.slice(1);
+    const argStr = args.join(' ').trim();
+    const argLower = argStr.toLowerCase();
 
     switch (cmd) {
       case 'clear':
@@ -412,86 +583,316 @@ export function TerminalModal({
         pushEntry(trimmed, [{ text: `/home/nilesh${cwd === '~' ? '' : cwd.slice(1)}` }]);
         return;
 
-      case 'cd': {
-        if (!argLower || argLower === '~' || argLower === '/home/nilesh') {
-          setCwd('~');
-          pushEntry(trimmed, []);
-          return;
-        }
-        if (argLower === '..' || argLower === '../') {
-          setCwd('~');
-          pushEntry(trimmed, []);
-          return;
-        }
-        const cleaned = argLower.replace(/^~\//, '').replace(/\/$/, '');
-        if (cleaned === 'projects' || cleaned === 'about' || cleaned === 'notes') {
-          setCwd(`~/${cleaned}` as typeof cwd);
-          pushEntry(trimmed, []);
-          return;
-        }
+      case 'hostname':
+        pushEntry(trimmed, [{ text: PROFILE.domain }]);
+        return;
+
+      case 'id':
         pushEntry(trimmed, [
-          { text: `cd: ${arg}: No such file or directory`, tone: 'error' },
+          { text: `uid=1000(${PROFILE.username}) gid=1000(dev) groups=1000(dev),27(sudo),999(hackathons)` },
+        ]);
+        return;
+
+      case 'uptime': {
+        const secs = Math.floor((Date.now() - bootTime) / 1000);
+        const mins = Math.floor(secs / 60);
+        pushEntry(trimmed, [
+          { text: `up ${mins}m ${secs % 60}s, 1 user (tty0), load average: 0.04, 0.07, 0.05` },
         ]);
         return;
       }
 
+      case 'env':
+      case 'printenv':
+        pushEntry(trimmed, [
+          { text: `USER=${PROFILE.username}` },
+          { text: `HOSTNAME=${PROFILE.domain}` },
+          { text: `HOME=/home/nilesh` },
+          { text: `PWD=/home/nilesh${cwd === '~' ? '' : cwd.slice(1)}` },
+          { text: `SHELL=/bin/nsh` },
+          { text: `TERM=xterm-256color` },
+          { text: `THEME=${theme}` },
+          { text: `LANG=en_IN.UTF-8` },
+        ]);
+        return;
+
+      case 'sudo':
+        if (argLower.startsWith('rm')) {
+          pushEntry(trimmed, [
+            { text: 'rm: cannot remove `/`: nice try :)', tone: 'error' },
+          ]);
+        } else if (argLower === 'hire' || argLower.includes('hire')) {
+          pushEntry(trimmed, [
+            {
+              text: `[sudo] access granted: ${PROFILE.name} is open to internships & hackathons.`,
+              tone: 'accent',
+            },
+            { text: `email: ${PROFILE.email}`, tone: 'muted' },
+          ]);
+        } else {
+          pushEntry(trimmed, [
+            { text: `sudo: ${args[0] ?? 'command'}: user is not in the sudoers file.`, tone: 'error' },
+          ]);
+        }
+        return;
+
+      case 'cd': {
+        const target = (args[0] ?? '~').toLowerCase().replace(/^~\//, '').replace(/\/$/, '');
+        if (!target || target === '~' || target === '/home/nilesh' || target === '..') {
+          setCwd('~');
+          pushEntry(trimmed, []);
+          return;
+        }
+        if (target === 'projects' || target === 'about' || target === 'notes') {
+          setCwd(`~/${target}` as DirKey);
+          pushEntry(trimmed, []);
+          return;
+        }
+        pushEntry(trimmed, [{ text: `cd: ${args[0]}: No such file or directory`, tone: 'error' }]);
+        return;
+      }
+
       case 'ls': {
-        const showLong = argLower.includes('-l');
-        if (cwd === '~/projects') {
+        const flags = args.filter((a) => a.startsWith('-')).join('');
+        const pathArg = args.find((a) => !a.startsWith('-'))?.toLowerCase().replace(/\/$/, '');
+        const showLong = flags.includes('l');
+        const showAll = flags.includes('a');
+        const targetDir: DirKey =
+          pathArg === 'projects'
+            ? '~/projects'
+            : pathArg === 'about'
+              ? '~/about'
+              : pathArg === 'notes'
+                ? '~/notes'
+                : pathArg === '~'
+                  ? '~'
+                  : cwd;
+
+        if (targetDir === '~/projects') {
+          const rows = PROJECTS.map((p) =>
+            showLong
+              ? `-rw-r--r--  nilesh  ${p.year.padEnd(8, ' ')}  ${p.slug}.md`
+              : `${p.slug}.md`,
+          );
+          pushEntry(trimmed, [{ text: showLong ? rows.join('\n') : rows.join('  ') }]);
+          return;
+        }
+        if (targetDir === '~/about') {
+          const files = ['bio.txt', 'education.txt', 'highlights.txt', 'certs.txt', 'events.txt'];
           pushEntry(trimmed, [
-            ...PROJECTS.map((p) => ({
+            {
               text: showLong
-                ? `-rw-r--r--  nilesh  ${p.year.padEnd(8, ' ')}  ${p.slug}.md`
-                : `${p.slug}.md`,
-              tone: 'default' as const,
-            })),
+                ? files.map((f) => `-rw-r--r--  nilesh  Dec 2026  ${f}`).join('\n')
+                : files.join('  '),
+            },
           ]);
           return;
         }
-        if (cwd === '~/about') {
-          pushEntry(trimmed, [
-            { text: 'bio.txt' },
-            { text: 'education.txt' },
-            { text: 'highlights.txt' },
-            { text: 'certs.txt' },
-            { text: 'events.txt' },
-          ]);
-          return;
-        }
-        if (cwd === '~/notes') {
+        if (targetDir === '~/notes') {
           pushEntry(trimmed, NOTES.map((n) => ({ text: `[${n.source}] ${n.title}` })));
           return;
         }
+
+        const entriesList = [
+          ...(showAll
+            ? [
+                { perms: 'drwxr-xr-x', name: './', date: 'Dec 2026' },
+                { perms: 'drwxr-xr-x', name: '../', date: 'Dec 2026' },
+                { perms: '-rw-r--r--', name: '.gitconfig', date: 'Dec 2026' },
+                { perms: '-rw-r--r--', name: '.profile', date: 'Dec 2026' },
+                { perms: '-rw-r--r--', name: '.theme', date: 'Dec 2026' },
+              ]
+            : []),
+          { perms: 'drwxr-xr-x', name: 'projects/', date: 'Dec 2026' },
+          { perms: 'drwxr-xr-x', name: 'about/', date: 'Dec 2026' },
+          { perms: 'drwxr-xr-x', name: 'notes/', date: 'Dec 2026' },
+          { perms: '-rw-r--r--', name: 'README.md', date: 'Dec 2026' },
+          { perms: '-rw-r--r--', name: 'skills.txt', date: 'Dec 2026' },
+          { perms: '-rw-r--r--', name: 'contact.txt', date: 'Dec 2026' },
+        ];
         pushEntry(trimmed, [
           {
             text: showLong
-              ? [
-                  'drwxr-xr-x  nilesh  projects/',
-                  'drwxr-xr-x  nilesh  about/',
-                  'drwxr-xr-x  nilesh  notes/',
-                  '-rw-r--r--  nilesh  README.md',
-                  '-rw-r--r--  nilesh  skills.txt',
-                  '-rw-r--r--  nilesh  contact.txt',
-                ].join('\n')
-              : 'projects/  about/  notes/  README.md  skills.txt  contact.txt',
+              ? entriesList.map((e) => `${e.perms}  nilesh  ${e.date}  ${e.name}`).join('\n')
+              : entriesList.map((e) => e.name).join('  '),
           },
         ]);
         return;
       }
 
+      case 'tree':
+        pushEntry(trimmed, [
+          { text: '.', tone: 'accent' },
+          { text: '├── projects/' },
+          ...PROJECTS.map((p, i) => ({
+            text: `│   ${i === PROJECTS.length - 1 ? '└──' : '├──'} ${p.slug}.md`,
+            tone: 'muted' as const,
+          })),
+          { text: '├── about/' },
+          { text: '│   ├── bio.txt', tone: 'muted' },
+          { text: '│   ├── education.txt', tone: 'muted' },
+          { text: '│   ├── highlights.txt', tone: 'muted' },
+          { text: '│   ├── certs.txt', tone: 'muted' },
+          { text: '│   └── events.txt', tone: 'muted' },
+          { text: '├── notes/' },
+          { text: '├── README.md' },
+          { text: '├── skills.txt' },
+          { text: '└── contact.txt' },
+        ]);
+        return;
+
+      case 'grep': {
+        if (!argLower) {
+          pushEntry(trimmed, [{ text: 'usage: grep <pattern>', tone: 'muted' }]);
+          return;
+        }
+        const hits: TerminalLine[] = [];
+        PROJECTS.forEach((p) => {
+          const hay = `${p.title} ${p.tagline} ${p.summary} ${p.stack.join(' ')}`;
+          if (hay.toLowerCase().includes(argLower)) {
+            hits.push({ text: `projects/${p.slug}.md: ${p.tagline}`, tone: 'default' });
+          }
+        });
+        TIMELINE.forEach((t) => {
+          if (`${t.title} ${t.role} ${t.summary}`.toLowerCase().includes(argLower)) {
+            hits.push({ text: `about/highlights.txt: ${t.title} — ${t.role}`, tone: 'default' });
+          }
+        });
+        CREDENTIALS.forEach((c) => {
+          if (`${c.title} ${c.issuer} ${c.date}`.toLowerCase().includes(argLower)) {
+            hits.push({ text: `about/certs.txt: ${c.title} (${c.issuer})`, tone: 'default' });
+          }
+        });
+        STACK.forEach((g) => {
+          const matched = g.items.filter((i) => i.toLowerCase().includes(argLower));
+          if (matched.length > 0) {
+            hits.push({ text: `skills.txt: [${g.category}] ${matched.join(', ')}`, tone: 'accent' });
+          }
+        });
+        pushEntry(
+          trimmed,
+          hits.length > 0 ? hits : [{ text: `grep: no matches for "${argStr}"`, tone: 'muted' }],
+        );
+        return;
+      }
+
+      case 'find': {
+        const allFiles = [
+          ...PROJECTS.map((p) => `./projects/${p.slug}.md`),
+          './about/bio.txt',
+          './about/education.txt',
+          './about/highlights.txt',
+          './about/certs.txt',
+          './about/events.txt',
+          './README.md',
+          './skills.txt',
+          './contact.txt',
+          './.gitconfig',
+          './.profile',
+          './.theme',
+        ];
+        const matched = argLower
+          ? allFiles.filter((f) => f.toLowerCase().includes(argLower))
+          : allFiles;
+        pushEntry(
+          trimmed,
+          matched.length > 0
+            ? matched.map((m) => ({ text: m }))
+            : [{ text: `find: no files matching "${argStr}"`, tone: 'muted' }],
+        );
+        return;
+      }
+
+      case 'man': {
+        const page = MAN_PAGES[argLower];
+        if (!page) {
+          pushEntry(trimmed, [
+            {
+              text: argLower
+                ? `No manual entry for ${argLower}. Available: ${Object.keys(MAN_PAGES).join(', ')}`
+                : `usage: man <${Object.keys(MAN_PAGES).join('|')}>`,
+              tone: 'muted',
+            },
+          ]);
+          return;
+        }
+        pushEntry(
+          trimmed,
+          page.map((line) => ({
+            text: line,
+            tone: /^[A-Z ()]+$/.test(line) ? ('head' as const) : ('default' as const),
+          })),
+        );
+        return;
+      }
+
+      case 'gh': {
+        const sub = args.join(' ').toLowerCase();
+        if (!sub || sub === 'repo list' || sub === 'repos') {
+          openGithubPicker(trimmed);
+          return;
+        }
+        if (sub === 'status') {
+          pushEntry(trimmed, [
+            { text: `Logged in as @${PROFILE.username} (${stats.isLive ? 'live API' : 'snapshot'})`, tone: 'accent' },
+            { text: `  contributions (1y): ${stats.total.toLocaleString()}` },
+            { text: `  longest streak:     ${stats.streak} days` },
+            { text: `  recent repos:       ${stats.repos.length}` },
+          ]);
+          return;
+        }
+        if (sub.startsWith('repo view ')) {
+          printFile(args.slice(2).join(' '), trimmed);
+          return;
+        }
+        if (sub.startsWith('repo open ')) {
+          const target = args.slice(2).join(' ').toLowerCase();
+          const repo = stats.repos.find((r) => r.name.toLowerCase().includes(target));
+          const proj = PROJECTS.find((p) => p.slug === target || p.title.toLowerCase().includes(target));
+          const url = proj?.repoUrl ?? repo?.url;
+          if (url) {
+            window.open(url, '_blank', 'noopener,noreferrer');
+            pushEntry(trimmed, [{ text: `opened ${url}`, tone: 'accent' }]);
+          } else {
+            pushEntry(trimmed, [{ text: `gh: repository "${target}" not found`, tone: 'error' }]);
+          }
+          return;
+        }
+        pushEntry(trimmed, [
+          { text: 'usage: gh | gh repo list | gh repo view <name> | gh repo open <name> | gh status', tone: 'muted' },
+        ]);
+        return;
+      }
+
+      case 'github':
+      case 'repos':
+        openGithubPicker(trimmed);
+        return;
+
+      case 'projects':
+      case 'select':
+        openProjectsPicker(trimmed);
+        return;
+
+      case 'cat':
+        if (!argStr) {
+          pushEntry(trimmed, [{ text: 'usage: cat <file|slug> (try: man cat)', tone: 'muted' }]);
+          return;
+        }
+        printFile(argStr, trimmed);
+        return;
+
       case 'help':
         pushEntry(trimmed, [
-          { text: 'interactive menus (↑/↓ + Enter):', tone: 'head' },
-          { text: '  github       browse & open GitHub repos (alias: gh, repos)' },
-          { text: '  projects     browse, inspect & open hackathon builds' },
-          { text: 'navigation & files:', tone: 'head' },
-          { text: '  pwd | cd | ls [-la] | cat <file|slug>' },
-          { text: '  goto <tab>   jump to home | projects | activity | about' },
-          { text: '  theme [l|d]  switch light / dark theme live' },
-          { text: 'info:', tone: 'head' },
-          { text: '  whoami | skills | education | timeline | events | certs | notes | contact | resume | neofetch' },
-          { text: 'shell:', tone: 'head' },
-          { text: '  date | uname -a | echo <msg> | history | open <target> | clear (Ctrl+L) | exit' },
+          { text: 'interactive menus (↑/↓ or j/k + Enter, touch on mobile):', tone: 'head' },
+          { text: '  gh           gh repo list / view / open / status' },
+          { text: '  projects     browse & open hackathon builds' },
+          { text: 'filesystem & search:', tone: 'head' },
+          { text: '  ls [-la] | cd <dir> | pwd | tree | cat <file> | grep <q> | find <q>' },
+          { text: 'site & shell:', tone: 'head' },
+          { text: '  goto <tab> | theme [set light|dark] | resume | man <cmd>' },
+          { text: '  whoami | id | hostname | uname -a | uptime | env | date | echo | history' },
+          { text: '  neofetch | xdg-open <target> | clear (Ctrl+L) | exit (Ctrl+D)' },
         ]);
         return;
 
@@ -505,159 +906,6 @@ export function TerminalModal({
         ]);
         return;
 
-      case 'projects':
-      case 'select':
-        openProjectsPicker(trimmed);
-        return;
-
-      case 'github':
-      case 'gh':
-      case 'repos':
-        openGithubPicker(trimmed);
-        return;
-
-      case 'cat': {
-        if (!argLower) {
-          pushEntry(trimmed, [
-            { text: 'usage: cat <README.md|skills.txt|contact.txt|bio.txt|clearhale...>', tone: 'muted' },
-          ]);
-          return;
-        }
-        const key = argLower.replace(/\.md$|\.txt$/, '');
-        if (key === 'readme' || key === 'bio') {
-          pushEntry(trimmed, [
-            { text: `# ${PROFILE.name}`, tone: 'accent' },
-            ...PROFILE.aboutParagraphs.map((t) => ({ text: t })),
-          ]);
-          return;
-        }
-        if (key === 'skills' || key === 'stack') {
-          pushEntry(
-            trimmed,
-            STACK.map((g) => ({ text: `${g.category.padEnd(13, ' ')} ${g.items.join(', ')}` })),
-          );
-          return;
-        }
-        if (key === 'contact' || key === 'socials') {
-          pushEntry(
-            trimmed,
-            SOCIALS.map((s) => ({
-              text: `${s.label.padEnd(10, ' ')} ${s.href.replace('mailto:', '')}`,
-            })),
-          );
-          return;
-        }
-        if (key === 'education') {
-          pushEntry(
-            trimmed,
-            EDUCATION.map((e) => ({
-              text: `${e.period.padEnd(21, ' ')} ${e.institution} — ${e.credential}`,
-            })),
-          );
-          return;
-        }
-        if (key === 'highlights' || key === 'timeline') {
-          pushEntry(
-            trimmed,
-            TIMELINE.map((t) => ({ text: `${t.date.padEnd(13, ' ')} ${t.title} — ${t.role}` })),
-          );
-          return;
-        }
-        if (key === 'certs' || key === 'certifications') {
-          pushEntry(
-            trimmed,
-            CREDENTIALS.map((c) => ({
-              text: `${c.date.padEnd(10, ' ')} ${c.title} (${c.issuer})`,
-            })),
-          );
-          return;
-        }
-        if (key === 'events') {
-          pushEntry(
-            trimmed,
-            EVENTS.map((ev) => ({ text: `${ev.date.padEnd(10, ' ')} ${ev.title} — ${ev.detail}` })),
-          );
-          return;
-        }
-        const match = PROJECTS.find(
-          (p) => p.slug === key || p.title.toLowerCase().includes(key),
-        );
-        if (!match) {
-          pushEntry(trimmed, [
-            { text: `cat: ${arg}: No such file or project`, tone: 'error' },
-          ]);
-          return;
-        }
-        pushEntry(trimmed, [
-          { text: `${match.title} (${match.year})`, tone: 'accent' },
-          { text: match.summary },
-          { text: `stack: ${match.stack.join(', ')}`, tone: 'muted' },
-          { text: `repo:  ${match.repoUrl}`, tone: 'muted' },
-          ...(match.liveUrl ? [{ text: `live:  ${match.liveUrl}`, tone: 'muted' as const }] : []),
-        ]);
-        return;
-      }
-
-      case 'skills':
-      case 'stack':
-        pushEntry(trimmed, [
-          { text: 'stack:', tone: 'head' },
-          ...STACK.map((g) => ({
-            text: `  ${g.category.padEnd(13, ' ')} ${g.items.join(', ')}`,
-          })),
-        ]);
-        return;
-
-      case 'timeline':
-      case 'education':
-        pushEntry(trimmed, [
-          { text: 'education:', tone: 'head' },
-          ...EDUCATION.map((e) => ({
-            text: `  ${e.period.padEnd(21, ' ')} ${e.institution} — ${e.credential}`,
-          })),
-          { text: 'achievements & programs:', tone: 'head' },
-          ...TIMELINE.map((t) => ({
-            text: `  ${t.date.padEnd(21, ' ')} ${t.title} — ${t.role}`,
-          })),
-        ]);
-        return;
-
-      case 'events':
-        pushEntry(trimmed, [
-          { text: 'community & visits:', tone: 'head' },
-          ...EVENTS.map((ev) => ({
-            text: `  ${ev.date.padEnd(10, ' ')} ${ev.title} — ${ev.detail}`,
-          })),
-        ]);
-        return;
-
-      case 'certs':
-      case 'certifications':
-        pushEntry(trimmed, [
-          { text: `certifications (${CREDENTIALS.length}):`, tone: 'head' },
-          ...CREDENTIALS.map((c) => ({
-            text: `  ${c.date.padEnd(10, ' ')} ${c.title} (${c.issuer})`,
-          })),
-        ]);
-        return;
-
-      case 'notes':
-        pushEntry(trimmed, [
-          { text: 'notes & demos:', tone: 'head' },
-          ...NOTES.map((n) => ({ text: `  [${n.source}] ${n.title}` })),
-        ]);
-        return;
-
-      case 'contact':
-      case 'socials':
-        pushEntry(trimmed, [
-          { text: 'connect:', tone: 'head' },
-          ...SOCIALS.map((s) => ({
-            text: `  ${s.label.padEnd(10, ' ')} ${s.href.replace('mailto:', '')}`,
-          })),
-        ]);
-        return;
-
       case 'resume':
       case 'cv':
         pushEntry(trimmed, [{ text: 'opening resume preview...', tone: 'accent' }]);
@@ -665,9 +913,18 @@ export function TerminalModal({
         onOpenResume();
         return;
 
-      case 'theme':
-        applyThemeArg(argLower, trimmed);
+      case 'theme': {
+        const sub = args[0]?.toLowerCase() === 'set' ? args[1]?.toLowerCase() : args[0]?.toLowerCase();
+        if (sub === 'light' || sub === 'dark') {
+          applyThemeValue(sub);
+          pushEntry(trimmed, [{ text: `theme set to ${sub}`, tone: 'accent' }]);
+        } else {
+          const next: Theme = theme === 'dark' ? 'light' : 'dark';
+          applyThemeValue(next);
+          pushEntry(trimmed, [{ text: `theme toggled: ${theme} -> ${next}`, tone: 'accent' }]);
+        }
         return;
+      }
 
       case 'goto': {
         const tabs: TabId[] = ['home', 'projects', 'activity', 'about'];
@@ -677,32 +934,29 @@ export function TerminalModal({
           onClose();
           return;
         }
-        pushEntry(trimmed, [
-          { text: 'usage: goto <home|projects|activity|about>', tone: 'muted' },
-        ]);
+        pushEntry(trimmed, [{ text: 'usage: goto <home|projects|activity|about>', tone: 'muted' }]);
         return;
       }
 
       case 'date':
         pushEntry(trimmed, [
           {
-            text: new Date().toLocaleString('en-IN', {
-              timeZone: PROFILE.timezone,
-              dateStyle: 'full',
-              timeStyle: 'medium',
-            }) + ' IST',
+            text:
+              new Date().toLocaleString('en-IN', {
+                timeZone: PROFILE.timezone,
+                dateStyle: 'full',
+                timeStyle: 'medium',
+              }) + ' IST',
           },
         ]);
         return;
 
       case 'uname':
-        pushEntry(trimmed, [
-          { text: 'nileshterminal 1.0.0 web-x86_64 React/Vite Vercel' },
-        ]);
+        pushEntry(trimmed, [{ text: 'nileshterminal 1.0.0 web-x86_64 React/Vite Vercel' }]);
         return;
 
       case 'echo':
-        pushEntry(trimmed, [{ text: arg }]);
+        pushEntry(trimmed, [{ text: argStr }]);
         return;
 
       case 'history':
@@ -723,11 +977,13 @@ export function TerminalModal({
           { text: ' |_| \\_| |_|    host:   Vercel' },
           { text: `                github: ${stats.total.toLocaleString()} contribs / yr` },
           { text: `                theme:  ${theme}` },
-          { text: `                shell:  nileshterminal ${PROFILE.version}`, tone: 'muted' },
+          { text: `                tty:    ${isTouch ? 'touch' : 'keyboard-only'}` },
+          { text: `                shell:  nsh ${PROFILE.version}`, tone: 'muted' },
         ]);
         return;
 
-      case 'open': {
+      case 'open':
+      case 'xdg-open': {
         if (!argLower) {
           openProjectsPicker(trimmed);
           return;
@@ -758,13 +1014,13 @@ export function TerminalModal({
           });
           return;
         }
-        pushEntry(trimmed, [{ text: `open: unknown target "${arg}"`, tone: 'error' }]);
+        pushEntry(trimmed, [{ text: `${cmd}: unknown target "${argStr}"`, tone: 'error' }]);
         return;
       }
 
       default:
         pushEntry(trimmed, [
-          { text: `command not found: ${cmd}. Try \`help\`.`, tone: 'error' },
+          { text: `nsh: ${cmd}: command not found (try \`help\`)`, tone: 'error' },
         ]);
     }
   };
@@ -804,6 +1060,11 @@ export function TerminalModal({
       setInput('');
       return;
     }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && !input) {
+      e.preventDefault();
+      onClose();
+      return;
+    }
 
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -835,9 +1096,11 @@ export function TerminalModal({
         return;
       }
       const verb = parts[0].toLowerCase();
-      const partial = (parts[1] ?? '').toLowerCase();
-      if (verb === 'cat' || verb === 'open') {
-        const candidates = [
+      const partial = (parts[parts.length - 1] ?? '').toLowerCase();
+      const prefix = parts.slice(0, -1).join(' ');
+      let candidates: string[] = [];
+      if (verb === 'cat' || verb === 'open' || verb === 'xdg-open') {
+        candidates = [
           ...PROJECTS.map((p) => p.slug),
           'README.md',
           'skills.txt',
@@ -846,25 +1109,26 @@ export function TerminalModal({
           'education.txt',
           'certs.txt',
           'events.txt',
+          '.gitconfig',
+          '.profile',
+          '.theme',
           'github',
           'linkedin',
           'dev',
         ];
-        const found = candidates.find((c) => c.toLowerCase().startsWith(partial));
-        if (found) setInput(`${verb} ${found}`);
-      } else if (verb === 'cd') {
-        const dirs = ['projects', 'about', 'notes', '..'];
-        const found = dirs.find((d) => d.startsWith(partial));
-        if (found) setInput(`cd ${found}`);
+      } else if (verb === 'cd' || verb === 'ls') {
+        candidates = ['projects', 'about', 'notes', '..'];
       } else if (verb === 'goto') {
-        const tabs = ['home', 'projects', 'activity', 'about'];
-        const found = tabs.find((t) => t.startsWith(partial));
-        if (found) setInput(`goto ${found}`);
+        candidates = ['home', 'projects', 'activity', 'about'];
       } else if (verb === 'theme') {
-        const modes = ['light', 'dark'];
-        const found = modes.find((m) => m.startsWith(partial));
-        if (found) setInput(`theme ${found}`);
+        candidates = ['light', 'dark', 'set', 'toggle'];
+      } else if (verb === 'man') {
+        candidates = Object.keys(MAN_PAGES);
+      } else if (verb === 'gh') {
+        candidates = ['repo', 'list', 'view', 'open', 'status', ...PROJECTS.map((p) => p.slug)];
       }
+      const found = candidates.find((c) => c.toLowerCase().startsWith(partial));
+      if (found) setInput(`${prefix} ${found}`);
     }
   };
 
@@ -887,7 +1151,10 @@ export function TerminalModal({
     <div
       data-state={state}
       className="no-print modal-backdrop fixed inset-0 z-50 flex items-start justify-center bg-zinc-950/60 px-4 pt-[11vh] backdrop-blur-md dark:bg-black/80"
-      onClick={onClose}
+      onClick={() => {
+        if (isTouch) onClose();
+        else restoreFocus();
+      }}
       role="dialog"
       aria-modal="true"
       aria-label="Interactive portfolio terminal"
@@ -895,9 +1162,12 @@ export function TerminalModal({
       <div
         data-state={state}
         className="modal-panel flex w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-zinc-800 bg-[#0b0b0e] shadow-2xl shadow-black/90"
-        onClick={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (!isTouch) restoreFocus();
+        }}
       >
-        {/* Minimal window chrome */}
+        {/* Minimal TTY window chrome */}
         <div className="flex items-center justify-between border-b border-zinc-800/80 px-4 py-2.5 text-[11px] text-zinc-500">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-500/85" />
@@ -905,24 +1175,24 @@ export function TerminalModal({
               nilesh@{PROFILE.domain}:{cwd}
             </span>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close terminal"
-            className="pressable flex h-6 w-6 cursor-pointer items-center justify-center rounded text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
+          {isTouch ? (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close terminal"
+              className="pressable flex h-6 w-6 cursor-pointer items-center justify-center rounded text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          ) : (
+            <span className="text-[10.5px] text-zinc-600">Esc / exit</span>
+          )}
         </div>
 
         {/* Scrollback */}
         <div
           ref={scrollRef}
-          onClick={() => {
-            if (picker) pickerRef.current?.focus();
-            else inputRef.current?.focus();
-          }}
-          className="h-[320px] overflow-y-auto px-4 py-3 text-xs leading-5 sm:h-[360px]"
+          className="h-[330px] overflow-y-auto px-4 py-3 text-xs leading-5 sm:h-[370px]"
         >
           <div className="space-y-3">
             {entries.map((entry) => (
@@ -949,7 +1219,7 @@ export function TerminalModal({
               </div>
             ))}
 
-            {/* Interactive keyboard-driven picker menu (fzf / CLI menu style) */}
+            {/* Interactive picker: strictly keyboard-only on desktop, tappable on mobile/touch */}
             {picker && (
               <div
                 ref={pickerRef}
@@ -957,7 +1227,7 @@ export function TerminalModal({
                 onKeyDown={handlePickerKeyDown}
                 role="listbox"
                 aria-label={picker.title}
-                className="mt-2 rounded-lg border border-zinc-800 bg-zinc-950/90 p-2 outline-none focus:border-emerald-500/50"
+                className="mt-2 rounded-lg border border-zinc-800 bg-zinc-950/95 p-2 outline-none focus:border-emerald-500/50"
               >
                 <div className="mb-1.5 flex items-center justify-between gap-2 px-2 text-[11px]">
                   <span className="font-medium text-emerald-400">{picker.title}</span>
@@ -968,35 +1238,65 @@ export function TerminalModal({
                     const selected = idx === picker.index;
                     return (
                       <li key={item.id}>
-                        <button
-                          type="button"
-                          onMouseEnter={() => setPicker({ ...picker, index: idx })}
-                          onClick={item.onSelect}
-                          className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded px-2 py-1.5 text-left text-[11.5px] transition-colors ${
-                            selected
-                              ? 'bg-emerald-500/15 text-emerald-300'
-                              : 'text-zinc-300 hover:bg-zinc-900'
-                          }`}
-                        >
-                          <span className="flex min-w-0 items-center gap-2">
-                            <span
-                              className={`w-3 shrink-0 ${
-                                selected ? 'text-emerald-400' : 'text-transparent'
-                              }`}
-                            >
-                              ❯
+                        {isTouch ? (
+                          <button
+                            type="button"
+                            onClick={item.onSelect}
+                            className={`flex w-full items-center justify-between gap-3 rounded px-2 py-2 text-left text-[11.5px] transition-colors ${
+                              selected
+                                ? 'bg-emerald-500/15 text-emerald-300'
+                                : 'text-zinc-300 active:bg-zinc-900'
+                            }`}
+                          >
+                            <span className="flex min-w-0 items-center gap-2">
+                              <span
+                                className={`w-3 shrink-0 ${
+                                  selected ? 'text-emerald-400' : 'text-transparent'
+                                }`}
+                              >
+                                ❯
+                              </span>
+                              <span className="text-[10.5px] text-zinc-600 tabular-nums">
+                                {idx + 1}.
+                              </span>
+                              <span className="truncate">{item.label}</span>
                             </span>
-                            <span className="text-[10.5px] text-zinc-600 tabular-nums">
-                              {idx + 1}.
+                            {item.meta && (
+                              <span className="shrink-0 text-[10.5px] text-zinc-500">
+                                {item.meta}
+                              </span>
+                            )}
+                          </button>
+                        ) : (
+                          <div
+                            role="option"
+                            aria-selected={selected}
+                            className={`pointer-events-none flex w-full select-none items-center justify-between gap-3 rounded px-2 py-1.5 text-[11.5px] ${
+                              selected
+                                ? 'bg-emerald-500/15 text-emerald-300'
+                                : 'text-zinc-300'
+                            }`}
+                          >
+                            <span className="flex min-w-0 items-center gap-2">
+                              <span
+                                className={`w-3 shrink-0 ${
+                                  selected ? 'text-emerald-400' : 'text-transparent'
+                                }`}
+                              >
+                                ❯
+                              </span>
+                              <span className="text-[10.5px] text-zinc-600 tabular-nums">
+                                {idx + 1}.
+                              </span>
+                              <span className="truncate">{item.label}</span>
                             </span>
-                            <span className="truncate">{item.label}</span>
-                          </span>
-                          {item.meta && (
-                            <span className="shrink-0 text-[10.5px] text-zinc-500">
-                              {item.meta}
-                            </span>
-                          )}
-                        </button>
+                            {item.meta && (
+                              <span className="shrink-0 text-[10.5px] text-zinc-500">
+                                {item.meta}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </li>
                     );
                   })}
@@ -1006,7 +1306,7 @@ export function TerminalModal({
           </div>
         </div>
 
-        {/* Prompt input (dimmed politely while keyboard picker is active) */}
+        {/* Prompt input */}
         <div className="flex items-center gap-2 border-t border-zinc-800/80 px-4 py-2.5 text-xs">
           <span className="text-[11px] text-zinc-600">{cwd}</span>
           <span className="text-emerald-500">❯</span>
@@ -1019,8 +1319,10 @@ export function TerminalModal({
             onKeyDown={handleInputKeyDown}
             placeholder={
               picker
-                ? 'use ↑/↓ + Enter to select (Esc to cancel menu)...'
-                : 'type a command (github, projects, ls, cd projects, help)...'
+                ? isTouch
+                  ? 'tap an option above...'
+                  : 'keyboard menu active — ↑/↓ or j/k, Enter, Esc'
+                : 'type a command (gh, ls -la, tree, grep, man)...'
             }
             autoComplete="off"
             autoCapitalize="off"
@@ -1029,22 +1331,29 @@ export function TerminalModal({
           />
         </div>
 
-        {/* Quick clickable hints */}
-        <div className="flex flex-wrap items-center gap-1.5 border-t border-zinc-800/60 bg-zinc-950/70 px-4 py-2">
-          {QUICK_CHIPS.map((cmd) => (
-            <button
-              key={cmd}
-              type="button"
-              onClick={() => {
-                setPicker(null);
-                runCommand(cmd);
-              }}
-              className="pressable cursor-pointer rounded border border-zinc-800/90 px-2 py-0.5 text-[10.5px] text-zinc-400 hover:border-zinc-700 hover:bg-zinc-900 hover:text-emerald-400"
-            >
-              {cmd}
-            </button>
-          ))}
-        </div>
+        {/* Mobile/touch shows tappable chips; desktop shows pure TTY keyboard status bar */}
+        {isTouch ? (
+          <div className="flex flex-wrap items-center gap-1.5 border-t border-zinc-800/60 bg-zinc-950/70 px-4 py-2">
+            {TOUCH_CHIPS.map((cmd) => (
+              <button
+                key={cmd}
+                type="button"
+                onClick={() => {
+                  setPicker(null);
+                  runCommand(cmd);
+                }}
+                className="pressable rounded border border-zinc-800/90 px-2.5 py-1 text-[10.5px] text-zinc-300 active:bg-zinc-800"
+              >
+                {cmd}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-3 border-t border-zinc-800/60 bg-zinc-950/80 px-4 py-1.5 text-[10.5px] text-zinc-600">
+            <span>TTY · keyboard only</span>
+            <span>Tab complete · Ctrl+L clear · Ctrl+D exit · man &lt;cmd&gt;</span>
+          </div>
+        )}
       </div>
     </div>
   );
