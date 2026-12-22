@@ -145,7 +145,7 @@ const MAN_PAGES: Record<string, string[]> = {
   ],
 };
 
-const TOUCH_CHIPS = ['help', 'gh', 'projects', 'tree', 'neofetch', 'exit'];
+const HINT_COMMANDS = ['help', 'gh', 'projects', 'neofetch'];
 
 function useIsTouchDevice(): boolean {
   const [isTouch, setIsTouch] = useState(false);
@@ -178,20 +178,7 @@ export function TerminalModal({
   const [historyIdx, setHistoryIdx] = useState(-1);
   const [picker, setPicker] = useState<ActivePicker | null>(null);
   const [bootTime] = useState(() => Date.now());
-  const [entries, setEntries] = useState<TerminalEntry[]>([
-    {
-      id: 0,
-      prompt: '~',
-      command: 'welcome',
-      lines: [
-        { text: `${PROFILE.domain} tty0 — interactive shell (${PROFILE.version})`, tone: 'head' },
-        {
-          text: 'Keyboard-only on desktop (touch enabled on mobile). Try `gh`, `projects`, `ls -la`, `tree`, or `man gh`.',
-          tone: 'muted',
-        },
-      ],
-    },
-  ]);
+  const [entries, setEntries] = useState<TerminalEntry[]>([]);
 
   const { rendered, visible } = useAnimatedPresence(open, 280);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -1321,8 +1308,8 @@ export function TerminalModal({
               picker
                 ? isTouch
                   ? 'tap an option above...'
-                  : 'keyboard menu active — ↑/↓ or j/k, Enter, Esc'
-                : 'type a command (gh, ls -la, tree, grep, man)...'
+                  : '↑/↓ or j/k, Enter, Esc'
+                : 'type a command...'
             }
             autoComplete="off"
             autoCapitalize="off"
@@ -1331,10 +1318,10 @@ export function TerminalModal({
           />
         </div>
 
-        {/* Mobile/touch shows tappable chips; desktop shows pure TTY keyboard status bar */}
-        {isTouch ? (
-          <div className="flex flex-wrap items-center gap-1.5 border-t border-zinc-800 bg-zinc-950 px-4 py-2">
-            {TOUCH_CHIPS.map((cmd) => (
+        {/* Minimal command hints: tappable on mobile/touch, non-interactive hints on desktop */}
+        <div className="flex flex-wrap items-center gap-1.5 border-t border-zinc-800 bg-zinc-950 px-4 py-2">
+          {HINT_COMMANDS.map((cmd) =>
+            isTouch ? (
               <button
                 key={cmd}
                 type="button"
@@ -1346,14 +1333,16 @@ export function TerminalModal({
               >
                 {cmd}
               </button>
-            ))}
-          </div>
-        ) : (
-          <div className="flex items-center justify-between gap-3 border-t border-zinc-800 bg-zinc-950 px-4 py-1.5 text-[10.5px] text-zinc-400">
-            <span>TTY · keyboard only</span>
-            <span>Tab complete · Ctrl+L clear · Ctrl+D exit · man &lt;cmd&gt;</span>
-          </div>
-        )}
+            ) : (
+              <span
+                key={cmd}
+                className="pointer-events-none select-none rounded border border-zinc-800 bg-zinc-900/60 px-2 py-0.5 text-[10.5px] text-zinc-300"
+              >
+                {cmd}
+              </span>
+            ),
+          )}
+        </div>
       </div>
     </div>
   );
