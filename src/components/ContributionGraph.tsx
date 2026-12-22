@@ -289,20 +289,20 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
     <div className="space-y-6">
       <figure className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <figcaption className="text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
-            <span className="font-medium text-zinc-900 dark:text-zinc-200">{total.toLocaleString()}</span> contributions in the last year
-            <span className="mx-2 text-zinc-300 dark:text-zinc-700">·</span>
-            <span className="text-zinc-500">{streak}d longest streak</span>
+          <figcaption className="text-xs text-zinc-600 tabular-nums dark:text-zinc-300">
+            <span className="font-semibold text-zinc-950 dark:text-zinc-50">{total.toLocaleString()}</span> contributions in the last year
+            <span className="mx-2 text-zinc-400 dark:text-zinc-600">·</span>
+            <span className="text-zinc-600 dark:text-zinc-400">{streak}d longest streak</span>
           </figcaption>
 
-          <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">
             <span
               className={`h-1.5 w-1.5 rounded-full ${
                 status === 'live'
-                  ? 'bg-emerald-500 shadow-[0_0_8px_rgba(34,197,94,0.75)]'
+                  ? 'bg-emerald-500 shadow-[0_0_8px_rgba(34,197,94,0.8)]'
                   : status === 'loading'
-                    ? 'bg-zinc-400 animate-pulse dark:bg-zinc-500'
-                    : 'bg-amber-500/70'
+                    ? 'bg-zinc-500 animate-pulse dark:bg-zinc-400'
+                    : 'bg-amber-500'
               }`}
             />
             {status === 'live' ? 'live' : status === 'loading' ? 'syncing' : 'snapshot'}
@@ -323,17 +323,17 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
                 left: `${tooltip.leftPx}px`,
                 top: `${tooltip.topPx}px`,
               }}
-              className="pointer-events-none absolute z-20 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-zinc-200 bg-white/95 px-2 py-1 text-[11px] text-zinc-800 shadow-lg backdrop-blur-md tabular-nums sm:block dark:border-zinc-700/80 dark:bg-zinc-900/95 dark:text-zinc-200 dark:shadow-xl"
+              className="pointer-events-none absolute z-20 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-[11px] text-zinc-900 shadow-lg tabular-nums sm:block dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:shadow-xl"
             >
-              <span className="font-medium text-emerald-600 dark:text-emerald-400">{tooltip.day.count}</span>{' '}
+              <span className="font-semibold text-emerald-700 dark:text-emerald-400">{tooltip.day.count}</span>{' '}
               {tooltip.day.count === 1 ? 'contribution' : 'contributions'}{' '}
-              <span className="text-zinc-500 dark:text-zinc-400">on {formatLongDate(tooltip.day.date)}</span>
+              <span className="text-zinc-600 dark:text-zinc-300">on {formatLongDate(tooltip.day.date)}</span>
             </div>
           )}
 
           {/* Subtle month labels */}
           <div className="mb-1.5 hidden sm:block">
-            <div className="relative h-3.5 text-[10px] text-zinc-400 dark:text-zinc-600">
+            <div className="relative h-3.5 text-[10px] font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">
               {monthTicks.map((tick) => (
                 <span
                   key={`${tick.label}-${tick.col}`}
@@ -389,11 +389,11 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
           </div>
 
           {/* Quiet caption (live inline readout on mobile/active hover) + Less/More scale */}
-          <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-600">
+          <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-zinc-600 dark:text-zinc-400">
             <span className="min-w-0 truncate tabular-nums">
               {tooltip ? (
-                <span className="text-zinc-700 dark:text-zinc-300">
-                  <span className="font-medium text-emerald-600 dark:text-emerald-400">{tooltip.day.count}</span>{' '}
+                <span className="text-zinc-900 dark:text-zinc-100">
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-400">{tooltip.day.count}</span>{' '}
                   {tooltip.day.count === 1 ? 'contrib' : 'contribs'} ·{' '}
                   {formatLongDate(tooltip.day.date)}
                 </span>
@@ -428,8 +428,8 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
       </figure>
 
       {/* Subtle divider + latest pushed repositories log (inspired by alexcarpenter.me) */}
-      <div className="border-t border-zinc-200/80 pt-5 dark:border-zinc-800/70">
-        <p className="mb-3 text-[11px] text-zinc-500">Recent repositories</p>
+      <div className="border-t border-zinc-200/90 pt-5 dark:border-zinc-800/80">
+        <p className="mb-3 text-[11px] font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">Recent repositories</p>
         <ul className="space-y-2.5">
           {repos.map((repo) => (
             <li key={repo.url}>
@@ -444,16 +444,16 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
                     className="h-1.5 w-1.5 shrink-0 translate-y-[-1px] rounded-full"
                     style={{ backgroundColor: LANG_COLORS[repo.language] ?? '#71717a' }}
                   />
-                  <span className="shrink-0 font-medium text-zinc-800 transition-colors group-hover:text-emerald-600 dark:font-normal dark:text-zinc-200 dark:group-hover:text-emerald-400">
+                  <span className="shrink-0 font-medium text-zinc-950 transition-colors group-hover:text-emerald-700 dark:text-zinc-100 dark:group-hover:text-emerald-400">
                     {repo.name}
                   </span>
-                  <span className="hidden truncate text-zinc-500 sm:inline">
+                  <span className="hidden truncate text-zinc-600 sm:inline dark:text-zinc-400">
                     {repo.description}
                   </span>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-zinc-500 tabular-nums group-hover:text-zinc-800 dark:group-hover:text-zinc-300">
+                <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-zinc-600 tabular-nums group-hover:text-zinc-950 dark:text-zinc-400 dark:group-hover:text-zinc-100">
                   {repo.updatedAt.replace(', 2026', '')}
-                  <ArrowUpRight className="h-3 w-3 opacity-50 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                  <ArrowUpRight className="h-3 w-3 opacity-75 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
                 </span>
               </a>
             </li>

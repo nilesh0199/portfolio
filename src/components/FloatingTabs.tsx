@@ -83,7 +83,7 @@ export function FloatingTabs({ active, onChange }: FloatingTabsProps) {
             tabIndex={active === tab.id ? 0 : -1}
             onClick={() => onChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className="pressable relative z-10 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12px] font-medium tracking-[-0.01em] text-zinc-500 transition-colors hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 sm:px-4 dark:text-zinc-400 dark:hover:text-zinc-200 dark:focus-visible:ring-emerald-400/70"
+            className="pressable relative z-10 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12px] font-medium tracking-[-0.01em] text-zinc-600 transition-colors hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 sm:px-4 dark:text-zinc-300 dark:hover:text-white dark:focus-visible:ring-emerald-400/70"
           >
             {tab.label}
           </button>

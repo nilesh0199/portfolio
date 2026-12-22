@@ -31,10 +31,10 @@ export function SleepingCatDivider() {
       >
         {!awake && (
           <span aria-hidden="true" className="pointer-events-none">
-            <span className="cute-z-1 absolute -top-2 right-1 font-mono text-[10px] text-zinc-400 dark:text-zinc-500">
+            <span className="cute-z-1 absolute -top-2 right-1 font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
               z
             </span>
-            <span className="cute-z-2 absolute -top-5 -right-2 font-mono text-[11px] text-zinc-400/75 dark:text-zinc-600">
+            <span className="cute-z-2 absolute -top-5 -right-2 font-mono text-[11px] text-zinc-500/85 dark:text-zinc-400/85">
               z
             </span>
           </span>

@@ -1137,13 +1137,13 @@ export function TerminalModal({
       case 'accent':
         return 'text-emerald-400';
       case 'head':
-        return 'text-zinc-100';
+        return 'text-zinc-50';
       case 'error':
         return 'text-rose-400';
       case 'muted':
-        return 'text-zinc-500';
+        return 'text-zinc-400';
       default:
-        return 'text-zinc-300';
+        return 'text-zinc-200';
     }
   };
 
@@ -1161,16 +1161,16 @@ export function TerminalModal({
     >
       <div
         data-state={state}
-        className="modal-panel flex w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-zinc-800 bg-[#0b0b0e] shadow-2xl shadow-black/90"
+        className="modal-panel flex w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-zinc-700/80 bg-[#0b0b0e] shadow-2xl shadow-black/90"
         onClick={(e) => {
           e.stopPropagation();
           if (!isTouch) restoreFocus();
         }}
       >
         {/* Minimal TTY window chrome */}
-        <div className="flex items-center justify-between border-b border-zinc-800/80 px-4 py-2.5 text-[11px] text-zinc-500">
+        <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-2.5 text-[11px] text-zinc-300">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-500/85" />
+            <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]" />
             <span>
               nilesh@{PROFILE.domain}:{cwd}
             </span>
@@ -1180,12 +1180,12 @@ export function TerminalModal({
               type="button"
               onClick={onClose}
               aria-label="Close terminal"
-              className="pressable flex h-6 w-6 cursor-pointer items-center justify-center rounded text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
+              className="pressable flex h-6 w-6 cursor-pointer items-center justify-center rounded text-zinc-300 hover:bg-zinc-800 hover:text-white"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           ) : (
-            <span className="text-[10.5px] text-zinc-600">Esc / exit</span>
+            <span className="text-[10.5px] text-zinc-400">Esc / exit</span>
           )}
         </div>
 
@@ -1198,10 +1198,10 @@ export function TerminalModal({
             {entries.map((entry) => (
               <div key={entry.id} className="space-y-1">
                 {entry.command !== 'welcome' && (
-                  <div className="flex items-center gap-2 text-zinc-400">
-                    <span className="text-[11px] text-zinc-600">{entry.prompt}</span>
-                    <span className="text-emerald-500">❯</span>
-                    <span className="text-zinc-100">{entry.command}</span>
+                  <div className="flex items-center gap-2 text-zinc-300">
+                    <span className="text-[11px] text-zinc-400">{entry.prompt}</span>
+                    <span className="text-emerald-400">❯</span>
+                    <span className="text-zinc-50">{entry.command}</span>
                   </div>
                 )}
                 {entry.lines.length > 0 && (
@@ -1227,11 +1227,11 @@ export function TerminalModal({
                 onKeyDown={handlePickerKeyDown}
                 role="listbox"
                 aria-label={picker.title}
-                className="mt-2 rounded-lg border border-zinc-800 bg-zinc-950/95 p-2 outline-none focus:border-emerald-500/50"
+                className="mt-2 rounded-lg border border-zinc-700/80 bg-zinc-950 p-2 outline-none focus:border-emerald-400/70"
               >
                 <div className="mb-1.5 flex items-center justify-between gap-2 px-2 text-[11px]">
                   <span className="font-medium text-emerald-400">{picker.title}</span>
-                  <span className="text-[10.5px] text-zinc-600">{picker.hint}</span>
+                  <span className="text-[10.5px] text-zinc-400">{picker.hint}</span>
                 </div>
                 <ul className="space-y-0.5">
                   {picker.items.map((item, idx) => {
@@ -1244,8 +1244,8 @@ export function TerminalModal({
                             onClick={item.onSelect}
                             className={`flex w-full items-center justify-between gap-3 rounded px-2 py-2 text-left text-[11.5px] transition-colors ${
                               selected
-                                ? 'bg-emerald-500/15 text-emerald-300'
-                                : 'text-zinc-300 active:bg-zinc-900'
+                                ? 'bg-emerald-500/20 text-emerald-300'
+                                : 'text-zinc-200 active:bg-zinc-900'
                             }`}
                           >
                             <span className="flex min-w-0 items-center gap-2">
@@ -1256,13 +1256,13 @@ export function TerminalModal({
                               >
                                 ❯
                               </span>
-                              <span className="text-[10.5px] text-zinc-600 tabular-nums">
+                              <span className="text-[10.5px] text-zinc-400 tabular-nums">
                                 {idx + 1}.
                               </span>
                               <span className="truncate">{item.label}</span>
                             </span>
                             {item.meta && (
-                              <span className="shrink-0 text-[10.5px] text-zinc-500">
+                              <span className="shrink-0 text-[10.5px] text-zinc-400">
                                 {item.meta}
                               </span>
                             )}
@@ -1273,8 +1273,8 @@ export function TerminalModal({
                             aria-selected={selected}
                             className={`pointer-events-none flex w-full select-none items-center justify-between gap-3 rounded px-2 py-1.5 text-[11.5px] ${
                               selected
-                                ? 'bg-emerald-500/15 text-emerald-300'
-                                : 'text-zinc-300'
+                                ? 'bg-emerald-500/20 text-emerald-300'
+                                : 'text-zinc-200'
                             }`}
                           >
                             <span className="flex min-w-0 items-center gap-2">
@@ -1285,13 +1285,13 @@ export function TerminalModal({
                               >
                                 ❯
                               </span>
-                              <span className="text-[10.5px] text-zinc-600 tabular-nums">
+                              <span className="text-[10.5px] text-zinc-400 tabular-nums">
                                 {idx + 1}.
                               </span>
                               <span className="truncate">{item.label}</span>
                             </span>
                             {item.meta && (
-                              <span className="shrink-0 text-[10.5px] text-zinc-500">
+                              <span className="shrink-0 text-[10.5px] text-zinc-400">
                                 {item.meta}
                               </span>
                             )}
@@ -1307,9 +1307,9 @@ export function TerminalModal({
         </div>
 
         {/* Prompt input */}
-        <div className="flex items-center gap-2 border-t border-zinc-800/80 px-4 py-2.5 text-xs">
-          <span className="text-[11px] text-zinc-600">{cwd}</span>
-          <span className="text-emerald-500">❯</span>
+        <div className="flex items-center gap-2 border-t border-zinc-800 px-4 py-2.5 text-xs">
+          <span className="text-[11px] text-zinc-400">{cwd}</span>
+          <span className="text-emerald-400">❯</span>
           <input
             ref={inputRef}
             type="text"
@@ -1327,13 +1327,13 @@ export function TerminalModal({
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            className="w-full bg-transparent text-xs text-zinc-100 placeholder:text-zinc-600 focus:outline-none disabled:opacity-50"
+            className="w-full bg-transparent text-xs text-zinc-50 placeholder:text-zinc-500 focus:outline-none disabled:opacity-60"
           />
         </div>
 
         {/* Mobile/touch shows tappable chips; desktop shows pure TTY keyboard status bar */}
         {isTouch ? (
-          <div className="flex flex-wrap items-center gap-1.5 border-t border-zinc-800/60 bg-zinc-950/70 px-4 py-2">
+          <div className="flex flex-wrap items-center gap-1.5 border-t border-zinc-800 bg-zinc-950 px-4 py-2">
             {TOUCH_CHIPS.map((cmd) => (
               <button
                 key={cmd}
@@ -1342,14 +1342,14 @@ export function TerminalModal({
                   setPicker(null);
                   runCommand(cmd);
                 }}
-                className="pressable rounded border border-zinc-800/90 px-2.5 py-1 text-[10.5px] text-zinc-300 active:bg-zinc-800"
+                className="pressable rounded border border-zinc-700/80 px-2.5 py-1 text-[10.5px] text-zinc-200 active:bg-zinc-800"
               >
                 {cmd}
               </button>
             ))}
           </div>
         ) : (
-          <div className="flex items-center justify-between gap-3 border-t border-zinc-800/60 bg-zinc-950/80 px-4 py-1.5 text-[10.5px] text-zinc-600">
+          <div className="flex items-center justify-between gap-3 border-t border-zinc-800 bg-zinc-950 px-4 py-1.5 text-[10.5px] text-zinc-400">
             <span>TTY · keyboard only</span>
             <span>Tab complete · Ctrl+L clear · Ctrl+D exit · man &lt;cmd&gt;</span>
           </div>

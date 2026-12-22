@@ -79,7 +79,7 @@ export function ThemeToggle({ theme, onChange }: ThemeToggleProps) {
       onClick={handleToggle}
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
       title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      className="pressable relative inline-flex h-[28px] w-[28px] cursor-pointer items-center justify-center rounded-md border border-zinc-300/80 bg-white/80 text-zinc-600 shadow-xs hover:border-zinc-400 hover:bg-white hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 dark:border-zinc-800/90 dark:bg-zinc-900/50 dark:text-zinc-400 dark:shadow-none dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+      className="pressable relative inline-flex h-[28px] w-[28px] cursor-pointer items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-700 shadow-xs hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 dark:border-zinc-700/80 dark:bg-zinc-900/80 dark:text-zinc-300 dark:shadow-none dark:hover:border-zinc-600 dark:hover:bg-zinc-900 dark:hover:text-white"
     >
       <svg
         viewBox="0 0 24 24"

@@ -84,14 +84,14 @@ export function TypedDomain({ text }: TypedDomainProps) {
     <a
       href="#"
       aria-label={text}
-      className="pressable inline-flex items-center gap-1.5 text-zinc-900 transition-colors hover:text-black dark:text-zinc-200 dark:hover:text-white"
+      className="pressable inline-flex items-center gap-1.5 font-medium text-zinc-950 transition-colors hover:text-black dark:font-normal dark:text-zinc-100 dark:hover:text-white"
     >
-      <span className="text-emerald-600 dark:text-emerald-500">&gt;_</span>
+      <span className="text-emerald-700 dark:text-emerald-400">&gt;_</span>
       <span className="inline-flex min-w-[18ch] items-center">
         <span>{text.slice(0, count)}</span>
         <span
           aria-hidden="true"
-          className={`ml-0.5 inline-block h-[13px] w-[7px] translate-y-[0.5px] bg-emerald-600/85 dark:bg-emerald-500/85 ${
+          className={`ml-0.5 inline-block h-[13px] w-[7px] translate-y-[0.5px] bg-emerald-600 dark:bg-emerald-400 ${
             paused ? 'cursor-blink' : ''
           }`}
         />

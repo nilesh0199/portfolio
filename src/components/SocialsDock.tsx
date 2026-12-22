@@ -33,10 +33,10 @@ function SocialGlyph({ id }: { id: SocialLink['id'] }) {
 }
 
 const BADGE_STYLE: Record<SocialLink['id'], string> = {
-  email: 'bg-emerald-500 text-white shadow-[0_6px_18px_rgba(16,185,129,0.3)] dark:text-zinc-950 dark:shadow-[0_6px_18px_rgba(34,197,94,0.35)]',
-  github: 'bg-zinc-900 text-white shadow-[0_6px_18px_rgba(24,24,27,0.22)] dark:bg-zinc-100 dark:text-zinc-950 dark:shadow-[0_6px_18px_rgba(255,255,255,0.14)]',
-  linkedin: 'bg-[#0a66c2] text-white shadow-[0_6px_18px_rgba(10,102,194,0.32)]',
-  dev: 'bg-zinc-200 text-zinc-900 ring-1 ring-black/10 dark:bg-zinc-800 dark:text-zinc-100 dark:ring-white/15',
+  email: 'bg-emerald-600 text-white shadow-[0_6px_18px_rgba(5,150,105,0.34)] dark:bg-emerald-500 dark:text-zinc-950 dark:shadow-[0_6px_18px_rgba(16,185,129,0.38)]',
+  github: 'bg-zinc-950 text-white shadow-[0_6px_18px_rgba(9,9,11,0.28)] dark:bg-zinc-50 dark:text-zinc-950 dark:shadow-[0_6px_18px_rgba(255,255,255,0.16)]',
+  linkedin: 'bg-[#0a66c2] text-white shadow-[0_6px_18px_rgba(10,102,194,0.36)]',
+  dev: 'bg-zinc-200 text-zinc-950 ring-1 ring-black/12 dark:bg-zinc-800 dark:text-zinc-50 dark:ring-white/18',
 };
 
 /**
@@ -126,7 +126,7 @@ export function SocialsDock() {
             type="button"
             onClick={handleClose}
             aria-label="Close social links"
-            className="pressable absolute top-4 right-5 z-20 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/6 text-zinc-600 hover:bg-black/12 hover:text-zinc-950 dark:bg-white/10 dark:text-zinc-300 dark:hover:bg-white/18 dark:hover:text-white"
+            className="pressable absolute top-4 right-5 z-20 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/8 text-zinc-700 hover:bg-black/14 hover:text-zinc-950 dark:bg-white/12 dark:text-zinc-200 dark:hover:bg-white/20 dark:hover:text-white"
           >
             <X className="h-3 w-3" />
           </button>
@@ -148,7 +148,7 @@ export function SocialsDock() {
             viewBox="0 0 32 6"
             fill="none"
             aria-hidden="true"
-            className="text-zinc-500/80 dark:text-zinc-300/75"
+            className="text-zinc-600 dark:text-zinc-300"
           >
             <circle cx="3" cy="3" r="2.2" fill="currentColor" />
             <circle cx="16" cy="3" r="2.2" fill="currentColor" />
@@ -175,7 +175,7 @@ export function SocialsDock() {
                 style={{
                   transitionDelay: expanded ? `${85 + idx * 45}ms` : '0ms',
                 }}
-                className={`group pressable flex flex-col items-center gap-2 text-zinc-600 transition-all duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-zinc-950 focus-visible:outline-none dark:text-zinc-300 dark:hover:text-white ${
+                className={`group pressable flex flex-col items-center gap-2 text-zinc-700 transition-all duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-zinc-950 focus-visible:outline-none dark:text-zinc-200 dark:hover:text-white ${
                   expanded ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
                 }`}
               >
@@ -184,7 +184,7 @@ export function SocialsDock() {
                 >
                   <SocialGlyph id={social.id} />
                 </span>
-                <span className="whitespace-nowrap text-[12px] font-medium tracking-[-0.01em] text-zinc-700 transition-colors group-hover:text-zinc-950 dark:text-zinc-300/90 dark:group-hover:text-white">
+                <span className="whitespace-nowrap text-[12px] font-medium tracking-[-0.01em] text-zinc-800 transition-colors group-hover:text-zinc-950 dark:text-zinc-200 dark:group-hover:text-white">
                   {social.label}
                 </span>
               </a>
