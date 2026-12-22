@@ -131,7 +131,7 @@ export function SocialsDock() {
             type="button"
             onClick={handleClose}
             aria-label="Close social links"
-            className="pressable absolute top-2.5 right-3 z-20 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/6 text-zinc-600 hover:bg-black/12 hover:text-zinc-950 dark:bg-white/10 dark:text-zinc-300 dark:hover:bg-white/18 dark:hover:text-white"
+            className="pressable absolute top-4 right-5 z-20 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/6 text-zinc-600 hover:bg-black/12 hover:text-zinc-950 dark:bg-white/10 dark:text-zinc-300 dark:hover:bg-white/18 dark:hover:text-white"
           >
             <X className="h-3 w-3" />
           </button>
