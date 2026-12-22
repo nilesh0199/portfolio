@@ -46,6 +46,40 @@ export function RiveCat({
     }
   }, [rive, stateMachine]);
 
+  // Forward global window mouse movement into the Rive canvas so the cat's eyes & head
+  // track your cursor accurately everywhere on the page (not just over its small box).
+  useEffect(() => {
+    const onMouseMove = (e: MouseEvent) => {
+      const srcCanvas = sourceWrapRef.current?.querySelector('canvas');
+      if (!srcCanvas) return;
+      const rect = srcCanvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const faceX = rect.left + rect.width * 0.5;
+      const faceY = rect.top + rect.height * 0.48;
+      const dx = e.clientX - faceX;
+      const dy = e.clientY - faceY;
+
+      // Smoothly saturate far viewport coordinates onto the Rive artboard box
+      const normX = Math.tanh(dx / 240);
+      const normY = Math.tanh(dy / 200);
+      const mappedX = rect.left + rect.width * (0.5 + normX * 0.5);
+      const mappedY = rect.top + rect.height * (0.48 + normY * 0.5);
+
+      srcCanvas.dispatchEvent(
+        new MouseEvent('mousemove', {
+          clientX: mappedX,
+          clientY: mappedY,
+          bubbles: false,
+          cancelable: false,
+        }),
+      );
+    };
+
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    return () => window.removeEventListener('mousemove', onMouseMove);
+  }, []);
+
   // Key out yellow/orange artboard pixels each frame and keep fur matched to theme
   useEffect(() => {
     let rafId = 0;
@@ -204,10 +238,10 @@ export function RiveCat({
         ref={displayCanvasRef}
         className="pointer-events-none block h-full w-full"
       />
-      {/* Invisible Rive source canvas keeps receiving pointer events for live cursor tracking */}
+      {/* Invisible Rive source canvas driven by global window mousemove forwarding */}
       <div
         ref={sourceWrapRef}
-        className="absolute inset-0 opacity-0"
+        className="pointer-events-none absolute inset-0 opacity-0"
         aria-hidden="true"
       >
         <RiveComponent className="h-full w-full" />

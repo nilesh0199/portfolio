@@ -86,7 +86,7 @@ export function RiveThemeToggle({
 
           const isOuterWhite = (p: number) => {
             const i = p * 4;
-            return data[i] >= 240 && data[i + 1] >= 240 && data[i + 2] >= 240;
+            return data[i] >= 249 && data[i + 1] >= 249 && data[i + 2] >= 249;
           };
 
           // Seed BFS along outer border
@@ -235,7 +235,7 @@ export function RiveThemeToggle({
       themeTimerRef.current = window.setTimeout(() => {
         themeTimerRef.current = null;
         void triggerThemeReveal(next, x, y);
-      }, 360);
+      }, 650);
     }
   };
 
