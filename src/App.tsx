@@ -230,7 +230,7 @@ export default function App() {
                   className="max-w-[24ch] text-[30px] font-medium leading-[1.14] tracking-[-0.035em] text-zinc-950 sm:text-[38px] dark:text-zinc-100"
                   style={{ fontFamily: 'var(--font-sans)' }}
                 >
-                  I build AI agents, backend systems, and hackathon software.
+                  Exploring AI agents, backend systems, and cloud security.
                 </h2>
                 <p className="text-xs leading-6 text-zinc-600 dark:text-zinc-400">
                   2nd-year BCA @ GH Raisoni · 1st TechKrunch · PromptWars 97.19 · GSSoC ’26
