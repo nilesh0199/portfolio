@@ -149,12 +149,26 @@ export function RiveThemeToggle({
     return () => window.cancelAnimationFrame(rafId);
   }, []);
 
-  const setHover = (hovered: boolean) => {
-    if (!rive) return;
+  const getHoverInput = () => {
+    if (!rive) return undefined;
     const inputs = rive.stateMachineInputs(smNameRef.current);
-    const hoverInput = inputs?.find(
-      (i) => i.name === 'Hover' && i.type === StateMachineInputType.Boolean,
+    return (
+      inputs?.find((i) => i.name === 'Hover boolean' && i.type === StateMachineInputType.Boolean) ??
+      inputs?.find((i) => i.type === StateMachineInputType.Boolean)
     );
+  };
+
+  const getClickInput = () => {
+    if (!rive) return undefined;
+    const inputs = rive.stateMachineInputs(smNameRef.current);
+    return (
+      inputs?.find((i) => i.name === 'Click Trigger' && i.type === StateMachineInputType.Trigger) ??
+      inputs?.find((i) => i.type === StateMachineInputType.Trigger)
+    );
+  };
+
+  const setHover = (hovered: boolean) => {
+    const hoverInput = getHoverInput();
     if (hoverInput) hoverInput.value = hovered;
   };
 
@@ -218,14 +232,9 @@ export function RiveThemeToggle({
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
 
-    // Fire Seenu's cat paw/toggle animation first, then sweep theme reveal shortly after
-    if (rive) {
-      const inputs = rive.stateMachineInputs(smNameRef.current);
-      const clickInput = inputs?.find(
-        (i) => i.name === 'Click' && i.type === StateMachineInputType.Trigger,
-      );
-      clickInput?.fire();
-    }
+    // Fire Seenu's `Click Trigger` so the cat's hand/paw visibly presses/swats the toggle
+    const clickInput = getClickInput();
+    clickInput?.fire();
 
     if (themeTimerRef.current !== null) window.clearTimeout(themeTimerRef.current);
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -252,7 +261,7 @@ export function RiveThemeToggle({
       {/* Unclipped transparent-keyed canvas lets cat ears and paw animation appear freely above pill */}
       <canvas
         ref={displayCanvasRef}
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[132px] w-[132px] -translate-x-1/2 -translate-y-[48%] dark:drop-shadow-[0_0_2px_rgba(255,255,255,0.45)]"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[132px] w-[132px] -translate-x-1/2 -translate-y-[48%] dark:brightness-110 dark:drop-shadow-[0_0_2.5px_rgba(255,255,255,0.55)]"
       />
       {/* Invisible Rive source canvas */}
       <div
