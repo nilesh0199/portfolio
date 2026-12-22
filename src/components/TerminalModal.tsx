@@ -355,7 +355,7 @@ export function TerminalModal({
   return (
     <div
       data-state={state}
-      className="no-print modal-backdrop fixed inset-0 z-50 flex items-start justify-center bg-zinc-900/35 px-4 pt-[12vh] dark:bg-black/72"
+      className="no-print modal-backdrop fixed inset-0 z-50 flex items-start justify-center bg-zinc-950/60 px-4 pt-[12vh] backdrop-blur-md dark:bg-black/80"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -363,7 +363,7 @@ export function TerminalModal({
     >
       <div
         data-state={state}
-        className="modal-panel flex w-full max-w-xl flex-col overflow-hidden rounded-xl border border-zinc-800/90 bg-[#0b0b0e]/95 shadow-2xl shadow-black/85"
+        className="modal-panel flex w-full max-w-xl flex-col overflow-hidden rounded-xl border border-zinc-800 bg-[#0b0b0e] shadow-2xl shadow-black/85"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Minimal window chrome */}

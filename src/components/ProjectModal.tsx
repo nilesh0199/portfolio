@@ -34,7 +34,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
   return (
     <div
       data-state={state}
-      className="no-print modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/35 p-4 dark:bg-black/72"
+      className="no-print modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-md dark:bg-black/80"
       onClick={onClose}
       role="dialog"
       aria-modal="true"

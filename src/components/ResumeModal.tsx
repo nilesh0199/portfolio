@@ -28,7 +28,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
   return (
     <div
       data-state={state}
-      className="modal-backdrop fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-zinc-900/35 p-4 sm:p-8 dark:bg-black/75"
+      className="modal-backdrop fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-zinc-950/60 p-4 backdrop-blur-md sm:p-8 dark:bg-black/80"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
