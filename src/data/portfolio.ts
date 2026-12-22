@@ -100,7 +100,7 @@ export const PROFILE = {
   ],
   resumePath: '', // Drop a PDF at public/resume.pdf and set '/resume.pdf' to link it directly
   version: 'v1.0.0',
-  lastUpdated: 'Dec 21, 2026',
+  lastUpdated: 'Dec 22, 2026',
   fallbackContributions: {
     total: 652,
     activeDays: 71,
@@ -289,7 +289,7 @@ export const TIMELINE: TimelineItem[] = [
     badge: 'NV',
     badgeColor: '#84cc16',
     summary:
-      'Accepted into the NVIDIA 6G Developer Program to explore AI-native wireless technologies and intelligent networking.',
+      'Joined the NVIDIA 6G Developer Program to explore AI, next-generation wireless technologies, and intelligent networks.',
     tags: ['AI', '6G', 'Networking'],
   },
   {
@@ -348,7 +348,7 @@ export const TIMELINE: TimelineItem[] = [
     badge: 'GC',
     badgeColor: '#34d399',
     summary:
-      'Completed hands-on cloud labs across compute, IAM, Kubernetes, and GenAI on Google Cloud to reach Legend Tier (121 points).',
+      'Completed hands-on Google Cloud Arcade labs to achieve Legend Tier with 121 Arcade Points (completed Aug 11, 2026).',
     tags: ['Google Cloud', 'Labs'],
   },
   {
