@@ -22,7 +22,12 @@ import { ProjectModal } from './components/ProjectModal';
 import { ResumeModal } from './components/ResumeModal';
 import { TypedDomain } from './components/TypedDomain';
 import { FloatingTabs, TABS, type TabId } from './components/FloatingTabs';
-import { BongoCat, HappyLoafCat, PeekingCat, SleepingCatDivider } from './components/CuteCats';
+import {
+  SittingWatchCat,
+  SleepingCatDivider,
+  StretchingCat,
+  TypingCat,
+} from './components/CuteCats';
 import { ThemeToggle, type Theme } from './components/ThemeToggle';
 
 function useKolkataClock(): string {
@@ -312,7 +317,7 @@ export default function App() {
                 </p>
               </div>
               <div className="flex shrink-0 items-end gap-5">
-                <PeekingCat className="hidden translate-y-[2px] sm:block" />
+                <SittingWatchCat className="hidden translate-y-[2px] sm:block" />
                 <a
                   href={`${PROFILE.githubUrl}?tab=repositories`}
                   target="_blank"
@@ -346,7 +351,7 @@ export default function App() {
                   </p>
                 </div>
                 <div className="flex shrink-0 items-end gap-5">
-                  <BongoCat className="pointer-events-none hidden translate-y-[1px] sm:block" />
+                  <TypingCat className="pointer-events-none hidden translate-y-[2px] sm:block" />
                   <a
                     href={PROFILE.githubUrl}
                     target="_blank"
@@ -383,7 +388,7 @@ export default function App() {
         {activeTab === 'about' && (
           <div key="about" className="tab-enter space-y-14">
             {/* Bio & quick stats */}
-            <section className="relative border-b border-zinc-200/80 pb-16 dark:border-zinc-800/70">
+            <section className="relative border-b border-zinc-200/80 pb-20 dark:border-zinc-800/70">
               <div className="space-y-7">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
@@ -442,8 +447,8 @@ export default function App() {
                 ))}
               </div>
               </div>
-              {/* Happy loaf cat resting gently along the bottom divider with clear space below stats */}
-              <HappyLoafCat className="pointer-events-none absolute right-6 -bottom-[1px] hidden sm:block" />
+              {/* Big-stretch cat resting flush along the bottom divider with clear air below stats */}
+              <StretchingCat className="absolute right-6 bottom-[-1px] hidden sm:block" />
             </section>
 
             {/* Focus & Currently Exploring */}

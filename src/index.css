@@ -274,6 +274,11 @@ details.term-accordion[open]::details-content {
   50% { opacity: 1; }
 }
 
+@keyframes cute-code-pulse {
+  0%, 100% { opacity: 0.28; transform: scaleX(0.75); }
+  50% { opacity: 0.95; transform: scaleX(1); }
+}
+
 .cute-breathe {
   transform-box: fill-box;
   transform-origin: bottom center;
@@ -314,6 +319,24 @@ details.term-accordion[open]::details-content {
 
 .cute-laptop-dot {
   animation: cute-laptop-glow 2.2s ease-in-out infinite;
+}
+
+.cute-code-1 {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: cute-code-pulse 1.6s ease-in-out infinite;
+}
+
+.cute-code-2 {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: cute-code-pulse 1.6s ease-in-out 0.35s infinite;
+}
+
+.cute-code-3 {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: cute-code-pulse 1.6s ease-in-out 0.7s infinite;
 }
 
 /* Subtle blinking terminal block cursor */
@@ -437,7 +460,10 @@ details.term-accordion[open]::details-content {
   .cute-heart,
   .cute-paw-l,
   .cute-paw-r,
-  .cute-laptop-dot {
+  .cute-laptop-dot,
+  .cute-code-1,
+  .cute-code-2,
+  .cute-code-3 {
     animation: none !important;
   }
   details.term-accordion::details-content,

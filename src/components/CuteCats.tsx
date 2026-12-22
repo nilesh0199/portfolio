@@ -1,8 +1,9 @@
 import { useState } from 'react';
 
 /**
- * Hand-crafted minimal vector cat mascots sized generously for crisp readability.
- * Adapts automatically to warm-porcelain Light Mode and obsidian Dark Mode.
+ * Hand-crafted cohesive minimal vector cat family sharing one illustration style:
+ * smooth plump silhouettes, pink inner ears, blush cheeks, subtle back stripes,
+ * emerald collar accent, and gentle CSS micro-animations across light & dark themes.
  */
 
 export function SleepingCatDivider() {
@@ -139,288 +140,363 @@ export function SleepingCatDivider() {
 }
 
 /**
- * Shy minimal cat peeking ears, blinking eyes, whiskers, and tiny paws over a heading divider.
+ * Projects tab: full-body curious sitting cat with an S-curved tail, blinking eyes,
+ * emerald collar bell, and a gentle head tilt when hovered or clicked.
  */
-export function PeekingCat({ className = '' }: { className?: string }) {
-  const [popped, setPopped] = useState(false);
+export function SittingWatchCat({ className = '' }: { className?: string }) {
+  const [curious, setCurious] = useState(false);
 
   return (
     <button
       type="button"
       onClick={() => {
-        setPopped(true);
-        window.setTimeout(() => setPopped(false), 900);
+        setCurious(true);
+        window.setTimeout(() => setCurious(false), 1200);
       }}
-      onMouseEnter={() => setPopped(true)}
-      onMouseLeave={() => setPopped(false)}
-      aria-label="Say hi to the peeking cat"
-      title="meow"
+      onMouseEnter={() => setCurious(true)}
+      onMouseLeave={() => setCurious(false)}
+      aria-label="Say hi to the sitting cat"
+      title={curious ? 'oooh!' : 'meow'}
       className={`group relative block cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-none ${className}`}
     >
+      {curious && (
+        <span
+          aria-hidden="true"
+          className="cute-heart pointer-events-none absolute -top-3 left-5 font-mono text-[11px] font-medium text-emerald-500"
+        >
+          ✦
+        </span>
+      )}
       <svg
-        width="76"
-        height="48"
-        viewBox="0 0 54 34"
+        width="74"
+        height="62"
+        viewBox="0 0 74 62"
         fill="none"
         aria-hidden="true"
         className="block overflow-visible"
       >
-        <g
-          className="transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
-          style={{
-            transformOrigin: '27px 32px',
-            transform: popped ? 'translateY(-4px)' : 'translateY(0)',
-          }}
-        >
-          {/* Ears */}
-          <path d="M12 18 L10 3 L23 11 Z" fill="var(--cat-a-body)" />
-          <path d="M42 18 L44 3 L31 11 Z" fill="var(--cat-a-body)" />
-          <path d="M14.2 15.8 L13 7.3 L20.4 11.8 Z" fill="#f4a8b8" opacity="0.68" />
-          <path d="M39.8 15.8 L41 7.3 L33.6 11.8 Z" fill="#f4a8b8" opacity="0.68" />
+        {/* S-curved fluffy tail rising behind the seated body */}
+        <path
+          d="M46 56 C61 56, 67 42, 60 32 C56 26, 61 21, 65 24"
+          stroke="var(--cat-a-body)"
+          strokeWidth="5.4"
+          strokeLinecap="round"
+          className="cute-tail-sway"
+        />
 
-          {/* Round head */}
+        <g className="cute-breathe">
+          {/* Plump seated body */}
           <path
-            d="M9 32.5 C9 17, 16 10, 27 10 C38 10, 45 17, 45 32.5 Z"
+            d="M20 60 C15 49, 17 34, 28 29 C39 24, 52 31, 52 47 C52 55, 47 60, 40 60 Z"
             fill="var(--cat-a-body)"
           />
+          {/* Subtle back stripe accents */}
+          <path
+            d="M43 34 C45 36.5, 45.5 39, 44.5 40.5 M47 41 C49 43, 49.5 45.5, 48.5 47"
+            stroke="var(--cat-a-eye)"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            opacity="0.16"
+          />
+          {/* Emerald collar + tiny golden bell */}
+          <path
+            d="M20 31.5 Q30 34.5 39 30.5"
+            stroke="#10b981"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+          />
+          <circle cx="28" cy="34.2" r="2" fill="#fbbf24" />
 
-          {/* Soft cheeks */}
-          <ellipse cx="16.5" cy="24.5" rx="2.4" ry="1.3" fill="#f472b6" opacity="0.35" />
-          <ellipse cx="37.5" cy="24.5" rx="2.4" ry="1.3" fill="#f472b6" opacity="0.35" />
-
-          {/* Blinking eyes */}
-          <g className="cute-blink">
-            <circle cx="20.5" cy="21" r="2.15" fill="var(--cat-a-eye)" />
-            <circle cx="33.5" cy="21" r="2.15" fill="var(--cat-a-eye)" />
-            <circle cx="21.2" cy="20.1" r="0.65" fill="#10b981" opacity="0.75" />
-            <circle cx="34.2" cy="20.1" r="0.65" fill="#10b981" opacity="0.75" />
+          {/* Seated head (tilts curiously on hover) */}
+          <g
+            className="transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+            style={{
+              transformOrigin: '30px 26px',
+              transform: curious ? 'rotate(-7deg) translateY(-1px)' : 'rotate(0deg)',
+            }}
+          >
+            {/* Ears */}
+            <path d="M20 21 L17 7 L29 14 Z" fill="var(--cat-a-body)" />
+            <path d="M32 14 L42 6 L42 21 Z" fill="var(--cat-a-body)" />
+            <path d="M21.4 18.8 L19.6 11.2 L26.5 15.2 Z" fill="#f4a8b8" opacity="0.68" />
+            <path d="M33.8 15.2 L40 10.6 L39.8 18.6 Z" fill="#f4a8b8" opacity="0.68" />
+            {/* Round face */}
+            <ellipse cx="30" cy="22.5" rx="12.5" ry="10.2" fill="var(--cat-a-body)" />
+            {/* Blush cheeks */}
+            <ellipse cx="22" cy="24.8" rx="2.3" ry="1.3" fill="#f472b6" opacity="0.36" />
+            <ellipse cx="37.8" cy="24.8" rx="2.3" ry="1.3" fill="#f472b6" opacity="0.36" />
+            {/* Blinking eyes */}
+            <g className="cute-blink">
+              <circle cx="24.8" cy="22" r="2" fill="var(--cat-a-eye)" />
+              <circle cx="34.6" cy="22" r="2" fill="var(--cat-a-eye)" />
+              <circle cx="25.4" cy="21.2" r="0.65" fill="#10b981" opacity="0.8" />
+              <circle cx="35.2" cy="21.2" r="0.65" fill="#10b981" opacity="0.8" />
+            </g>
+            {/* Nose & gentle w mouth */}
+            <ellipse cx="29.7" cy="24.1" rx="1.3" ry="0.95" fill="#f4a8b8" />
+            <path
+              d="M27.4 26 Q28.6 27.3 29.7 25.9 Q30.8 27.3 32 26"
+              stroke="var(--cat-a-eye)"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+              fill="none"
+              opacity="0.82"
+            />
+            {/* Whiskers */}
+            <path
+              d="M19 23.6 L11.5 22.8 M19 26 L12 27 M41 23.6 L48 22.8 M41 26 L47.5 27"
+              stroke="var(--cat-a-body)"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+              opacity="0.55"
+            />
           </g>
 
-          {/* Nose & tiny w mouth */}
-          <ellipse cx="27" cy="23.4" rx="1.4" ry="1" fill="#f4a8b8" />
-          <path
-            d="M24.2 25.4 Q25.6 26.8 27 25.2 Q28.4 26.8 29.8 25.4"
-            stroke="var(--cat-a-eye)"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-            fill="none"
-            opacity="0.82"
-          />
-
-          {/* Whiskers */}
-          <path
-            d="M11.5 22.8 L4.5 21.8 M11.5 25.2 L4.5 26.2 M42.5 22.8 L49.5 21.8 M42.5 25.2 L49.5 26.2"
-            stroke="var(--cat-a-body)"
-            strokeWidth="1.15"
-            strokeLinecap="round"
-            opacity="0.58"
-          />
+          {/* Neat front paws flush on divider */}
+          <ellipse cx="24.5" cy="59.4" rx="4.6" ry="2.5" fill="var(--cat-a-body)" />
+          <ellipse cx="33.5" cy="59.4" rx="4.6" ry="2.5" fill="var(--cat-a-body)" />
         </g>
-
-        {/* Two cute paws resting firmly on the divider edge */}
-        <ellipse cx="17" cy="32" rx="4.4" ry="2.7" fill="var(--cat-a-body)" />
-        <ellipse cx="37" cy="32" rx="4.4" ry="2.7" fill="var(--cat-a-body)" />
-        <circle cx="15.8" cy="32.2" r="0.65" fill="var(--cat-a-eye)" opacity="0.28" />
-        <circle cx="18.2" cy="32.2" r="0.65" fill="var(--cat-a-eye)" opacity="0.28" />
-        <circle cx="35.8" cy="32.2" r="0.65" fill="var(--cat-a-eye)" opacity="0.28" />
-        <circle cx="38.2" cy="32.2" r="0.65" fill="var(--cat-a-eye)" opacity="0.28" />
       </svg>
     </button>
   );
 }
 
 /**
- * Larger, sharper Bongo-inspired coding cat tapping behind a detailed minimal laptop
- * with a glowing emerald terminal `>_` mark on the lid.
+ * Activity tab: cozy side-profile cat typing on an open, glowing minimalist laptop.
+ * Shows the cat's full silhouette, waving tail, alternating tapping paws, and live
+ * emerald code lines scrolling inside the screen.
  */
-export function BongoCat({ className = '' }: { className?: string }) {
+export function TypingCat({ className = '' }: { className?: string }) {
   return (
     <div className={`select-none ${className}`} aria-hidden="true">
       <svg
-        width="102"
-        height="62"
-        viewBox="0 0 102 62"
+        width="114"
+        height="58"
+        viewBox="0 0 114 58"
         fill="none"
         className="block overflow-visible"
       >
-        {/* Subtle wagging tail behind body */}
+        {/* Curled happy tail swaying behind */}
         <path
-          d="M74 52 C85 50, 88 38, 82 32"
+          d="M19 49 C8 48, 5 34, 14 27 C17 24.5, 19 21, 16 18"
           stroke="var(--cat-a-body)"
           strokeWidth="5.2"
           strokeLinecap="round"
           className="cute-tail-sway"
         />
 
-        {/* Cat ears */}
-        <path d="M27 25 L23 5 L41 16 Z" fill="var(--cat-a-body)" />
-        <path d="M75 25 L79 5 L61 16 Z" fill="var(--cat-a-body)" />
-        <path d="M30.5 22 L28.2 10.8 L38 16.8 Z" fill="#f4a8b8" opacity="0.7" />
-        <path d="M71.5 22 L73.8 10.8 L64 16.8 Z" fill="#f4a8b8" opacity="0.7" />
-
-        {/* Round chubby head & shoulders */}
-        <path
-          d="M20 55 C20 27, 30 14, 51 14 C72 14, 82 27, 82 55 Z"
-          fill="var(--cat-a-body)"
-        />
-
-        {/* Blush cheeks */}
-        <ellipse cx="34" cy="33.5" rx="3.8" ry="2.1" fill="#f472b6" opacity="0.34" />
-        <ellipse cx="68" cy="33.5" rx="3.8" ry="2.1" fill="#f472b6" opacity="0.34" />
-
-        {/* Whiskers */}
-        <path
-          d="M24 31 L14 29.2 M24 34.5 L14 36 M78 31 L88 29.2 M78 34.5 L88 36"
-          stroke="var(--cat-a-body)"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          opacity="0.55"
-        />
-
-        {/* Focused blinking eyes */}
-        <g className="cute-blink">
-          <circle cx="41" cy="28" r="3.1" fill="var(--cat-a-eye)" />
-          <circle cx="61" cy="28" r="3.1" fill="var(--cat-a-eye)" />
-          <circle cx="42.1" cy="26.9" r="1" fill="#10b981" opacity="0.85" />
-          <circle cx="62.1" cy="26.9" r="1" fill="#10b981" opacity="0.85" />
-        </g>
-
-        {/* Tiny pink nose & cute focused mouth */}
-        <ellipse cx="51" cy="31.5" rx="1.9" ry="1.3" fill="#f4a8b8" />
-        <path
-          d="M47.2 34.2 Q49.1 36.2 51 34 Q52.9 36.2 54.8 34.2"
-          stroke="var(--cat-a-eye)"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          fill="none"
-          opacity="0.8"
-        />
-
-        {/* Alternating tapping paws resting above laptop rim */}
-        <g className="cute-paw-l">
-          <ellipse cx="31" cy="40.5" rx="6.2" ry="4" fill="var(--cat-a-body)" />
+        <g className="cute-breathe">
+          {/* Seated cozy body in side/3-quarter profile */}
           <path
-            d="M28.5 40.5 V42.2 M31 40.6 V42.4 M33.5 40.5 V42.2"
-            stroke="var(--cat-a-eye)"
-            strokeWidth="1.1"
-            strokeLinecap="round"
-            opacity="0.28"
+            d="M17 55 C14 40, 22 28, 36 27 C47 26, 54 36, 52 55 Z"
+            fill="var(--cat-a-body)"
           />
-        </g>
-        <g className="cute-paw-r">
-          <ellipse cx="71" cy="40.5" rx="6.2" ry="4" fill="var(--cat-a-body)" />
+          {/* Soft stripes across back */}
           <path
-            d="M68.5 40.5 V42.2 M71 40.6 V42.4 M73.5 40.5 V42.2"
+            d="M23 35 C26 37, 27 39.5, 26.5 41.5 M20.5 42 C23.5 43.5, 24.5 46, 24 48"
             stroke="var(--cat-a-eye)"
-            strokeWidth="1.1"
+            strokeWidth="1.7"
             strokeLinecap="round"
-            opacity="0.28"
+            opacity="0.16"
           />
+          {/* Emerald collar */}
+          <path
+            d="M32 30 Q41 33 49 28.5"
+            stroke="#10b981"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+
+          {/* Cute head focused right toward the laptop */}
+          <g>
+            {/* Ears */}
+            <path d="M31 19 L28 5 L40 12 Z" fill="var(--cat-a-body)" />
+            <path d="M44 13 L53 6 L53 20 Z" fill="var(--cat-a-body)" />
+            <path d="M32.4 17 L30.6 9.5 L38 13.4 Z" fill="#f4a8b8" opacity="0.68" />
+            <path d="M45.8 14 L51.2 9.8 L51.2 17.5 Z" fill="#f4a8b8" opacity="0.68" />
+            {/* Face */}
+            <ellipse cx="42.5" cy="21" rx="11.5" ry="9.5" fill="var(--cat-a-body)" />
+            {/* Blush cheeks */}
+            <ellipse cx="49" cy="23.5" rx="2" ry="1.2" fill="#f472b6" opacity="0.38" />
+            {/* Blinking eyes glancing slightly right */}
+            <g className="cute-blink">
+              <circle cx="40.5" cy="20.5" r="1.8" fill="var(--cat-a-eye)" />
+              <circle cx="48.5" cy="20.5" r="1.8" fill="var(--cat-a-eye)" />
+              <circle cx="41.2" cy="19.9" r="0.55" fill="#10b981" opacity="0.85" />
+              <circle cx="49.2" cy="19.9" r="0.55" fill="#10b981" opacity="0.85" />
+            </g>
+            {/* Tiny nose */}
+            <circle cx="45.8" cy="22.8" r="1" fill="#f4a8b8" />
+            {/* Whiskers */}
+            <path
+              d="M52.5 22 L59 21 M52.5 24.4 L59 25.2"
+              stroke="var(--cat-a-body)"
+              strokeWidth="1.1"
+              strokeLinecap="round"
+              opacity="0.52"
+            />
+          </g>
         </g>
 
-        {/* Detailed minimalist laptop lid */}
+        {/* Alternating front paws reaching onto the laptop keyboard */}
+        <ellipse cx="58" cy="51.2" rx="5.2" ry="2.8" fill="var(--cat-a-body)" className="cute-paw-l" />
+        <ellipse cx="66" cy="51.5" rx="5.2" ry="2.8" fill="var(--cat-a-body)" className="cute-paw-r" />
+
+        {/* Open angled minimalist laptop (crisp in BOTH light & dark modes) */}
+        {/* Screen glow halo */}
+        <path
+          d="M84 52 L96 19 L72 24 Z"
+          fill="#10b981"
+          opacity="0.09"
+          className="cute-laptop-dot"
+        />
+        {/* Flat keyboard deck resting flush on divider */}
         <rect
-          x="27"
-          y="39"
-          width="48"
-          height="20.5"
-          rx="3.2"
-          fill="#18181b"
-          stroke="#52525b"
-          strokeWidth="1.2"
+          x="56"
+          y="51.8"
+          width="36"
+          height="3.8"
+          rx="1.9"
+          fill="#52525b"
+          stroke="#71717a"
+          strokeWidth="0.7"
         />
-        {/* Subtle top rim highlight on laptop lid */}
-        <line
-          x1="31"
-          y1="41.4"
-          x2="71"
-          y2="41.4"
-          stroke="#a1a1aa"
+        {/* Open angled screen lid */}
+        <path
+          d="M88.5 52.8 L100 18.5 L103.5 19.6 L92 53.9 Z"
+          fill="#27272a"
+          stroke="#71717a"
           strokeWidth="0.9"
-          strokeLinecap="round"
-          opacity="0.35"
+          strokeLinejoin="round"
         />
-        {/* Glowing emerald terminal `>_` mark on laptop lid */}
-        <g className="cute-laptop-dot">
-          <path
-            d="M45 47.2 L48.5 49.5 L45 51.8"
-            stroke="#10b981"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <line
-            x1="51.2"
-            y1="52.2"
-            x2="56.6"
-            y2="52.2"
-            stroke="#10b981"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
+        {/* Glowing emerald inner screen edge + animated code bars floating beside it */}
+        <line
+          x1="89.4"
+          y1="49"
+          x2="99"
+          y2="21"
+          stroke="#10b981"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          className="cute-laptop-dot"
+        />
+        <g stroke="#10b981" strokeWidth="1.8" strokeLinecap="round">
+          <line x1="72" y1="29" x2="82" y2="29" className="cute-code-1" />
+          <line x1="75" y1="34" x2="86" y2="34" className="cute-code-2" />
+          <line x1="71" y1="39" x2="80" y2="39" className="cute-code-3" />
         </g>
-        {/* Sleek laptop base resting flush on divider */}
-        <rect x="21" y="58.6" width="60" height="3.2" rx="1.6" fill="#3f3f46" />
       </svg>
     </div>
   );
 }
 
 /**
- * Larger calm happy loaf cat with ^ ^ eyes resting flush on the About divider.
+ * About tab: adorable big-stretch cat bowing happily with outstretched paws,
+ * raised tail, and smiling ^ ^ eyes resting flush on the divider.
  */
-export function HappyLoafCat({ className = '' }: { className?: string }) {
+export function StretchingCat({ className = '' }: { className?: string }) {
+  const [happy, setHappy] = useState(false);
+
   return (
-    <div className={`select-none ${className}`} aria-hidden="true">
+    <button
+      type="button"
+      onClick={() => {
+        setHappy(true);
+        window.setTimeout(() => setHappy(false), 1100);
+      }}
+      onMouseEnter={() => setHappy(true)}
+      onMouseLeave={() => setHappy(false)}
+      aria-label="Say hi to the stretching cat"
+      title={happy ? 'biiig stretch!' : 'stretch'}
+      className={`group relative block cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-none ${className}`}
+    >
+      {happy && (
+        <span
+          aria-hidden="true"
+          className="cute-heart pointer-events-none absolute -top-2 left-8 text-[12px] leading-none text-emerald-500"
+        >
+          ♥
+        </span>
+      )}
       <svg
-        width="80"
-        height="44"
-        viewBox="0 0 58 32"
+        width="98"
+        height="54"
+        viewBox="0 0 98 54"
         fill="none"
+        aria-hidden="true"
         className="block overflow-visible"
       >
-        {/* Gently wagging tail */}
+        {/* Tall happy swaying tail */}
         <path
-          d="M46 27 C54 26, 56 16, 50 12"
+          d="M72 28 C78 18, 76 8, 84 6"
           stroke="var(--cat-a-body)"
-          strokeWidth="4.6"
+          strokeWidth="5.4"
           strokeLinecap="round"
           className="cute-tail-sway"
         />
+
         <g className="cute-breathe">
-          {/* Ears */}
-          <path d="M12 16 L11 5 L20 11 Z" fill="var(--cat-a-body)" />
-          <path d="M36 16 L37 5 L28 11 Z" fill="var(--cat-a-body)" />
-          <path d="M13.5 14 L13 8 L18 11.2 Z" fill="#f4a8b8" opacity="0.65" />
-          <path d="M34.5 14 L35 8 L30 11.2 Z" fill="#f4a8b8" opacity="0.65" />
-          {/* Rounded loaf body */}
+          {/* Iconic yoga big-stretch silhouette */}
           <path
-            d="M8 31.5 C7 16, 15 9.5, 25 9.5 C39 9.5, 49 16, 48 31.5 Z"
+            d="M12 51.5 C12 48, 22 46, 30 43 C38 40, 44 26, 56 22 C66 19, 76 23, 76 36 C76 43, 72 48, 69 52 L61 52 C61 45, 58 40, 52 40 C44 40, 39 48, 32 51.5 Z"
             fill="var(--cat-a-body)"
           />
-          {/* Happy ^ ^ eyes */}
+          {/* Hind leg resting straight down flush on divider */}
           <path
-            d="M17.2 19.8 Q19.5 17 21.8 19.8"
-            stroke="var(--cat-a-eye)"
-            strokeWidth="1.7"
+            d="M66 36 L70 51.5"
+            stroke="var(--cat-a-body)"
+            strokeWidth="7.5"
             strokeLinecap="round"
-            fill="none"
           />
+          {/* Subtle rump stripes */}
           <path
-            d="M27.2 19.8 Q29.5 17 31.8 19.8"
+            d="M58 23.5 C59 27, 58.5 29.5, 57.5 31 M63.5 23.2 C64.5 26.5, 64 29.5, 63 31"
             stroke="var(--cat-a-eye)"
-            strokeWidth="1.7"
+            strokeWidth="1.6"
             strokeLinecap="round"
-            fill="none"
+            opacity="0.16"
           />
-          {/* Soft blush & nose */}
-          <ellipse cx="15" cy="22.5" rx="2" ry="1.1" fill="#f472b6" opacity="0.38" />
-          <ellipse cx="34" cy="22.5" rx="2" ry="1.1" fill="#f472b6" opacity="0.38" />
-          <circle cx="24.5" cy="21.5" r="0.95" fill="#f4a8b8" />
-          {/* Emerald collar bell dot */}
-          <circle cx="24.5" cy="27.2" r="1.8" fill="#10b981" />
+          {/* Emerald collar */}
+          <path
+            d="M27 36 Q32 41 37 36.5"
+            stroke="#10b981"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          {/* Cute dipped head with smiling ^ ^ eyes */}
+          <g>
+            {/* Ears */}
+            <path d="M20 35 L17 24 L27 29 Z" fill="var(--cat-a-body)" />
+            <path d="M29 29 L36 22 L38 34 Z" fill="var(--cat-a-body)" />
+            <path d="M21 33.4 L19.4 27.2 L25 30 Z" fill="#f4a8b8" opacity="0.68" />
+            <path d="M30.5 29.8 L34.8 25.5 L35.8 32.5 Z" fill="#f4a8b8" opacity="0.68" />
+            {/* Face */}
+            <ellipse cx="28" cy="36.5" rx="10.5" ry="8.4" fill="var(--cat-a-body)" />
+            {/* Happy ^ ^ eyes */}
+            <path
+              d="M22.2 36.4 Q24 34 25.8 36.4"
+              stroke="var(--cat-a-eye)"
+              strokeWidth="1.55"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <path
+              d="M30 36.4 Q31.8 34 33.6 36.4"
+              stroke="var(--cat-a-eye)"
+              strokeWidth="1.55"
+              strokeLinecap="round"
+              fill="none"
+            />
+            {/* Blush & tiny nose */}
+            <ellipse cx="20.4" cy="38.5" rx="1.8" ry="1" fill="#f472b6" opacity="0.36" />
+            <ellipse cx="35.2" cy="38.5" rx="1.8" ry="1" fill="#f472b6" opacity="0.36" />
+            <circle cx="27.9" cy="38" r="0.9" fill="#f4a8b8" />
+          </g>
+          {/* Long stretched front paws flush on divider */}
+          <ellipse cx="14" cy="51.2" rx="6.5" ry="2.6" fill="var(--cat-a-body)" />
+          <ellipse cx="22" cy="51.5" rx="6" ry="2.5" fill="var(--cat-a-body)" />
         </g>
       </svg>
-    </div>
+    </button>
   );
 }
