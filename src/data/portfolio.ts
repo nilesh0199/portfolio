@@ -153,7 +153,7 @@ export const PROJECTS: ProjectItem[] = [
     slug: 'clearhale',
     title: 'ClearHale',
     shortLabel: 'CLEARHALE',
-    tagline: 'Hyperlocal air-quality guide using live OpenAQ data and Next.js.',
+    tagline: 'Tracks local air quality with safe indoor tips, using live data and Next.js.',
     summary:
       "Built an interactive smog guide with Next.js and TypeScript that pulls live OpenAQ v3 readings, applies CPCB breakpoint modeling, and computes CADR-based indoor air protection guidance. Scored 97.19/100 in Hack2Skill PromptWars Challenge 6.",
     year: 'Dec 2026',
@@ -172,7 +172,7 @@ export const PROJECTS: ProjectItem[] = [
     slug: 'winter-hacks',
     title: 'Secret Santa, Sorted',
     shortLabel: 'SANTA.SH',
-    tagline: 'Organizer-blind gift exchange in Next.js 15 on AWS ECS.',
+    tagline: "Draws secret gift pairs so even the host can't peek — built in Next.js on AWS.",
     summary:
       'Built with Team Bugging Bad for WeMakeDevs × AWS Winter Hacks using Next.js 15 and TypeScript. Enforces pairing exclusions while keeping matches blind even from the organizer, containerized and deployed on AWS ECS.',
     year: 'Dec 2026',
@@ -191,7 +191,7 @@ export const PROJECTS: ProjectItem[] = [
     slug: 'metromarg',
     title: 'MetroMarg',
     shortLabel: 'METROMARG',
-    tagline: 'Transit closure routing agent with FalkorDB, Cypher, and Gemini.',
+    tagline: 'Finds alternate Delhi Metro routes during closures using FalkorDB and Gemini.',
     summary:
       'Solo Graph Hacks Track 1 entry written in Python using FalkorDB and Gemini to model Delhi Metro station closures, surface alternate routes toward Jantar Mantar, and expose the underlying Cypher queries.',
     year: 'Nov 2026',
@@ -211,7 +211,7 @@ export const PROJECTS: ProjectItem[] = [
     slug: 'aayojan-ace',
     title: 'Aayojan Ace',
     shortLabel: 'AAYOJAN',
-    tagline: 'Adaptive event planner pairing Next.js, Gemini, and Firebase.',
+    tagline: 'Plans events and adjusts schedules for budget changes using Gemini and Firebase.',
     summary:
       'Built an event orchestration platform in Next.js and TypeScript for PromptWars Virtual Challenge 5, pairing Gemini with Firebase to dynamically re-plan schedules around budget or timeline changes.',
     year: 'Nov 2026',
@@ -231,7 +231,7 @@ export const PROJECTS: ProjectItem[] = [
     slug: 'offerclara',
     title: 'OfferClara',
     shortLabel: 'OFFERCLARA',
-    tagline: 'Zero-login offer reviewer with PII masking · $100 prize.',
+    tagline: 'Checks job offers for scams while hiding private details · $100 prize.',
     summary:
       'Won a $100 prize in No Hands: The Wispr Challenge (WeMakeDevs × Wispr Flow) with a zero-sign-in review tool in TypeScript. Flags suspicious internship fees or clauses while masking personal details client-side before AI review.',
     year: 'Oct 2026',
@@ -251,7 +251,7 @@ export const PROJECTS: ProjectItem[] = [
     slug: 'labellens',
     title: 'LabelLens',
     shortLabel: 'LABELLENS',
-    tagline: 'Label compliance scanner using Cloud Vision, Supabase, and Gemini.',
+    tagline: 'Scans product labels to check legal rules using Cloud Vision and Gemini.',
     summary:
       'Smart India Hackathon 2026 (SIH26034) enforcement platform built with Next.js and Supabase, combining Google Cloud Vision OCR with structured Gemini validation to audit Indian packaged commodity labels.',
     year: 'Sep 2026',
