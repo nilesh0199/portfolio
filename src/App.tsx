@@ -353,7 +353,7 @@ export default function App() {
             {/* Airy hero with crisp LinkedIn portrait */}
             <section className="space-y-7">
               <div className="flex items-center gap-4 sm:gap-5">
-                <div className="relative shrink-0">
+                <div className="shrink-0">
                   <img
                     src={PROFILE.avatarUrl}
                     alt={PROFILE.name}
@@ -362,11 +362,6 @@ export default function App() {
                     decoding="sync"
                     fetchPriority="high"
                     className="h-[84px] w-[84px] rounded-2xl bg-white object-cover object-top ring-1 ring-zinc-900/10 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.18)] sm:h-[96px] sm:w-[96px] sm:rounded-[22px] dark:ring-white/15 dark:shadow-[0_12px_32px_-10px_rgba(0,0,0,0.8)]"
-                  />
-                  <span
-                    title="Available"
-                    aria-hidden="true"
-                    className="absolute right-0 bottom-0 h-4 w-4 rounded-full border-2 border-[#efede6] bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)] dark:border-[#09090b]"
                   />
                 </div>
                 <div>
