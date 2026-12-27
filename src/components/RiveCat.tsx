@@ -161,7 +161,7 @@ export function RiveCat({
 
   return (
     <div
-      className={`h-[100px] w-[124px] select-none ${className}`}
+      className={`h-[82px] w-[102px] select-none sm:h-[100px] sm:w-[124px] ${className}`}
       aria-label="Interactive cat following the cursor"
     >
       {/* Transparent-keyed display canvas */}

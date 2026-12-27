@@ -157,28 +157,23 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f7f7f4]/80 text-zinc-900 dark:bg-[#09090b]/85 dark:text-zinc-100">
-      {/* Top chrome: typed domain (left) | floating frosted sliding tabs (center) | cat toggle + terminal (right) */}
-      <header className="no-print sticky top-0 z-30 border-b border-zinc-200/80 bg-[#f7f7f4]/88 backdrop-blur-xl shadow-[0_1px_18px_-12px_rgba(15,23,42,0.14)] dark:border-zinc-800/80 dark:bg-[#09090b]/84 dark:shadow-[0_1px_22px_-10px_rgba(0,0,0,0.75)]">
-        <div className="mx-auto grid min-h-[76px] max-w-[1200px] grid-cols-[1fr_auto] items-center gap-y-3 px-5 py-4.5 text-xs md:grid-cols-[1fr_auto_1fr] lg:px-8">
-          <div className="justify-self-start md:col-start-1 md:row-start-1">
+      {/* Static top utility bar — scrolls cleanly up and away while the pill nav floats */}
+      <header className="no-print relative z-20">
+        <div className="mx-auto flex min-h-[66px] max-w-[1200px] items-center justify-between gap-4 px-5 py-3.5 text-xs md:min-h-[78px] md:py-4 lg:px-8">
+          <div className="shrink-0">
             <TypedDomain text={PROFILE.domain} />
           </div>
 
-          {/* Sliding frosted tabs — dead-center on md+, centered row below on mobile */}
-          <div className="col-span-2 row-start-2 justify-self-center md:col-span-1 md:col-start-2 md:row-start-1">
-            <FloatingTabs active={activeTab} onChange={selectTab} />
-          </div>
-
-          <div className="flex items-center gap-3.5 justify-self-end md:col-start-3 md:row-start-1">
+          <div className="flex shrink-0 items-center justify-end gap-3.5">
             <RiveThemeToggle theme={theme} onChange={setTheme} />
             <button
               type="button"
               onClick={() => setTerminalOpen(true)}
-              className="pressable inline-flex h-[36px] cursor-pointer items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 text-[12px] font-medium text-zinc-800 shadow-[0_1px_3px_rgba(15,23,42,0.06)] hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-700/90 dark:bg-zinc-900/90 dark:font-normal dark:text-zinc-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:hover:border-zinc-500 dark:hover:bg-zinc-800/90 dark:hover:text-white"
+              className="pressable hidden cursor-pointer items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 text-[12px] font-medium text-zinc-800 shadow-[0_1px_3px_rgba(15,23,42,0.06)] hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-950 sm:inline-flex sm:h-[36px] dark:border-zinc-700/90 dark:bg-zinc-900/90 dark:font-normal dark:text-zinc-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:hover:border-zinc-500 dark:hover:bg-zinc-800/90 dark:hover:text-white"
               aria-label="Open interactive terminal"
             >
               <Terminal className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
-              <span className="hidden sm:inline">terminal</span>
+              <span>terminal</span>
               <kbd className="rounded-md bg-zinc-200/90 px-1.5 py-0.5 text-[10.5px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                 ⌘K
               </kbd>
@@ -187,9 +182,14 @@ export default function App() {
         </div>
       </header>
 
+      {/* Always-floating liquid-glass navigation bar: dead-center inside header on md+, right beneath on mobile */}
+      <div className="no-print pointer-events-none sticky top-3 z-40 mt-1 flex justify-center px-4 md:top-[15px] md:-mt-[63px]">
+        <FloatingTabs active={activeTab} onChange={selectTab} />
+      </div>
+
       <main
         className={`no-print mx-auto w-full flex-1 px-5 pb-20 sm:pb-24 ${mainWidth} ${
-          activeTab === 'home' ? 'pt-14 sm:pt-20' : 'pt-10 sm:pt-14'
+          activeTab === 'home' ? 'pt-10 sm:pt-16' : 'pt-8 sm:pt-12'
         }`}
       >
         {/* HOME — rich, unhurried, gallery-calm editorial space */}
@@ -306,8 +306,8 @@ export default function App() {
         {/* PROJECTS — clean 2-column grid of all 6 latest hackathon builds */}
         {activeTab === 'projects' && (
           <div key="projects" className="tab-enter space-y-10">
-            <div className="flex items-end justify-between gap-4 border-b border-zinc-200/90 pb-0 dark:border-zinc-800/80">
-              <div className="pb-6">
+            <div className="flex items-end justify-between gap-3 border-b border-zinc-200/90 pb-0 sm:gap-4 dark:border-zinc-800/80">
+              <div className="min-w-0 pb-6">
                 <h1
                   className="text-2xl font-medium tracking-[-0.025em] text-zinc-950 dark:text-zinc-50"
                   style={{ fontFamily: 'var(--font-sans)' }}
@@ -318,13 +318,13 @@ export default function App() {
                   {PROJECTS.length} latest hackathon builds · click any card for details.
                 </p>
               </div>
-              <div className="flex shrink-0 items-end gap-5">
-                <SittingWatchCat className="hidden translate-y-[2px] sm:block" />
+              <div className="flex shrink-0 flex-col-reverse items-end justify-end gap-1 sm:flex-row sm:items-end sm:gap-5">
+                <SittingWatchCat className="origin-bottom-right scale-[0.82] translate-y-[2px] sm:scale-100" />
                 <a
                   href={`${PROFILE.githubUrl}?tab=repositories`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="pressable inline-flex items-center gap-1 pb-6 text-xs font-medium text-zinc-700 hover:text-emerald-700 dark:font-normal dark:text-zinc-300 dark:hover:text-emerald-400"
+                  className="pressable inline-flex items-center gap-1 pb-1 text-xs font-medium text-zinc-700 hover:text-emerald-700 sm:pb-6 dark:font-normal dark:text-zinc-300 dark:hover:text-emerald-400"
                 >
                   GitHub
                   <ArrowUpRight className="h-3 w-3" />
@@ -340,8 +340,8 @@ export default function App() {
         {activeTab === 'activity' && (
           <div key="activity" className="tab-enter space-y-14">
             <section className="space-y-7">
-              <div className="flex items-end justify-between gap-4 border-b border-zinc-200/90 pb-0 dark:border-zinc-800/80">
-                <div className="pb-6">
+              <div className="flex items-end justify-between gap-3 border-b border-zinc-200/90 pb-0 sm:gap-4 dark:border-zinc-800/80">
+                <div className="min-w-0 pb-6">
                   <h1
                     className="text-2xl font-medium tracking-[-0.025em] text-zinc-950 dark:text-zinc-50"
                     style={{ fontFamily: 'var(--font-sans)' }}
@@ -352,13 +352,13 @@ export default function App() {
                     Live GitHub contributions and latest pushed repositories.
                   </p>
                 </div>
-                <div className="flex shrink-0 items-end gap-5">
-                  <TypingCat className="pointer-events-none hidden translate-y-[2px] sm:block" />
+                <div className="flex shrink-0 flex-col-reverse items-end justify-end gap-1 sm:flex-row sm:items-end sm:gap-5">
+                  <TypingCat className="pointer-events-none origin-bottom-right scale-[0.76] translate-y-[2px] sm:scale-100" />
                   <a
                     href={PROFILE.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="pressable inline-flex items-center gap-1 pb-6 text-xs font-medium text-zinc-700 hover:text-emerald-700 dark:font-normal dark:text-zinc-300 dark:hover:text-emerald-400"
+                    className="pressable inline-flex items-center gap-1 pb-1 text-xs font-medium text-zinc-700 hover:text-emerald-700 sm:pb-6 dark:font-normal dark:text-zinc-300 dark:hover:text-emerald-400"
                   >
                     @{PROFILE.username}
                     <ArrowUpRight className="h-3 w-3" />
@@ -390,7 +390,7 @@ export default function App() {
         {activeTab === 'about' && (
           <div key="about" className="tab-enter space-y-14">
             {/* Bio & quick stats */}
-            <section className="relative border-b border-zinc-200/90 pb-32 dark:border-zinc-800/80">
+            <section className="relative border-b border-zinc-200/90 pb-24 sm:pb-32 dark:border-zinc-800/80">
               <div className="space-y-7">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
@@ -450,7 +450,7 @@ export default function App() {
               </div>
               </div>
               {/* Interactive Rive cat following the mouse along the bottom-right divider */}
-              <RiveCat theme={theme} className="absolute right-2 bottom-[-1px] hidden sm:block" />
+              <RiveCat theme={theme} className="absolute right-1 bottom-[-1px] sm:right-2" />
             </section>
 
             {/* Focus & Currently Exploring */}
