@@ -20,6 +20,7 @@
   --cat-a-body: #18181b;
   --cat-a-shade: #3f3f46;
   --cat-a-eye: #fafafa;
+  --cat-whisker: #18181b;
   --cat-b-body: #71717a;
   --cat-b-shade: #52525b;
   --cat-b-eye: #fafafa;
@@ -42,12 +43,13 @@ html.dark {
     0 18px 44px -12px rgba(0, 0, 0, 0.8),
     0 0 0 1px rgba(255, 255, 255, 0.11),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  --cat-a-body: #e4e4e7;
-  --cat-a-shade: #d4d4d8;
-  --cat-a-eye: #09090b;
-  --cat-b-body: #a1a1aa;
-  --cat-b-shade: #71717a;
-  --cat-b-eye: #09090b;
+  --cat-a-body: #202026;
+  --cat-a-shade: #32323b;
+  --cat-a-eye: #f4f4f5;
+  --cat-whisker: #a1a1aa;
+  --cat-b-body: #2c2c34;
+  --cat-b-shade: #3f3f48;
+  --cat-b-eye: #f4f4f5;
   --heat-0: #18181b;
   --heat-1: #0e4429;
   --heat-2: #006d32;
@@ -275,6 +277,12 @@ details.term-accordion[open]::details-content {
 .tab-enter-prev {
   animation: tab-slide-from-left 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
+}
+
+/* Subtle moonlight rim around the cohesive dark-fur cat silhouettes in Dark mode only (Light mode untouched) */
+html.dark .cat-mascot-svg {
+  filter: drop-shadow(0 0 0.9px rgba(228, 228, 231, 0.72))
+    drop-shadow(0 0 7px rgba(228, 228, 231, 0.1));
 }
 
 /* Smooth minimal vector cat mascot animations (sleeping, peeking, bongo, happy loaf) */

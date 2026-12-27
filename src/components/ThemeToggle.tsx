@@ -1,3 +1,5 @@
+import { Around } from '@theme-toggles/react';
+import '@theme-toggles/react/styles/around.css';
 import { flushSync } from 'react-dom';
 
 export type Theme = 'light' | 'dark';
@@ -8,8 +10,8 @@ interface ThemeToggleProps {
 }
 
 /**
- * Animated Sun/Moon morph toggle inspired by Magic UI AnimatedThemeToggler & toggles.dev,
- * using the native View Transitions API for a smooth expanding circle reveal from the click point.
+ * Official `Around` theme toggle from toggles.dev (`@theme-toggles/react`)
+ * paired with the Magic UI-style View Transitions circular reveal from the button center.
  */
 export function ThemeToggle({ theme, onChange }: ThemeToggleProps) {
   const isDark = theme === 'dark';
@@ -63,7 +65,7 @@ export function ThemeToggle({ theme, onChange }: ThemeToggleProps) {
           ],
         },
         {
-          duration: 560,
+          duration: 480,
           easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
           pseudoElement: '::view-transition-new(root)',
         },
@@ -74,69 +76,13 @@ export function ThemeToggle({ theme, onChange }: ThemeToggleProps) {
   };
 
   return (
-    <button
-      type="button"
+    <Around
+      toggled={isDark}
+      duration={500}
       onClick={handleToggle}
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
       title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      className="pressable relative inline-flex h-[28px] w-[28px] cursor-pointer items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-700 shadow-xs hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 dark:border-zinc-700/80 dark:bg-zinc-900/80 dark:text-zinc-300 dark:shadow-none dark:hover:border-zinc-600 dark:hover:bg-zinc-900 dark:hover:text-white"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        width="14"
-        height="14"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        className="overflow-visible transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
-        style={{ transform: isDark ? 'rotate(40deg)' : 'rotate(90deg)' }}
-      >
-        <mask id="theme-moon-mask">
-          <rect x="0" y="0" width="24" height="24" fill="white" />
-          <circle
-            cx={isDark ? '12' : '24'}
-            cy={isDark ? '4' : '0'}
-            r={isDark ? '9' : '0'}
-            fill="black"
-            style={{
-              transition:
-                'cx 500ms cubic-bezier(0.16, 1, 0.3, 1), cy 500ms cubic-bezier(0.16, 1, 0.3, 1), r 500ms cubic-bezier(0.16, 1, 0.3, 1)',
-            }}
-          />
-        </mask>
-        <circle
-          cx="12"
-          cy="12"
-          r={isDark ? '8.5' : '4.5'}
-          fill="currentColor"
-          stroke="none"
-          mask="url(#theme-moon-mask)"
-          style={{
-            transition: 'r 500ms cubic-bezier(0.16, 1, 0.3, 1)',
-          }}
-        />
-        <g
-          style={{
-            opacity: isDark ? 0 : 1,
-            transform: isDark ? 'scale(0.55)' : 'scale(1)',
-            transformOrigin: '12px 12px',
-            transition:
-              'opacity 320ms ease, transform 480ms cubic-bezier(0.16, 1, 0.3, 1)',
-          }}
-        >
-          <line x1="12" y1="2" x2="12" y2="4.2" />
-          <line x1="12" y1="19.8" x2="12" y2="22" />
-          <line x1="4.93" y1="4.93" x2="6.49" y2="6.49" />
-          <line x1="17.51" y1="17.51" x2="19.07" y2="19.07" />
-          <line x1="2" y1="12" x2="4.2" y2="12" />
-          <line x1="19.8" y1="12" x2="22" y2="12" />
-          <line x1="4.93" y1="19.07" x2="6.49" y2="17.51" />
-          <line x1="17.51" y1="6.49" x2="19.07" y2="4.93" />
-        </g>
-      </svg>
-    </button>
+      className="pressable inline-flex h-[36px] w-[36px] cursor-pointer items-center justify-center rounded-full border border-zinc-300/90 bg-white/95 text-[19px] text-zinc-800 shadow-[0_1px_3px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-md hover:border-zinc-400 hover:bg-white hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500/50 dark:border-zinc-700/90 dark:bg-zinc-900/90 dark:text-zinc-100 dark:shadow-[0_2px_10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:border-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:ring-zinc-400/50"
+    />
   );
 }

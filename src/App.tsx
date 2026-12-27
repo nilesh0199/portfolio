@@ -28,9 +28,8 @@ import {
   SleepingCatDivider,
   TypingCat,
 } from './components/CuteCats';
-import type { Theme } from './components/ThemeToggle';
+import { ThemeToggle, type Theme } from './components/ThemeToggle';
 import { RiveCat } from './components/RiveCat';
-import { RiveThemeToggle } from './components/RiveThemeToggle';
 
 function useKolkataClock(): string {
   const format = () =>
@@ -310,7 +309,7 @@ export default function App() {
           </div>
 
           <div className="flex shrink-0 items-center justify-end gap-3.5">
-            <RiveThemeToggle theme={theme} onChange={setTheme} />
+            <ThemeToggle theme={theme} onChange={setTheme} />
             <button
               type="button"
               onClick={() => setTerminalOpen(true)}
@@ -391,7 +390,13 @@ export default function App() {
                   Exploring AI agents, backend systems, and cloud security.
                 </h2>
                 <p className="text-xs leading-6 text-zinc-600 dark:text-zinc-300">
-                  2nd-year BCA @ GH Raisoni · 1st TechKrunch · PromptWars 97.19 · GSSoC ’26
+                  2nd-year BCA @ GH Raisoni · $100 Wispr × WeMakeDevs · PromptWars 97.19 · 1st TechKrunch
+                </p>
+                <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-[11.5px] leading-5 text-zinc-500 dark:text-zinc-400">
+                  <span className="font-medium text-zinc-800 dark:text-zinc-200">Now</span>
+                  <span>
+                    NVIDIA 6G Dev Program · Google Cloud Arcade Legend · Open to internships &amp; hackathons
+                  </span>
                 </p>
               </div>
 
@@ -455,6 +460,53 @@ export default function App() {
               </div>
 
               <ProjectsSection limit={2} onSelect={setSelectedProject} />
+            </section>
+
+            {/* Minimal 3-row highlights strip */}
+            <section className="space-y-4">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">Highlights</span>
+                <button
+                  type="button"
+                  onClick={() => selectTab('about')}
+                  className="pressable inline-flex cursor-pointer items-center gap-1 font-medium text-zinc-700 hover:text-emerald-700 dark:font-normal dark:text-zinc-300 dark:hover:text-emerald-400"
+                >
+                  More in About
+                  <ArrowRight className="h-3 w-3" />
+                </button>
+              </div>
+
+              <ul className="divide-y divide-zinc-200/90 border-y border-zinc-200/90 dark:divide-zinc-800/80 dark:border-zinc-800/80">
+                <li className="flex flex-col gap-0.5 py-3 text-xs sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                  <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                    NVIDIA 6G Developer Program
+                  </span>
+                  <span className="shrink-0 tabular-nums text-[11.5px] text-zinc-500 dark:text-zinc-400">
+                    Dec 2026
+                  </span>
+                </li>
+                <li className="flex flex-col gap-0.5 py-3 text-xs sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectProjectSlug('offerclara')}
+                    className="pressable inline-flex cursor-pointer items-center gap-1 text-left font-medium text-zinc-900 hover:text-emerald-700 dark:text-zinc-100 dark:hover:text-emerald-400"
+                  >
+                    <span>$100 Prize · Wispr Flow × WeMakeDevs (OfferClara)</span>
+                    <ArrowUpRight className="h-3 w-3 shrink-0 text-zinc-500 dark:text-zinc-400" />
+                  </button>
+                  <span className="shrink-0 tabular-nums text-[11.5px] text-zinc-500 dark:text-zinc-400">
+                    Oct 2026
+                  </span>
+                </li>
+                <li className="flex flex-col gap-0.5 py-3 text-xs sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                  <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                    1st Place · TechKrunch Brain Bytes
+                  </span>
+                  <span className="shrink-0 tabular-nums text-[11.5px] text-zinc-500 dark:text-zinc-400">
+                    Apr 2026
+                  </span>
+                </li>
+              </ul>
             </section>
           </div>
         )}

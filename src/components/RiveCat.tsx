@@ -131,13 +131,15 @@ export function RiveCat({
             const lum = r * 0.299 + g * 0.587 + b * 0.114;
 
             if (isDark) {
-              // Smooth continuous inversion (zero BFS jagged seams!):
-              // black fur (#0a0a0a) -> silky cream (#e4e4e7) matching the other cats,
-              // white sclera -> deep dark eyes (#111114), pupils -> crisp light highlight dots
-              const v = Math.max(0, Math.min(255, Math.round(234 - lum * 0.86)));
-              data[i] = v;
-              data[i + 1] = v;
-              data[i + 2] = Math.min(255, v + 3);
+              // Preserve the original cute black-cat polarity in Dark mode (no creepy negative eyes!):
+              // keep plush charcoal fur (#202026) with bright white eye sclera (#f4f4f5) and crisp dark
+              // tracking pupils, matching Light mode and the 3 SVG cats. Neutralize warm yellow edges
+              // down to charcoal so zero halo survives.
+              const effectiveLum = warmth > 12 ? Math.min(lum, 24) : lum;
+              const t = Math.max(0, Math.min(1, effectiveLum / 255));
+              data[i] = Math.round(32 + t * 212);
+              data[i + 1] = Math.round(32 + t * 212);
+              data[i + 2] = Math.round(38 + t * 207);
             } else if (warmth > 16 && lum < 120) {
               const n = Math.round(lum);
               data[i] = n;
@@ -167,7 +169,7 @@ export function RiveCat({
       {/* Transparent-keyed display canvas */}
       <canvas
         ref={displayCanvasRef}
-        className="pointer-events-none block h-full w-full"
+        className="pointer-events-none block h-full w-full dark:[filter:drop-shadow(0_0_0.9px_rgba(228,228,231,0.72))_drop-shadow(0_0_7px_rgba(228,228,231,0.1))]"
       />
       {/* Invisible Rive source canvas driven by global window mousemove forwarding */}
       <div

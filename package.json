@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@rive-app/react-canvas": "^4.45.0",
+    "@theme-toggles/react": "^5.0.5",
     "lucide-react": "^0.546.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"

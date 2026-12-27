@@ -55,7 +55,7 @@ export function SleepingCatDivider() {
           viewBox="0 0 66 38"
           fill="none"
           aria-hidden="true"
-          className="block overflow-visible"
+          className="cat-mascot-svg block overflow-visible"
         >
           {/* Tail curled lazily up behind */}
           <path
@@ -173,7 +173,7 @@ export function SittingWatchCat({ className = '' }: { className?: string }) {
         viewBox="0 0 74 62"
         fill="none"
         aria-hidden="true"
-        className="block overflow-visible"
+        className="cat-mascot-svg block overflow-visible"
       >
         {/* S-curved fluffy tail rising behind the seated body */}
         <path
@@ -245,7 +245,7 @@ export function SittingWatchCat({ className = '' }: { className?: string }) {
             {/* Whiskers */}
             <path
               d="M19 23.6 L11.5 22.8 M19 26 L12 27 M41 23.6 L48 22.8 M41 26 L47.5 27"
-              stroke="var(--cat-a-body)"
+              stroke="var(--cat-whisker)"
               strokeWidth="1.2"
               strokeLinecap="round"
               opacity="0.55"
@@ -274,7 +274,7 @@ export function TypingCat({ className = '' }: { className?: string }) {
         height="58"
         viewBox="0 0 114 58"
         fill="none"
-        className="block overflow-visible"
+        className="cat-mascot-svg block overflow-visible"
       >
         {/* Curled happy tail swaying behind */}
         <path
@@ -330,7 +330,7 @@ export function TypingCat({ className = '' }: { className?: string }) {
             {/* Whiskers */}
             <path
               d="M52.5 22 L59 21 M52.5 24.4 L59 25.2"
-              stroke="var(--cat-a-body)"
+              stroke="var(--cat-whisker)"
               strokeWidth="1.1"
               strokeLinecap="round"
               opacity="0.52"
