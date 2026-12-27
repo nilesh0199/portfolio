@@ -143,7 +143,7 @@ export function FloatingTabs({ active, onChange }: FloatingTabsProps) {
             onFocus={() => handleHover(tab.id)}
             onBlur={() => setHoverBox(null)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className="pressable relative z-10 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12.5px] font-medium tracking-[-0.01em] text-zinc-600 transition-colors hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 sm:px-5 sm:py-2 sm:text-[13px] dark:text-zinc-300 dark:hover:text-white dark:focus-visible:ring-white/40"
+            className="pressable relative z-10 cursor-pointer whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-medium tracking-[-0.01em] text-zinc-600 transition-colors hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 sm:px-5 dark:text-zinc-300 dark:hover:text-white dark:focus-visible:ring-white/40"
           >
             {tab.label}
           </button>
@@ -161,7 +161,7 @@ export function FloatingTabs({ active, onChange }: FloatingTabsProps) {
           {TABS.map((tab) => (
             <span
               key={tab.id}
-              className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold tracking-[-0.01em] text-zinc-50 sm:px-5 sm:py-2 sm:text-[13px] dark:text-zinc-950"
+              className="whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-semibold tracking-[-0.01em] text-zinc-50 sm:px-5 dark:text-zinc-950"
             >
               {tab.label}
             </span>

@@ -183,7 +183,7 @@ export default function App() {
       </header>
 
       {/* Always-floating liquid-glass navigation bar: dead-center inside header on md+, right beneath on mobile */}
-      <div className="no-print pointer-events-none sticky top-3 z-40 mt-1 flex justify-center px-4 md:top-[15px] md:-mt-[63px]">
+      <div className="no-print pointer-events-none sticky top-[15px] z-40 mt-1 flex justify-center px-4 md:-mt-[63px]">
         <FloatingTabs active={activeTab} onChange={selectTab} />
       </div>
 
@@ -717,16 +717,16 @@ export default function App() {
               </ul>
             </section>
 
-            {/* Connect & Version footer */}
-            <footer className="flex flex-col justify-between gap-6 border-t border-zinc-200/90 pt-12 text-xs sm:flex-row dark:border-zinc-800/80">
-              <ul className="space-y-2">
+            {/* Connect links */}
+            <footer className="border-t border-zinc-200/90 pt-10 text-xs dark:border-zinc-800/80">
+              <ul className="flex flex-wrap items-center gap-x-7 gap-y-3">
                 {SOCIALS.map((social) => (
                   <li key={social.id}>
                     <a
                       href={social.href}
                       target={social.external ? '_blank' : undefined}
                       rel={social.external ? 'noopener noreferrer' : undefined}
-                      className="pressable group inline-flex items-center gap-2 font-medium text-zinc-900 hover:text-emerald-700 dark:font-normal dark:text-zinc-200 dark:hover:text-emerald-400"
+                      className="pressable group inline-flex items-center gap-1.5 font-medium text-zinc-900 hover:text-emerald-700 dark:font-normal dark:text-zinc-200 dark:hover:text-emerald-400"
                     >
                       <span>{social.label}</span>
                       <span className="text-[11px] font-normal text-zinc-600 group-hover:text-zinc-950 dark:text-zinc-400 dark:group-hover:text-zinc-100">
@@ -737,18 +737,6 @@ export default function App() {
                   </li>
                 ))}
               </ul>
-
-              <div className="space-y-1 text-[11px] text-zinc-600 sm:text-right tabular-nums dark:text-zinc-400">
-                <p>Version {PROFILE.version}</p>
-                <p>Updated {PROFILE.lastUpdated}</p>
-                <p>
-                  Activity{' '}
-                  <span className="font-medium text-emerald-700 dark:text-emerald-400">
-                    +{liveStats.total.toLocaleString()}
-                  </span>{' '}
-                  <span className="text-zinc-500 dark:text-zinc-500">−0</span>
-                </p>
-              </div>
             </footer>
           </div>
         )}
