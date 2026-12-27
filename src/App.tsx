@@ -395,7 +395,7 @@ export default function App() {
                 <div className="space-y-1.5">
                   <p className="text-[11.5px] leading-6 text-zinc-600 dark:text-zinc-300">
                     <span className="mr-2 font-semibold text-zinc-900 dark:text-zinc-100">Now</span>
-                    NVIDIA 6G Dev Program · Google Cloud Arcade&nbsp;Legend
+                    NVIDIA 6G Dev Program · Google Cloud Arcade: Legend&nbsp;Tier
                   </p>
                   <p
                     className="flex items-center gap-1.5 text-[11.5px] font-medium text-zinc-900 dark:text-zinc-100"
