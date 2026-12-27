@@ -252,7 +252,8 @@ export function RiveThemeToggle({
       if (hoverInput) hoverInput.value = true;
     }
 
-    // Fire Seenu's `Click Trigger` and start the snappy circular reveal right as the paw launches
+    // Fire Seenu's `Click Trigger` and ignite the circular reveal at 240ms so the
+    // wipe blooms out right as the cat's paw lifts onto the knob and finishes together (~660ms).
     const clickInput = getClickInput();
     clickInput?.fire();
 
@@ -264,7 +265,7 @@ export function RiveThemeToggle({
       themeTimerRef.current = window.setTimeout(() => {
         themeTimerRef.current = null;
         void triggerThemeReveal(next, x, y);
-      }, 90);
+      }, 240);
     }
   };
 
