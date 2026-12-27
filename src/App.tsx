@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, Copy, Terminal } from 'lucide-react';
 import {
   CREDENTIALS,
@@ -66,6 +66,13 @@ export default function App() {
   const clock = useKolkataClock();
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [activeTab, setActiveTab] = useState<TabId>(getInitialTab);
+  const [swipeDir, setSwipeDir] = useState<'next' | 'prev' | null>(null);
+  const [isMobileViewport, setIsMobileViewport] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches,
+  );
+  const [dragOffset, setDragOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const pageRef = useRef<HTMLDivElement>(null);
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
@@ -90,13 +97,148 @@ export default function App() {
     [],
   );
 
-  const selectTab = (id: TabId) => {
-    setActiveTab(id);
-    if (window.location.hash !== `#${id}`) {
-      window.history.replaceState(null, '', id === 'home' ? window.location.pathname : `#${id}`);
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const selectTab = useCallback(
+    (id: TabId, explicitDir?: 'next' | 'prev') => {
+      setActiveTab((prev) => {
+        if (prev === id) return prev;
+        const prevIdx = TABS.findIndex((t) => t.id === prev);
+        const nextIdx = TABS.findIndex((t) => t.id === id);
+        if (explicitDir) setSwipeDir(explicitDir);
+        else setSwipeDir(nextIdx >= prevIdx ? 'next' : 'prev');
+        return id;
+      });
+      if (window.location.hash !== `#${id}`) {
+        window.history.replaceState(null, '', id === 'home' ? window.location.pathname : `#${id}`);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [],
+  );
+
+  // Track mobile viewport (< 768px) so home-screen swipe paging runs exclusively on mobile
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => {
+      setIsMobileViewport(mq.matches);
+      if (!mq.matches) {
+        setDragOffset(0);
+        setIsDragging(false);
+      }
+    };
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  // Mobile-only touch swipe pager (live finger drag, axis-locked, rubber-band edges, fast flick)
+  const activeTabRef = useRef<TabId>(activeTab);
+  activeTabRef.current = activeTab;
+  const anyModalOpenRef = useRef(false);
+  anyModalOpenRef.current = terminalOpen || resumeOpen || selectedProject !== null;
+
+  useEffect(() => {
+    const el = pageRef.current;
+    if (!el || !isMobileViewport) return;
+
+    let startX = 0;
+    let startY = 0;
+    let startTime = 0;
+    let tracking = false;
+    let axis: 'none' | 'x' | 'y' = 'none';
+    let lastDx = 0;
+
+    const shouldIgnore = (target: EventTarget | null) => {
+      if (!(target instanceof Element)) return false;
+      return Boolean(
+        target.closest('header, nav, [data-swipe-ignore], input, textarea, [role="dialog"]'),
+      );
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (anyModalOpenRef.current || e.touches.length !== 1 || shouldIgnore(e.target)) {
+        tracking = false;
+        return;
+      }
+      const touch = e.touches[0];
+      startX = touch.clientX;
+      startY = touch.clientY;
+      startTime = performance.now();
+      lastDx = 0;
+      axis = 'none';
+      tracking = true;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (!tracking || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+
+      if (axis === 'none') {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.15) {
+          axis = 'x';
+          setIsDragging(true);
+        } else {
+          axis = 'y';
+          tracking = false;
+          return;
+        }
+      }
+
+      if (axis === 'x') {
+        if (e.cancelable) e.preventDefault();
+        lastDx = dx;
+        const idx = TABS.findIndex((t) => t.id === activeTabRef.current);
+        const atLeftEdge = idx === 0 && dx > 0;
+        const atRightEdge = idx === TABS.length - 1 && dx < 0;
+        const damped = atLeftEdge || atRightEdge ? dx * 0.25 : dx * 0.82;
+        setDragOffset(Math.max(-180, Math.min(180, damped)));
+      }
+    };
+
+    const finishSwipe = () => {
+      if (!tracking) return;
+      tracking = false;
+      const wasHorizontal = axis === 'x';
+      axis = 'none';
+      setIsDragging(false);
+      setDragOffset(0);
+
+      if (!wasHorizontal) return;
+
+      const dt = Math.max(16, performance.now() - startTime);
+      const velocity = lastDx / dt;
+      const idx = TABS.findIndex((t) => t.id === activeTabRef.current);
+      const triggered = Math.abs(lastDx) >= 56 || (Math.abs(velocity) >= 0.35 && Math.abs(lastDx) >= 26);
+
+      if (!triggered) return;
+      if (lastDx < 0 && idx < TABS.length - 1) {
+        selectTab(TABS[idx + 1].id, 'next');
+      } else if (lastDx > 0 && idx > 0) {
+        selectTab(TABS[idx - 1].id, 'prev');
+      }
+    };
+
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('touchend', finishSwipe, { passive: true });
+    el.addEventListener('touchcancel', finishSwipe, { passive: true });
+
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', finishSwipe);
+      el.removeEventListener('touchcancel', finishSwipe);
+    };
+  }, [isMobileViewport, selectTab]);
+
+  const tabAnimClass =
+    isMobileViewport && swipeDir
+      ? swipeDir === 'next'
+        ? 'tab-enter-next'
+        : 'tab-enter-prev'
+      : 'tab-enter';
 
   // Sync browser back/forward hash navigation
   useEffect(() => {
@@ -156,7 +298,10 @@ export default function App() {
   const mainWidth = activeTab === 'home' ? 'max-w-[820px]' : 'max-w-[780px]';
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f7f7f4]/80 text-zinc-900 dark:bg-[#09090b]/85 dark:text-zinc-100">
+    <div
+      ref={pageRef}
+      className="flex min-h-screen flex-col overflow-x-clip bg-[#f7f7f4]/80 text-zinc-900 dark:bg-[#09090b]/85 dark:text-zinc-100"
+    >
       {/* Static top utility bar — scrolls cleanly up and away while the pill nav floats */}
       <header className="no-print relative z-20">
         <div className="mx-auto flex min-h-[66px] max-w-[1200px] items-center justify-between gap-4 px-5 py-3.5 text-xs md:min-h-[78px] md:py-4 lg:px-8">
@@ -191,10 +336,21 @@ export default function App() {
         className={`no-print mx-auto w-full flex-1 px-5 pb-20 sm:pb-24 ${mainWidth} ${
           activeTab === 'home' ? 'pt-10 sm:pt-16' : 'pt-8 sm:pt-12'
         }`}
+        style={
+          isMobileViewport
+            ? {
+                transform: dragOffset !== 0 ? `translate3d(${dragOffset}px, 0, 0)` : undefined,
+                opacity: dragOffset !== 0 ? Math.max(0.82, 1 - Math.abs(dragOffset) / 600) : undefined,
+                transition: isDragging
+                  ? 'none'
+                  : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease',
+              }
+            : undefined
+        }
       >
         {/* HOME — rich, unhurried, gallery-calm editorial space */}
         {activeTab === 'home' && (
-          <div key="home" className="tab-enter space-y-12 sm:space-y-16">
+          <div key="home" className={`${tabAnimClass} space-y-12 sm:space-y-16`}>
             {/* Airy hero with crisp LinkedIn portrait */}
             <section className="space-y-7">
               <div className="flex items-center gap-4 sm:gap-5">
@@ -305,7 +461,7 @@ export default function App() {
 
         {/* PROJECTS — clean 2-column grid of all 6 latest hackathon builds */}
         {activeTab === 'projects' && (
-          <div key="projects" className="tab-enter space-y-10">
+          <div key="projects" className={`${tabAnimClass} space-y-10`}>
             <div className="flex items-end justify-between gap-3 border-b border-zinc-200/90 pb-0 sm:gap-4 dark:border-zinc-800/80">
               <div className="min-w-0 pb-6">
                 <h1
@@ -338,7 +494,7 @@ export default function App() {
 
         {/* ACTIVITY — live GitHub contribution heatmap, recent repos & stack */}
         {activeTab === 'activity' && (
-          <div key="activity" className="tab-enter space-y-14">
+          <div key="activity" className={`${tabAnimClass} space-y-14`}>
             <section className="space-y-7">
               <div className="flex items-end justify-between gap-3 border-b border-zinc-200/90 pb-0 sm:gap-4 dark:border-zinc-800/80">
                 <div className="min-w-0 pb-6">
@@ -388,7 +544,7 @@ export default function App() {
 
         {/* ABOUT — full verified story, focus, education, achievements, events & certifications */}
         {activeTab === 'about' && (
-          <div key="about" className="tab-enter space-y-14">
+          <div key="about" className={`${tabAnimClass} space-y-14`}>
             {/* Bio & quick stats */}
             <section className="relative border-b border-zinc-200/90 pb-24 sm:pb-32 dark:border-zinc-800/80">
               <div className="space-y-7">

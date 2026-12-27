@@ -346,7 +346,7 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
             </div>
           </div>
 
-          <div className="overflow-x-auto no-scrollbar">
+          <div data-swipe-ignore className="overflow-x-auto no-scrollbar">
             {status === 'loading' ? (
               <div className="h-[88px] w-full animate-pulse rounded bg-zinc-200/70 dark:bg-zinc-900/70" />
             ) : (

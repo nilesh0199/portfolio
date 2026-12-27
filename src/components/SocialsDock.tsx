@@ -130,6 +130,7 @@ export function SocialsDock() {
   return (
     <div
       ref={dockRef}
+      data-swipe-ignore
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       className="no-print fixed bottom-5 left-1/2 z-40 -translate-x-1/2 sm:bottom-8"
