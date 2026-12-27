@@ -40,3 +40,11 @@ A minimal, editorial developer portfolio combining warm porcelain light mode and
 - **LinkedIn:** [nilesh-h-thipe-372291253](https://www.linkedin.com/in/nilesh-h-thipe-372291253/)
 - **X (Twitter):** [@Nileshthipe19](https://x.com/Nileshthipe19)
 - **DEV:** [@nileshthipe](https://dev.to/nileshthipe)
+
+## Scan to Visit
+
+<p align="left">
+  <a href="https://nileshterminal.dev">
+    <img src="./nileshterminal-qr-card.png" alt="QR code for nileshterminal.dev" width="280" />
+  </a>
+</p>
