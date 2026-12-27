@@ -197,31 +197,31 @@ export default function App() {
           <div key="home" className="tab-enter space-y-12 sm:space-y-16">
             {/* Airy hero with crisp LinkedIn portrait */}
             <section className="space-y-7">
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4 sm:gap-5">
                 <div className="relative shrink-0">
                   <img
                     src={PROFILE.avatarUrl}
                     alt={PROFILE.name}
-                    width={64}
-                    height={64}
+                    width={96}
+                    height={96}
                     decoding="sync"
                     fetchPriority="high"
-                    className="h-[64px] w-[64px] rounded-2xl bg-white object-cover object-top ring-1 ring-zinc-900/10 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.16)] dark:ring-white/15 dark:shadow-[0_10px_28px_-8px_rgba(0,0,0,0.75)]"
+                    className="h-[84px] w-[84px] rounded-2xl bg-white object-cover object-top ring-1 ring-zinc-900/10 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.18)] sm:h-[96px] sm:w-[96px] sm:rounded-[22px] dark:ring-white/15 dark:shadow-[0_12px_32px_-10px_rgba(0,0,0,0.8)]"
                   />
                   <span
                     title="Available"
                     aria-hidden="true"
-                    className="absolute -right-0.5 -bottom-0.5 h-3.5 w-3.5 rounded-full border-2 border-[#f7f7f4] bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)] dark:border-[#09090b]"
+                    className="absolute right-0 bottom-0 h-4 w-4 rounded-full border-2 border-[#f7f7f4] bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)] dark:border-[#09090b]"
                   />
                 </div>
                 <div>
                   <h1
-                    className="text-[15px] font-semibold tracking-[-0.02em] text-zinc-950 dark:text-zinc-50"
+                    className="text-[16px] font-semibold tracking-[-0.02em] text-zinc-950 sm:text-[17px] dark:text-zinc-50"
                     style={{ fontFamily: 'var(--font-sans)' }}
                   >
                     {PROFILE.name}
                   </h1>
-                  <p className="mt-0.5 text-[11px] text-zinc-600 tabular-nums dark:text-zinc-400">
+                  <p className="mt-1 text-[11.5px] text-zinc-600 tabular-nums dark:text-zinc-400">
                     {PROFILE.location} <span className="mx-1.5 text-zinc-400 dark:text-zinc-600">·</span> {clock}
                   </p>
                 </div>
@@ -392,18 +392,18 @@ export default function App() {
             {/* Bio & quick stats */}
             <section className="relative border-b border-zinc-200/90 pb-24 sm:pb-32 dark:border-zinc-800/80">
               <div className="space-y-7">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-center gap-4">
+              <div className="flex items-start justify-between gap-3 sm:gap-4">
+                <div className="flex min-w-0 items-center gap-4">
                   <img
                     src={PROFILE.avatarUrl}
                     alt={PROFILE.name}
-                    width={52}
-                    height={52}
-                    className="h-[52px] w-[52px] rounded-xl bg-white object-cover object-top ring-1 ring-zinc-900/10 shadow-sm dark:ring-white/15 dark:shadow-none"
+                    width={76}
+                    height={76}
+                    className="h-[68px] w-[68px] shrink-0 rounded-2xl bg-white object-cover object-top ring-1 ring-zinc-900/10 shadow-sm sm:h-[76px] sm:w-[76px] dark:ring-white/15 dark:shadow-none"
                   />
-                  <div>
+                  <div className="min-w-0">
                     <h1
-                      className="text-xl font-medium tracking-[-0.02em] text-zinc-950 dark:text-zinc-50"
+                      className="text-lg font-medium tracking-[-0.02em] text-zinc-950 sm:text-xl dark:text-zinc-50"
                       style={{ fontFamily: 'var(--font-sans)' }}
                     >
                       {PROFILE.name}

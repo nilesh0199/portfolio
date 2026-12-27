@@ -56,7 +56,7 @@ export function ProjectsSection({ onSelect, limit }: ProjectsSectionProps) {
               </div>
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-zinc-500 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-emerald-700 dark:text-zinc-400 dark:group-hover:text-emerald-400" />
             </div>
-            <p className="line-clamp-1 text-[11px] leading-4 text-zinc-600 dark:text-zinc-400">
+            <p className="line-clamp-2 text-[11px] leading-[1.45] text-zinc-600 dark:text-zinc-400">
               {project.tagline}
             </p>
           </div>
