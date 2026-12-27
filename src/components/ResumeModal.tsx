@@ -61,10 +61,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Toolbar (hidden when printing) */}
-        <div className="no-print mb-6 flex items-center justify-between gap-3 border-b border-zinc-200 pb-4 dark:border-zinc-800">
-          <span className="text-[11.5px] text-zinc-600 dark:text-zinc-400">
-            ATS Resume Preview · updated {PROFILE.lastUpdated}
-          </span>
+        <div className="no-print mb-6 flex items-center justify-end border-b border-zinc-200 pb-4 dark:border-zinc-800">
           <div className="flex items-center gap-2.5">
             <button
               type="button"
