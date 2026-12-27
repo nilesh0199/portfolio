@@ -379,13 +379,6 @@ export default function App() {
                   <p className="mt-1 text-[11.5px] text-zinc-600 tabular-nums dark:text-zinc-400">
                     {PROFILE.location} <span className="mx-1.5 text-zinc-400 dark:text-zinc-600">·</span> {clock}
                   </p>
-                  <p
-                    className="mt-2 flex items-center gap-1.5 text-[11.5px] font-medium text-zinc-900 dark:text-zinc-100"
-                    style={{ fontFamily: 'var(--font-sans)' }}
-                  >
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
-                    <span className="whitespace-nowrap">Open to internships &amp; hackathons</span>
-                  </p>
                 </div>
               </div>
 
@@ -399,10 +392,19 @@ export default function App() {
                 <p className="text-xs leading-6 text-zinc-600 dark:text-zinc-300">
                   2nd-year BCA @ GH Raisoni · $100 Wispr × WeMakeDevs · PromptWars 97.19 · 1st TechKrunch
                 </p>
-                <p className="text-[11.5px] leading-6 text-zinc-600 dark:text-zinc-300">
-                  <span className="mr-2 font-semibold text-zinc-900 dark:text-zinc-100">Now</span>
-                  NVIDIA 6G Dev Program · Google Cloud Arcade&nbsp;Legend
-                </p>
+                <div className="space-y-1.5">
+                  <p className="text-[11.5px] leading-6 text-zinc-600 dark:text-zinc-300">
+                    <span className="mr-2 font-semibold text-zinc-900 dark:text-zinc-100">Now</span>
+                    NVIDIA 6G Dev Program · Google Cloud Arcade&nbsp;Legend
+                  </p>
+                  <p
+                    className="flex items-center gap-1.5 text-[11.5px] font-medium text-zinc-900 dark:text-zinc-100"
+                    style={{ fontFamily: 'var(--font-sans)' }}
+                  >
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
+                    <span>Open to internships &amp; hackathons</span>
+                  </p>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-xs">
