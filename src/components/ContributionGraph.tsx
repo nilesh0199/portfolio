@@ -303,13 +303,13 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
     <div className="space-y-6">
       <figure className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <figcaption className="text-xs text-zinc-600 tabular-nums dark:text-zinc-300">
+          <figcaption className="text-xs text-zinc-600 tabular-nums md:text-[13.5px] dark:text-zinc-300">
             <span className="font-semibold text-zinc-950 dark:text-zinc-50">{total.toLocaleString()}</span> contributions in the last year
             <span className="mx-2 text-zinc-400 dark:text-zinc-600">·</span>
             <span className="text-zinc-600 dark:text-zinc-400">{streak}d longest streak</span>
           </figcaption>
 
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-600 md:text-[12.5px] dark:font-normal dark:text-zinc-400">
             <span
               className={`h-1.5 w-1.5 rounded-full ${
                 status === 'live'
@@ -337,7 +337,7 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
                 left: `${tooltip.leftPx}px`,
                 top: `${tooltip.topPx}px`,
               }}
-              className="pointer-events-none absolute z-20 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-[#d6d2c8] bg-[#f8f7f2] px-2.5 py-1 text-[11px] text-zinc-900 shadow-lg tabular-nums sm:block dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:shadow-xl"
+              className="pointer-events-none absolute z-20 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-[#d6d2c8] bg-[#f8f7f2] px-2.5 py-1 text-[11px] text-zinc-900 shadow-lg tabular-nums sm:block md:text-[12px] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:shadow-xl"
             >
               <span className="font-semibold text-emerald-700 dark:text-emerald-400">{tooltip.day.count}</span>{' '}
               {tooltip.day.count === 1 ? 'contribution' : 'contributions'}{' '}
@@ -351,7 +351,7 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
             ) : (
               <div className="w-full min-w-[560px] sm:min-w-0">
                 {/* Month labels stay aligned above their columns on both desktop and mobile */}
-                <div className="mb-1.5 relative h-3.5 text-[10px] font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">
+                <div className="mb-1.5 relative h-3.5 text-[10px] font-medium text-zinc-600 md:h-4 md:text-[11px] dark:font-normal dark:text-zinc-400">
                   {monthTicks.map((tick) => (
                     <span
                       key={`${tick.label}-${tick.col}`}
@@ -403,7 +403,7 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
           </div>
 
           {/* Quiet caption (live inline readout on mobile/active hover) + Less/More scale */}
-          <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-zinc-600 dark:text-zinc-400">
+          <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-zinc-600 md:text-[12px] dark:text-zinc-400">
             <span className="min-w-0 truncate tabular-nums">
               {tooltip ? (
                 <span className="text-zinc-900 dark:text-zinc-100">
@@ -443,15 +443,15 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
 
       {/* Subtle divider + latest pushed repositories log (inspired by alexcarpenter.me) */}
       <div className="border-t border-zinc-200/90 pt-5 dark:border-zinc-800/80">
-        <p className="mb-3 text-[11px] font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">Recent repositories</p>
-        <ul className="space-y-2.5">
+        <p className="mb-3 text-[11px] font-medium text-zinc-600 md:text-[12.5px] dark:font-normal dark:text-zinc-400">Recent repositories</p>
+        <ul className="space-y-2.5 md:space-y-3">
           {repos.map((repo) => (
             <li key={repo.url}>
               <a
                 href={repo.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-baseline justify-between gap-4 text-xs transition-colors"
+                className="group flex items-baseline justify-between gap-4 text-xs transition-colors md:text-[13.5px]"
               >
                 <div className="flex min-w-0 items-baseline gap-2">
                   <span
@@ -465,7 +465,7 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
                     {repo.description}
                   </span>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-zinc-600 tabular-nums group-hover:text-zinc-950 dark:text-zinc-400 dark:group-hover:text-zinc-100">
+                <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-zinc-600 tabular-nums group-hover:text-zinc-950 md:text-[12px] dark:text-zinc-400 dark:group-hover:text-zinc-100">
                   {repo.updatedAt.replace(', 2026', '')}
                   <ArrowUpRight className="h-3 w-3 opacity-75 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
                 </span>

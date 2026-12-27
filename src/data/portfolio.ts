@@ -4,6 +4,8 @@ export interface ProjectItem {
   shortLabel: string;
   tagline: string;
   summary: string;
+  details?: string;
+  highlights?: string[];
   year: string;
   language: string;
   highlight?: string;
@@ -156,6 +158,13 @@ export const PROJECTS: ProjectItem[] = [
     tagline: 'Tracks local air quality with safe indoor tips, using live data and Next.js.',
     summary:
       "Built an interactive smog guide with Next.js and TypeScript that pulls live OpenAQ v3 readings, applies CPCB breakpoint modeling, and computes CADR-based indoor air protection guidance. Scored 97.19/100 in Hack2Skill PromptWars Challenge 6.",
+    details:
+      "Pairs live OpenAQ v3 station data and Open-Meteo weather context with Groq and Gemini so families navigating India's winter smog get practical, easy-to-follow indoor air protection advice instead of raw numbers.",
+    highlights: [
+      'Live OpenAQ v3 air readings with Open-Meteo weather context',
+      'CPCB breakpoint modeling and CADR-based indoor protection tips',
+      'Scored 97.19/100 in Hack2Skill PromptWars Challenge 6',
+    ],
     year: 'Dec 2026',
     language: 'TypeScript',
     highlight: '97.19/100 · PromptWars #6',
@@ -175,6 +184,13 @@ export const PROJECTS: ProjectItem[] = [
     tagline: "Draws secret gift pairs so even the host can't peek — built in Next.js on AWS.",
     summary:
       'Built with Team Bugging Bad for WeMakeDevs × AWS Winter Hacks using Next.js 15 and TypeScript. Enforces pairing exclusions while keeping matches blind even from the organizer, containerized and deployed on AWS ECS.',
+    details:
+      'Designed so groups can run fair gift exchanges without relying on the host to manually shuffle names — exclusion constraints prevent invalid pairings while containerized AWS ECS hosting keeps the exchange live.',
+    highlights: [
+      'Built with Team Bugging Bad for WeMakeDevs × AWS Winter Hacks',
+      'Constraint-aware pairing exclusions with organizer-blind draws',
+      'Containerized Next.js 15 app running on AWS ECS',
+    ],
     year: 'Dec 2026',
     language: 'TypeScript',
     highlight: 'WeMakeDevs × AWS',
@@ -194,6 +210,13 @@ export const PROJECTS: ProjectItem[] = [
     tagline: 'Finds alternate Delhi Metro routes during closures using FalkorDB and Gemini.',
     summary:
       'Solo Graph Hacks Track 1 entry written in Python using FalkorDB and Gemini to model Delhi Metro station closures, surface alternate routes toward Jantar Mantar, and expose the underlying Cypher queries.',
+    details:
+      'Represents the Delhi Metro network as a live graph so both commuters and reviewers can trace not just the rerouted path around closed stations, but also the exact Cypher query that computed it.',
+    highlights: [
+      'Solo Graph Hacks Track 1 build written in Python',
+      'Models station closures and reroutes toward Jantar Mantar',
+      'Uses FalkorDB and Gemini while exposing the Cypher queries',
+    ],
     year: 'Nov 2026',
     language: 'Python',
     highlight: 'Graph Hacks · FalkorDB',
@@ -214,6 +237,13 @@ export const PROJECTS: ProjectItem[] = [
     tagline: 'Plans events and adjusts schedules for budget changes using Gemini and Firebase.',
     summary:
       'Built an event orchestration platform in Next.js and TypeScript for PromptWars Virtual Challenge 5, pairing Gemini with Firebase to dynamically re-plan schedules around budget or timeline changes.',
+    details:
+      'Built for culture-aware event planning so organizers can adapt schedules smoothly whenever budgets tighten or timelines shift, with Firebase keeping plans synced and Gemini recalculating tasks.',
+    highlights: [
+      'Entry for Hack2Skill PromptWars Virtual Challenge 5',
+      'Culture-aware event orchestration that adapts to changes',
+      'Powered by Next.js, TypeScript, Gemini, and Firebase',
+    ],
     year: 'Nov 2026',
     language: 'TypeScript',
     highlight: 'PromptWars #5',
@@ -234,6 +264,13 @@ export const PROJECTS: ProjectItem[] = [
     tagline: 'Checks job offers for scams while hiding private details · $100 prize.',
     summary:
       'Won a $100 prize in No Hands: The Wispr Challenge (WeMakeDevs × Wispr Flow) with a zero-sign-in review tool in TypeScript. Flags suspicious internship fees or clauses while masking personal details client-side before AI review.',
+    details:
+      'Built around low friction and privacy for students checking offer letters: there is no account wall, sensitive personal information is masked directly in the browser before AI review, and risky clauses are flagged plainly.',
+    highlights: [
+      '$100 prize winner — No Hands: The Wispr Challenge (WeMakeDevs × Wispr Flow)',
+      'Zero-sign-in review flow flagging suspicious fees or clauses',
+      'Client-side masking protects personal details before AI review',
+    ],
     year: 'Oct 2026',
     language: 'TypeScript',
     highlight: '$100 Prize · Wispr Flow × WeMakeDevs',
@@ -254,6 +291,13 @@ export const PROJECTS: ProjectItem[] = [
     tagline: 'Scans product labels to check legal rules using Cloud Vision and Gemini.',
     summary:
       'Smart India Hackathon 2026 (SIH26034) enforcement platform built with Next.js and Supabase, combining Google Cloud Vision OCR with structured Gemini validation to audit Indian packaged commodity labels.',
+    details:
+      'Shortlisted in the Top 60 at the GHRSTU internal hackathon for SIH26034. Turns packaged product label images into structured Legal Metrology compliance checks using OCR extraction and Gemini-backed rule validation.',
+    highlights: [
+      'Top 60 shortlisted at GHRSTU internal hackathon (SIH26034)',
+      'Audits Indian packaged commodity labels for Legal Metrology rules',
+      'Google Cloud Vision OCR paired with Gemini validation on Supabase',
+    ],
     year: 'Sep 2026',
     language: 'JavaScript',
     highlight: 'SIH26034',

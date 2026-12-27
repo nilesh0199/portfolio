@@ -62,13 +62,13 @@ export function ProjectsSection({ onSelect, limit, detailed = false }: ProjectsS
                       className="h-1.5 w-1.5 shrink-0 rounded-full"
                       style={{ backgroundColor: project.accent }}
                     />
-                    <span className="truncate text-xs font-medium text-zinc-950 group-hover:text-black dark:text-zinc-50 dark:group-hover:text-white">
+                    <span className="truncate text-xs font-medium text-zinc-950 group-hover:text-black md:text-[14px] dark:text-zinc-50 dark:group-hover:text-white">
                       {project.title}
                     </span>
                   </div>
                   <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-zinc-500 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-emerald-700 dark:text-zinc-400 dark:group-hover:text-emerald-400" />
                 </div>
-                <p className="line-clamp-2 text-[11px] leading-[1.45] text-zinc-600 dark:text-zinc-400">
+                <p className="line-clamp-2 text-[11px] leading-[1.45] text-zinc-600 md:text-[12.5px] md:leading-[1.55] dark:text-zinc-400">
                   {project.tagline}
                 </p>
               </div>
@@ -113,7 +113,7 @@ export function ProjectsSection({ onSelect, limit, detailed = false }: ProjectsS
             {/* Detailed project body */}
             <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
               <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] text-zinc-600 dark:text-zinc-400">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] text-zinc-600 md:text-[12px] dark:text-zinc-400">
                   <span
                     className="h-1.5 w-1.5 shrink-0 rounded-full"
                     style={{ backgroundColor: project.accent }}
@@ -130,15 +130,15 @@ export function ProjectsSection({ onSelect, limit, detailed = false }: ProjectsS
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-[13.5px] font-semibold tracking-[-0.015em] text-zinc-950 group-hover:text-black dark:text-zinc-50 dark:group-hover:text-white">
+                  <h2 className="text-[13.5px] font-semibold tracking-[-0.015em] text-zinc-950 group-hover:text-black md:text-[15.5px] dark:text-zinc-50 dark:group-hover:text-white">
                     {project.title}
                   </h2>
                   <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-zinc-500 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-emerald-700 dark:text-zinc-400 dark:group-hover:text-emerald-400" />
                 </div>
               </div>
 
-              <p className="text-[11.5px] leading-[1.6] text-zinc-700 dark:text-zinc-300">
-                {project.summary}
+              <p className="line-clamp-2 text-[11.5px] leading-[1.55] text-zinc-700 md:text-[13px] md:leading-[1.6] dark:text-zinc-300">
+                {project.tagline}
               </p>
 
               <div className="mt-auto space-y-3 pt-1">
@@ -146,14 +146,14 @@ export function ProjectsSection({ onSelect, limit, detailed = false }: ProjectsS
                   {project.stack.map((tech) => (
                     <span
                       key={tech}
-                      className="rounded border border-zinc-200 bg-zinc-100/90 px-1.5 py-0.5 text-[10.5px] text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                      className="rounded border border-[#dcd8ce] bg-[#efede6] px-1.5 py-0.5 text-[10.5px] text-zinc-700 md:px-2 md:text-[11.5px] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
                     >
                       {tech}
                     </span>
                   ))}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-zinc-200/80 pt-3 text-[11px] dark:border-zinc-800/80">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#e2ded5] pt-3 text-[11px] md:text-[12.5px] dark:border-zinc-800/80">
                   {project.liveUrl && (
                     <a
                       href={project.liveUrl}

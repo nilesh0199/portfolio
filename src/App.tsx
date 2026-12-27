@@ -294,7 +294,7 @@ export default function App() {
     if (found) setSelectedProject(found);
   };
 
-  const mainWidth = activeTab === 'home' ? 'max-w-[820px]' : 'max-w-[780px]';
+  const mainWidth = 'max-w-[980px]';
 
   return (
     <div
@@ -371,12 +371,12 @@ export default function App() {
                 </div>
                 <div>
                   <h1
-                    className="text-[16px] font-semibold tracking-[-0.02em] text-zinc-950 sm:text-[17px] dark:text-zinc-50"
+                    className="text-[16px] font-semibold tracking-[-0.02em] text-zinc-950 sm:text-[18px] dark:text-zinc-50"
                     style={{ fontFamily: 'var(--font-sans)' }}
                   >
                     {PROFILE.name}
                   </h1>
-                  <p className="mt-1 text-[11.5px] text-zinc-600 tabular-nums dark:text-zinc-400">
+                  <p className="mt-1 text-[11.5px] text-zinc-600 tabular-nums md:text-[13px] dark:text-zinc-400">
                     {PROFILE.location} <span className="mx-1.5 text-zinc-400 dark:text-zinc-600">·</span> {clock}
                   </p>
                 </div>
@@ -384,22 +384,22 @@ export default function App() {
 
               <div className="space-y-4">
                 <h2
-                  className="max-w-[24ch] text-[30px] font-medium leading-[1.14] tracking-[-0.035em] text-zinc-950 sm:text-[38px] dark:text-zinc-50"
+                  className="max-w-[24ch] text-[30px] font-medium leading-[1.14] tracking-[-0.035em] text-zinc-950 sm:text-[40px] dark:text-zinc-50"
                   style={{ fontFamily: 'var(--font-sans)' }}
                 >
                   Exploring AI agents, backend systems, and cloud security.
                 </h2>
-                <p className="text-xs leading-6 text-zinc-600 dark:text-zinc-300">
+                <p className="text-xs leading-6 text-zinc-600 md:text-[13.5px] md:leading-7 dark:text-zinc-300">
                   2nd-year BCA @ GH Raisoni · $100 Wispr × WeMakeDevs · PromptWars 97.19 · 1st TechKrunch
                 </p>
-                <dl className="grid grid-cols-[50px_1fr] items-baseline gap-x-3 gap-y-1.5 pt-0.5 text-[11.5px] leading-6">
-                  <dt className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                <dl className="grid grid-cols-[50px_1fr] items-baseline gap-x-3 gap-y-1.5 pt-0.5 text-[11.5px] leading-6 md:grid-cols-[58px_1fr] md:text-[13px] md:leading-7">
+                  <dt className="font-mono text-[11px] text-zinc-500 md:text-[12px] dark:text-zinc-400">
                     Now
                   </dt>
                   <dd className="text-zinc-700 dark:text-zinc-300">
                     NVIDIA 6G Dev Program · Google Cloud Arcade: Legend&nbsp;Tier
                   </dd>
-                  <dt className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <dt className="font-mono text-[11px] text-zinc-500 md:text-[12px] dark:text-zinc-400">
                     Status
                   </dt>
                   <dd>
@@ -422,7 +422,7 @@ export default function App() {
                 </dl>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-xs">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-xs md:text-[13.5px]">
                 {PROFILE.resumePath ? (
                   <a
                     href={PROFILE.resumePath}
@@ -469,7 +469,7 @@ export default function App() {
 
             {/* Just 2 flagship projects with generous calm spacing */}
             <section className="space-y-6">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-xs md:text-[13.5px]">
                 <span className="font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">Selected work</span>
                 <button
                   type="button"
@@ -486,7 +486,7 @@ export default function App() {
 
             {/* Minimal 3-row highlights strip */}
             <section className="space-y-4">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-xs md:text-[13.5px]">
                 <span className="font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">Highlights</span>
                 <button
                   type="button"
@@ -499,15 +499,15 @@ export default function App() {
               </div>
 
               <ul className="divide-y divide-zinc-200/90 border-y border-zinc-200/90 dark:divide-zinc-800/80 dark:border-zinc-800/80">
-                <li className="flex flex-col gap-0.5 py-3 text-xs sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                <li className="flex flex-col gap-0.5 py-3 text-xs sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 md:py-3.5 md:text-[13.5px]">
                   <span className="font-medium text-zinc-900 dark:text-zinc-100">
                     NVIDIA 6G Developer Program
                   </span>
-                  <span className="shrink-0 tabular-nums text-[11.5px] text-zinc-500 dark:text-zinc-400">
+                  <span className="shrink-0 tabular-nums text-[11.5px] text-zinc-500 md:text-[12.5px] dark:text-zinc-400">
                     Dec 2026
                   </span>
                 </li>
-                <li className="flex flex-col gap-0.5 py-3 text-xs sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                <li className="flex flex-col gap-0.5 py-3 text-xs sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 md:py-3.5 md:text-[13.5px]">
                   <button
                     type="button"
                     onClick={() => handleSelectProjectSlug('offerclara')}
@@ -516,15 +516,15 @@ export default function App() {
                     <span>$100 Prize · Wispr Flow × WeMakeDevs (OfferClara)</span>
                     <ArrowUpRight className="h-3 w-3 shrink-0 text-zinc-500 dark:text-zinc-400" />
                   </button>
-                  <span className="shrink-0 tabular-nums text-[11.5px] text-zinc-500 dark:text-zinc-400">
+                  <span className="shrink-0 tabular-nums text-[11.5px] text-zinc-500 md:text-[12.5px] dark:text-zinc-400">
                     Oct 2026
                   </span>
                 </li>
-                <li className="flex flex-col gap-0.5 py-3 text-xs sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                <li className="flex flex-col gap-0.5 py-3 text-xs sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 md:py-3.5 md:text-[13.5px]">
                   <span className="font-medium text-zinc-900 dark:text-zinc-100">
                     1st Place · TechKrunch Brain Bytes
                   </span>
-                  <span className="shrink-0 tabular-nums text-[11.5px] text-zinc-500 dark:text-zinc-400">
+                  <span className="shrink-0 tabular-nums text-[11.5px] text-zinc-500 md:text-[12.5px] dark:text-zinc-400">
                     Apr 2026
                   </span>
                 </li>
@@ -544,7 +544,7 @@ export default function App() {
                 >
                   Projects
                 </h1>
-                <p className="mt-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+                <p className="mt-1.5 text-xs text-zinc-600 md:text-[13.5px] dark:text-zinc-400">
                   {PROJECTS.length} latest hackathon builds — what each does and how it was built.
                 </p>
               </div>
@@ -554,7 +554,7 @@ export default function App() {
                   href={`${PROFILE.githubUrl}?tab=repositories`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="pressable inline-flex items-center gap-1 pb-1 text-xs font-medium text-zinc-700 hover:text-emerald-700 sm:pb-6 dark:font-normal dark:text-zinc-300 dark:hover:text-emerald-400"
+                  className="pressable inline-flex items-center gap-1 pb-1 text-xs font-medium text-zinc-700 hover:text-emerald-700 sm:pb-6 md:text-[13.5px] dark:font-normal dark:text-zinc-300 dark:hover:text-emerald-400"
                 >
                   GitHub
                   <ArrowUpRight className="h-3 w-3" />
@@ -578,7 +578,7 @@ export default function App() {
                   >
                     Activity
                   </h1>
-                  <p className="mt-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+                  <p className="mt-1.5 text-xs text-zinc-600 md:text-[13.5px] dark:text-zinc-400">
                     Live GitHub contributions and latest pushed repositories.
                   </p>
                 </div>
@@ -588,7 +588,7 @@ export default function App() {
                     href={PROFILE.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="pressable inline-flex items-center gap-1 pb-1 text-xs font-medium text-zinc-700 hover:text-emerald-700 sm:pb-6 dark:font-normal dark:text-zinc-300 dark:hover:text-emerald-400"
+                    className="pressable inline-flex items-center gap-1 pb-1 text-xs font-medium text-zinc-700 hover:text-emerald-700 sm:pb-6 md:text-[13.5px] dark:font-normal dark:text-zinc-300 dark:hover:text-emerald-400"
                   >
                     @{PROFILE.username}
                     <ArrowUpRight className="h-3 w-3" />
@@ -600,12 +600,12 @@ export default function App() {
             </section>
 
             <section className="space-y-5 border-t border-zinc-200/90 pt-12 dark:border-zinc-800/80">
-              <h2 className="text-xs font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">Stack</h2>
-              <dl className="divide-y divide-zinc-200/80 text-xs dark:divide-zinc-800/70">
+              <h2 className="text-xs font-medium text-zinc-600 md:text-[13.5px] dark:font-normal dark:text-zinc-400">Stack</h2>
+              <dl className="divide-y divide-zinc-200/80 text-xs md:text-[13.5px] dark:divide-zinc-800/70">
                 {STACK.map((group) => (
                   <div
                     key={group.category}
-                    className="grid grid-cols-[100px_1fr] gap-4 py-3 first:pt-0 last:pb-0 sm:grid-cols-[120px_1fr]"
+                    className="grid grid-cols-[100px_1fr] gap-4 py-3 first:pt-0 last:pb-0 sm:grid-cols-[132px_1fr] md:py-3.5"
                   >
                     <dt className="text-zinc-600 dark:text-zinc-400">{group.category}</dt>
                     <dd className="text-zinc-900 dark:text-zinc-200">{group.items.join(', ')}</dd>
@@ -633,12 +633,12 @@ export default function App() {
                   />
                   <div className="min-w-0">
                     <h1
-                      className="text-lg font-medium tracking-[-0.02em] text-zinc-950 sm:text-xl dark:text-zinc-50"
+                      className="text-lg font-medium tracking-[-0.02em] text-zinc-950 sm:text-xl md:text-[22px] dark:text-zinc-50"
                       style={{ fontFamily: 'var(--font-sans)' }}
                     >
                       {PROFILE.name}
                     </h1>
-                    <p className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400">
+                    <p className="mt-0.5 text-[11px] text-zinc-600 md:text-[12.5px] dark:text-zinc-400">
                       {PROFILE.role} · {PROFILE.location}
                     </p>
                   </div>
@@ -646,14 +646,14 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setResumeOpen(true)}
-                  className="pressable inline-flex shrink-0 cursor-pointer items-center gap-1 pt-1 text-xs font-medium text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+                  className="pressable inline-flex shrink-0 cursor-pointer items-center gap-1 pt-1 text-xs font-medium text-emerald-700 hover:text-emerald-800 md:text-[13.5px] dark:text-emerald-400 dark:hover:text-emerald-300"
                 >
                   Resume
                   <ArrowUpRight className="h-3 w-3" />
                 </button>
               </div>
 
-              <div className="space-y-3.5 text-xs leading-6 text-zinc-700 dark:text-zinc-300">
+              <div className="space-y-4 text-[13px] leading-[1.75] text-zinc-700 sm:text-[14px] dark:text-zinc-300">
                 {PROFILE.aboutParagraphs.map((para, idx) => (
                   <p key={idx}>{para}</p>
                 ))}
@@ -671,10 +671,10 @@ export default function App() {
                     key={stat.label}
                     className="rounded-xl border border-[#dcd8ce] bg-[#f8f7f2] px-3.5 py-3 shadow-[0_1px_3px_rgba(28,25,23,0.05)] dark:border-zinc-800 dark:bg-zinc-950/80 dark:shadow-none"
                   >
-                    <div className="text-sm font-semibold text-zinc-950 tabular-nums dark:text-zinc-50">
+                    <div className="text-sm font-semibold text-zinc-950 tabular-nums md:text-[17px] dark:text-zinc-50">
                       {stat.value}
                     </div>
-                    <div className="mt-0.5 text-[10.5px] text-zinc-600 dark:text-zinc-400">{stat.label}</div>
+                    <div className="mt-0.5 text-[10.5px] text-zinc-600 md:text-[12px] dark:text-zinc-400">{stat.label}</div>
                   </div>
                 ))}
               </div>
@@ -685,12 +685,12 @@ export default function App() {
 
             {/* Focus & Currently Exploring */}
             <section className="space-y-4">
-              <h2 className="text-xs font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">Focus &amp; direction</h2>
-              <dl className="divide-y divide-zinc-200/80 text-xs dark:divide-zinc-800/70">
+              <h2 className="text-xs font-medium text-zinc-600 md:text-[13.5px] dark:font-normal dark:text-zinc-400">Focus &amp; direction</h2>
+              <dl className="divide-y divide-zinc-200/80 text-xs md:text-[13.5px] dark:divide-zinc-800/70">
                 {FOCUS_AREAS.map((row) => (
                   <div
                     key={row.label}
-                    className="grid grid-cols-1 gap-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[120px_1fr] sm:gap-4"
+                    className="grid grid-cols-1 gap-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[132px_1fr] sm:gap-4 md:py-3.5"
                   >
                     <dt className="text-zinc-600 dark:text-zinc-400">{row.label}</dt>
                     <dd className="text-zinc-900 dark:text-zinc-200">{row.value}</dd>
@@ -701,7 +701,7 @@ export default function App() {
 
             {/* Education timeline */}
             <section className="space-y-5 border-t border-zinc-200/90 pt-12 dark:border-zinc-800/80">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-xs md:text-[13.5px]">
                 <h2 className="font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">Education</h2>
                 <a
                   href={PROFILE.linkedinUrl}
@@ -718,21 +718,21 @@ export default function App() {
                   <li key={edu.id} className="relative">
                     <span
                       aria-hidden="true"
-                      className={`absolute -left-[24.5px] top-[5px] h-2 w-2 rounded-full border ${
+                      className={`absolute -left-[24.5px] top-[5px] h-2 w-2 rounded-full border md:top-[7px] ${
                         idx === 0
                           ? 'border-emerald-600 bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)] dark:border-emerald-400'
                           : 'border-zinc-500 bg-[#efede6] dark:border-zinc-500 dark:bg-zinc-950'
                       }`}
                     />
                     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-                      <span className="text-xs font-medium text-zinc-950 dark:text-zinc-100">
+                      <span className="text-xs font-medium text-zinc-950 md:text-[13.5px] dark:text-zinc-100">
                         {edu.institution}
                       </span>
-                      <span className="shrink-0 text-[11px] text-zinc-600 tabular-nums dark:text-zinc-400">
+                      <span className="shrink-0 text-[11px] text-zinc-600 tabular-nums md:text-[12.5px] dark:text-zinc-400">
                         {edu.period}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400">
+                    <p className="mt-0.5 text-[11px] text-zinc-600 md:text-[12.5px] dark:text-zinc-400">
                       {edu.credential}
                       {edu.location ? ` · ${edu.location}` : ''}
                     </p>
@@ -743,37 +743,37 @@ export default function App() {
 
             {/* Highlights accordions */}
             <section className="space-y-4 border-t border-zinc-200/90 pt-12 dark:border-zinc-800/80">
-              <h2 className="text-xs font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">Highlights</h2>
+              <h2 className="text-xs font-medium text-zinc-600 md:text-[13.5px] dark:font-normal dark:text-zinc-400">Highlights</h2>
               <div className="space-y-3.5">
                 {TIMELINE.map((item) => (
                   <details key={item.id} className="term-accordion group">
                     <summary className="flex items-start justify-between gap-4 rounded-md py-1.5 hover:text-zinc-950 dark:hover:text-white">
                       <div className="flex items-start gap-3">
                         <span
-                          className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold text-zinc-950 shadow-xs"
+                          className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold text-zinc-950 shadow-xs md:mt-1"
                           style={{ backgroundColor: item.badgeColor }}
                         >
                           {item.badge}
                         </span>
                         <div>
-                          <div className="text-xs font-medium text-zinc-950 group-hover:text-black dark:text-zinc-100 dark:group-hover:text-white">
+                          <div className="text-xs font-medium text-zinc-950 group-hover:text-black md:text-[13.5px] dark:text-zinc-100 dark:group-hover:text-white">
                             {item.title}
                           </div>
-                          <div className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400">
+                          <div className="mt-0.5 text-[11px] text-zinc-600 md:text-[12.5px] dark:text-zinc-400">
                             <span className="mr-1 text-zinc-400 dark:text-zinc-600">↳</span>
                             {item.role}
                           </div>
                         </div>
                       </div>
-                      <div className="flex shrink-0 items-center gap-1.5 pt-0.5 text-[11px] text-zinc-600 tabular-nums dark:text-zinc-400">
+                      <div className="flex shrink-0 items-center gap-1.5 pt-0.5 text-[11px] text-zinc-600 tabular-nums md:text-[12.5px] dark:text-zinc-400">
                         <span>{item.date}</span>
                         <ChevronDown className="accordion-chevron h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
                       </div>
                     </summary>
 
-                    <div className="pl-8 pt-2.5 pb-1 text-xs leading-5 text-zinc-700 dark:text-zinc-300">
+                    <div className="pl-8 pt-2.5 pb-1 text-xs leading-5 text-zinc-700 md:text-[13.5px] md:leading-6 dark:text-zinc-300">
                       <p>{item.summary}</p>
-                      <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-600 dark:text-zinc-400">
+                      <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-600 md:text-[12px] dark:text-zinc-400">
                         {item.tags && <span>{item.tags.join(' · ')}</span>}
                         {item.url && (
                           <a
@@ -795,17 +795,17 @@ export default function App() {
 
             {/* Community, Events & Industrial Visits */}
             <section className="space-y-4 border-t border-zinc-200/90 pt-12 dark:border-zinc-800/80">
-              <h2 className="text-xs font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">Community &amp; exposure</h2>
-              <ul className="space-y-3.5 text-xs">
+              <h2 className="text-xs font-medium text-zinc-600 md:text-[13.5px] dark:font-normal dark:text-zinc-400">Community &amp; exposure</h2>
+              <ul className="space-y-3.5 text-xs md:text-[13.5px]">
                 {EVENTS.map((ev) => (
                   <li key={ev.id} className="flex items-baseline justify-between gap-4">
                     <div className="min-w-0">
                       <div className="font-medium text-zinc-950 dark:text-zinc-100">
                         {ev.title}
                       </div>
-                      <div className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400">{ev.detail}</div>
+                      <div className="mt-0.5 text-[11px] text-zinc-600 md:text-[12.5px] dark:text-zinc-400">{ev.detail}</div>
                     </div>
-                    <span className="shrink-0 text-[11px] text-zinc-600 tabular-nums dark:text-zinc-400">
+                    <span className="shrink-0 text-[11px] text-zinc-600 tabular-nums md:text-[12.5px] dark:text-zinc-400">
                       {ev.date}
                     </span>
                   </li>
@@ -815,14 +815,14 @@ export default function App() {
 
             {/* Certifications (real count only; participation certificates shown separately when expanded) */}
             <section className="space-y-4 border-t border-zinc-200/90 pt-12 dark:border-zinc-800/80">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-xs md:text-[13.5px]">
                 <h2 className="font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">
                   Certifications ({CREDENTIALS.length})
                 </h2>
                 <button
                   type="button"
                   onClick={() => setShowAllCreds((prev) => !prev)}
-                  className="pressable inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-zinc-700 hover:text-emerald-700 dark:font-normal dark:text-zinc-300 dark:hover:text-emerald-400"
+                  className="pressable inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-zinc-700 hover:text-emerald-700 md:text-[12.5px] dark:font-normal dark:text-zinc-300 dark:hover:text-emerald-400"
                 >
                   <span>
                     {showAllCreds
@@ -836,7 +836,7 @@ export default function App() {
                   />
                 </button>
               </div>
-              <ul className="space-y-2.5 text-xs">
+              <ul className="space-y-2.5 text-xs md:space-y-3 md:text-[13.5px]">
                 {(showAllCreds ? CREDENTIALS : CREDENTIALS.filter((c) => c.featured)).map(
                   (cred) => (
                     <li key={cred.id}>
@@ -850,7 +850,7 @@ export default function App() {
                           <span className="text-zinc-900 transition-colors group-hover:text-emerald-700 dark:text-zinc-200 dark:group-hover:text-emerald-400">
                             {cred.title}
                           </span>
-                          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-zinc-600 tabular-nums group-hover:text-zinc-950 dark:text-zinc-400 dark:group-hover:text-zinc-100">
+                          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-zinc-600 tabular-nums group-hover:text-zinc-950 md:text-[12.5px] dark:text-zinc-400 dark:group-hover:text-zinc-100">
                             <span className="hidden sm:inline">{cred.issuer} ·</span>
                             <span>{cred.date}</span>
                             <ArrowUpRight className="h-3 w-3 opacity-75" />
@@ -859,7 +859,7 @@ export default function App() {
                       ) : (
                         <div className="flex items-baseline justify-between gap-4">
                           <span className="text-zinc-900 dark:text-zinc-200">{cred.title}</span>
-                          <span className="shrink-0 text-[11px] text-zinc-600 tabular-nums dark:text-zinc-400">
+                          <span className="shrink-0 text-[11px] text-zinc-600 tabular-nums md:text-[12.5px] dark:text-zinc-400">
                             <span className="hidden sm:inline">{cred.issuer} · </span>
                             <span>{cred.date}</span>
                           </span>
@@ -872,10 +872,10 @@ export default function App() {
 
               {showAllCreds && (
                 <div className="space-y-3 border-t border-zinc-200/80 pt-5 dark:border-zinc-800/70">
-                  <h3 className="text-[11px] font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">
+                  <h3 className="text-[11px] font-medium text-zinc-600 md:text-[12.5px] dark:font-normal dark:text-zinc-400">
                     Participation &amp; workshops ({PARTICIPATION_CERTIFICATES.length})
                   </h3>
-                  <ul className="space-y-2.5 text-xs">
+                  <ul className="space-y-2.5 text-xs md:space-y-3 md:text-[13.5px]">
                     {PARTICIPATION_CERTIFICATES.map((cred) => (
                       <li key={cred.id}>
                         {cred.url ? (
@@ -888,7 +888,7 @@ export default function App() {
                             <span className="text-zinc-800 transition-colors group-hover:text-emerald-700 dark:text-zinc-300 dark:group-hover:text-emerald-400">
                               {cred.title}
                             </span>
-                            <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-zinc-600 tabular-nums group-hover:text-zinc-950 dark:text-zinc-400 dark:group-hover:text-zinc-100">
+                            <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-zinc-600 tabular-nums group-hover:text-zinc-950 md:text-[12.5px] dark:text-zinc-400 dark:group-hover:text-zinc-100">
                               <span className="hidden sm:inline">{cred.issuer} ·</span>
                               <span>{cred.date}</span>
                               <ArrowUpRight className="h-3 w-3 opacity-75" />
@@ -897,7 +897,7 @@ export default function App() {
                         ) : (
                           <div className="flex items-baseline justify-between gap-4">
                             <span className="text-zinc-800 dark:text-zinc-300">{cred.title}</span>
-                            <span className="shrink-0 text-[11px] text-zinc-600 tabular-nums dark:text-zinc-400">
+                            <span className="shrink-0 text-[11px] text-zinc-600 tabular-nums md:text-[12.5px] dark:text-zinc-400">
                               <span className="hidden sm:inline">{cred.issuer} · </span>
                               <span>{cred.date}</span>
                             </span>
@@ -912,7 +912,7 @@ export default function App() {
 
             {/* Notes & Demos */}
             <section className="space-y-4 border-t border-zinc-200/90 pt-12 dark:border-zinc-800/80">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-xs md:text-[13.5px]">
                 <h2 className="font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">Notes &amp; demos</h2>
                 <a
                   href={PROFILE.devUrl}
@@ -924,7 +924,7 @@ export default function App() {
                   <ArrowUpRight className="h-3 w-3" />
                 </a>
               </div>
-              <ul className="space-y-2.5 text-xs">
+              <ul className="space-y-2.5 text-xs md:space-y-3 md:text-[13.5px]">
                 {NOTES.map((note) => (
                   <li key={note.url}>
                     <a
@@ -937,7 +937,7 @@ export default function App() {
                         <span className="mr-2 text-zinc-400 dark:text-zinc-500">›</span>
                         {note.title}
                       </span>
-                      <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-zinc-600 group-hover:text-zinc-950 dark:text-zinc-400 dark:group-hover:text-zinc-100">
+                      <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-zinc-600 group-hover:text-zinc-950 md:text-[12.5px] dark:text-zinc-400 dark:group-hover:text-zinc-100">
                         <span>{note.source}</span>
                         <ArrowUpRight className="h-3 w-3 opacity-75" />
                       </span>
@@ -948,7 +948,7 @@ export default function App() {
             </section>
 
             {/* Connect links */}
-            <footer className="border-t border-zinc-200/90 pt-10 text-xs dark:border-zinc-800/80">
+            <footer className="border-t border-zinc-200/90 pt-10 text-xs md:text-[13.5px] dark:border-zinc-800/80">
               <ul className="flex flex-wrap items-center gap-x-7 gap-y-3">
                 {SOCIALS.map((social) => (
                   <li key={social.id}>
@@ -959,7 +959,7 @@ export default function App() {
                       className="pressable group inline-flex items-center gap-1.5 font-medium text-zinc-900 hover:text-emerald-700 dark:font-normal dark:text-zinc-200 dark:hover:text-emerald-400"
                     >
                       <span>{social.label}</span>
-                      <span className="text-[11px] font-normal text-zinc-600 group-hover:text-zinc-950 dark:text-zinc-400 dark:group-hover:text-zinc-100">
+                      <span className="text-[11px] font-normal text-zinc-600 group-hover:text-zinc-950 md:text-[12.5px] dark:text-zinc-400 dark:group-hover:text-zinc-100">
                         {social.handle}
                       </span>
                       <ArrowUpRight className="h-3 w-3 text-zinc-500 group-hover:text-emerald-700 dark:text-zinc-400 dark:group-hover:text-emerald-400" />
@@ -974,7 +974,7 @@ export default function App() {
 
       {/* Minimal footer aligned with the main content column */}
       <footer
-        className={`no-print mx-auto w-full px-5 pt-6 pb-20 text-[11px] tracking-[0.01em] text-zinc-600 sm:pb-9 dark:text-zinc-400 ${mainWidth}`}
+        className={`no-print mx-auto w-full px-5 pt-6 pb-20 text-[11px] tracking-[0.01em] text-zinc-600 sm:pb-9 md:text-[12.5px] dark:text-zinc-400 ${mainWidth}`}
       >
         {PROFILE.domain} · © {new Date().getFullYear()}
       </footer>

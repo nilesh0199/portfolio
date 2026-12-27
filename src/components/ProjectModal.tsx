@@ -42,15 +42,16 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
     >
       <div
         data-state={state}
-        className="modal-panel relative w-full max-w-lg overflow-hidden rounded-2xl border border-[#dcd8ce] bg-[#f8f7f2] shadow-2xl shadow-stone-900/15 dark:border-zinc-800/90 dark:bg-zinc-950 dark:shadow-black/85"
+        className="modal-panel relative flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#dcd8ce] bg-[#f8f7f2] shadow-2xl shadow-stone-900/15 dark:border-zinc-800/90 dark:bg-zinc-950 dark:shadow-black/85"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="overflow-y-auto">
         {(displayed.coverImage || displayed.videoUrl) && (
           <a
             href={displayed.videoUrl ?? displayed.liveUrl ?? displayed.repoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative block aspect-video w-full overflow-hidden border-b border-zinc-200 bg-zinc-100 dark:border-zinc-800/90 dark:bg-zinc-900"
+            className="group relative block aspect-video w-full overflow-hidden border-b border-[#e2ded5] bg-zinc-100 dark:border-zinc-800/90 dark:bg-zinc-900"
             aria-label={`Open ${displayed.title} ${displayed.videoUrl ? 'demo video' : 'project'}`}
           >
             {displayed.coverImage ? (
@@ -69,15 +70,15 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           </a>
         )}
 
-        <div className="p-6">
+        <div className="p-5 sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2 text-[11px] text-zinc-600 dark:text-zinc-400">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-zinc-600 md:text-[12.5px] dark:text-zinc-400">
                 <span
-                  className="h-2 w-2 rounded-full"
+                  className="h-2 w-2 shrink-0 rounded-full"
                   style={{ backgroundColor: displayed.accent }}
                 />
-                <span>{displayed.year}</span>
+                <span className="whitespace-nowrap">{displayed.year}</span>
                 {displayed.highlight && (
                   <>
                     <span className="text-zinc-400 dark:text-zinc-600">·</span>
@@ -87,7 +88,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               </div>
               <h2
                 id="project-modal-title"
-                className="mt-2 text-base font-semibold text-zinc-950 dark:text-zinc-50"
+                className="mt-2 text-base font-semibold text-zinc-950 md:text-[19px] dark:text-zinc-50"
               >
                 {displayed.title}
               </h2>
@@ -97,26 +98,51 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               type="button"
               onClick={onClose}
               aria-label="Close project details"
-              className="pressable flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-zinc-300 text-zinc-700 hover:border-zinc-400 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-900 dark:hover:text-white"
+              className="pressable flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#d6d2c8] text-zinc-700 hover:border-[#bdb8ac] hover:bg-[#efede6] hover:text-zinc-950 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-900 dark:hover:text-white"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <p className="mt-4 text-xs leading-6 text-zinc-700 dark:text-zinc-200">{displayed.summary}</p>
+          <div className="mt-4 space-y-3 text-xs leading-6 text-zinc-700 md:text-[13.5px] md:leading-[1.7] dark:text-zinc-200">
+            <p>{displayed.summary}</p>
+            {displayed.details && (
+              <p className="text-zinc-600 dark:text-zinc-300">{displayed.details}</p>
+            )}
+          </div>
+
+          {displayed.highlights && displayed.highlights.length > 0 && (
+            <div className="mt-5 space-y-2 border-t border-[#e2ded5] pt-4 dark:border-zinc-800/80">
+              <h3 className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-zinc-500 md:text-[11.5px] dark:text-zinc-400">
+                Highlights
+              </h3>
+              <ul className="space-y-1.5 text-[11.5px] leading-5 text-zinc-700 md:text-[13px] md:leading-6 dark:text-zinc-300">
+                {displayed.highlights.map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <span
+                      className="mt-[7px] h-1 w-1 shrink-0 rounded-full md:mt-[9px]"
+                      style={{ backgroundColor: displayed.accent }}
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div className="mt-5 flex flex-wrap gap-1.5">
             {displayed.stack.map((tech) => (
               <span
                 key={tech}
-                className="rounded border border-zinc-200 bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700/80 dark:bg-zinc-900 dark:font-normal dark:text-zinc-300"
+                className="rounded border border-[#dcd8ce] bg-[#efede6] px-2 py-0.5 text-[11px] font-medium text-zinc-700 md:text-[12px] dark:border-zinc-700/80 dark:bg-zinc-900 dark:font-normal dark:text-zinc-300"
               >
                 {tech}
               </span>
             ))}
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-5 border-t border-zinc-200 pt-4 text-xs dark:border-zinc-800">
+          <div className="mt-6 flex flex-wrap items-center gap-5 border-t border-[#e2ded5] pt-4 text-xs md:text-[13.5px] dark:border-zinc-800">
             {displayed.liveUrl && (
               <a
                 href={displayed.liveUrl}
@@ -149,6 +175,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               </a>
             )}
           </div>
+        </div>
         </div>
       </div>
     </div>
