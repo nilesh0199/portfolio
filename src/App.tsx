@@ -315,7 +315,7 @@ export default function App() {
                   Projects
                 </h1>
                 <p className="mt-1.5 text-xs text-zinc-600 dark:text-zinc-400">
-                  {PROJECTS.length} latest hackathon builds · click any card for details.
+                  {PROJECTS.length} latest hackathon builds — what each does and how it was built.
                 </p>
               </div>
               <div className="flex shrink-0 flex-col-reverse items-end justify-end gap-1 sm:flex-row sm:items-end sm:gap-5">
@@ -332,7 +332,7 @@ export default function App() {
               </div>
             </div>
 
-            <ProjectsSection onSelect={setSelectedProject} />
+            <ProjectsSection detailed onSelect={setSelectedProject} />
           </div>
         )}
 
