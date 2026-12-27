@@ -338,6 +338,18 @@ export const TIMELINE: TimelineItem[] = [
     url: 'https://github.com/nilesh0199/nileshthipe_promptwars',
   },
   {
+    id: 'wispr-flow-offerclara',
+    title: 'No Hands: The Wispr Challenge (WeMakeDevs × Wispr Flow)',
+    role: '$100 Prize Winner · OfferClara',
+    date: 'Oct 2026',
+    badge: 'WF',
+    badgeColor: '#a78bfa',
+    summary:
+      'Won a $100 prize with OfferClara, a zero-sign-in job offer red-flag checker built in TypeScript with client-side personal detail masking before AI review.',
+    tags: ['TypeScript', 'Privacy', 'AI Review'],
+    url: 'https://github.com/nilesh0199/OfferClara-WisprFlow-Hackathon',
+  },
+  {
     id: 'sih-2026',
     title: 'Smart India Hackathon 2026',
     role: 'Top 60 Shortlisted · SIH26034 · LabelLens',
