@@ -103,6 +103,7 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
   const [repos, setRepos] = useState<RepoSummary[]>(FALLBACK_RECENT_REPOS);
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   // Map known repos without a GitHub "About" description to their verified project taglines
   const REPO_TAGLINES: Record<string, string> = useMemo(
@@ -270,6 +271,19 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
     };
   }, [days]);
 
+  // Start scrolled to the latest dates (rightmost columns) on narrow/mobile screens
+  useEffect(() => {
+    if (status === 'loading') return;
+    const el = scrollRef.current;
+    if (!el) return;
+    const raf = window.requestAnimationFrame(() => {
+      if (el.scrollWidth > el.clientWidth) {
+        el.scrollLeft = el.scrollWidth;
+      }
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [status, columns.length]);
+
   const handleCellEnter = (
     day: ContributionDay,
     e: React.MouseEvent<SVGRectElement> | React.FocusEvent<SVGRectElement>,
@@ -323,7 +337,7 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
                 left: `${tooltip.leftPx}px`,
                 top: `${tooltip.topPx}px`,
               }}
-              className="pointer-events-none absolute z-20 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-[11px] text-zinc-900 shadow-lg tabular-nums sm:block dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:shadow-xl"
+              className="pointer-events-none absolute z-20 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-[#d6d2c8] bg-[#f8f7f2] px-2.5 py-1 text-[11px] text-zinc-900 shadow-lg tabular-nums sm:block dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:shadow-xl"
             >
               <span className="font-semibold text-emerald-700 dark:text-emerald-400">{tooltip.day.count}</span>{' '}
               {tooltip.day.count === 1 ? 'contribution' : 'contributions'}{' '}
@@ -331,60 +345,60 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
             </div>
           )}
 
-          {/* Subtle month labels */}
-          <div className="mb-1.5 hidden sm:block">
-            <div className="relative h-3.5 text-[10px] font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">
-              {monthTicks.map((tick) => (
-                <span
-                  key={`${tick.label}-${tick.col}`}
-                  style={{ left: `${(tick.col / Math.max(1, columns.length)) * 100}%` }}
-                  className="absolute top-0 select-none"
-                >
-                  {tick.label}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div data-swipe-ignore className="overflow-x-auto no-scrollbar">
+          <div ref={scrollRef} data-swipe-ignore className="overflow-x-auto no-scrollbar">
             {status === 'loading' ? (
               <div className="h-[88px] w-full animate-pulse rounded bg-zinc-200/70 dark:bg-zinc-900/70" />
             ) : (
-              <svg
-                viewBox={`0 0 ${viewWidth} ${viewHeight}`}
-                role="img"
-                aria-label={`${total.toLocaleString()} GitHub contributions in the last year`}
-                className="block h-auto w-full min-w-[560px] sm:min-w-0"
-              >
-                {columns.map((col, colIdx) =>
-                  col.map((cell, rowIdx) => {
-                    if (!cell) return null;
-                    const x = colIdx * 13;
-                    const y = rowIdx * 13;
-                    const isActive = tooltip?.day.date === cell.date;
-                    return (
-                      <rect
-                        key={cell.date}
-                        x={x}
-                        y={y}
-                        width={10}
-                        height={10}
-                        rx={2}
-                        fill={LEVEL_FILLS[cell.level]}
-                        stroke={isActive ? '#10b981' : LEVEL_STROKES[cell.level]}
-                        strokeWidth={isActive ? 1.1 : 0.6}
-                        tabIndex={0}
-                        aria-label={`${cell.count} contributions on ${formatLongDate(cell.date)}`}
-                        className="cursor-pointer outline-none transition-[filter,stroke] duration-150 hover:brightness-95 focus-visible:stroke-emerald-500 dark:hover:brightness-125 dark:focus-visible:stroke-emerald-300"
-                        onMouseEnter={(e) => handleCellEnter(cell, e)}
-                        onFocus={(e) => handleCellEnter(cell, e)}
-                        onClick={(e) => handleCellEnter(cell, e)}
-                        onBlur={() => setTooltip(null)}
-                      />
-                    );
-                  }),
-                )}
-              </svg>
+              <div className="w-full min-w-[560px] sm:min-w-0">
+                {/* Month labels stay aligned above their columns on both desktop and mobile */}
+                <div className="mb-1.5 relative h-3.5 text-[10px] font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">
+                  {monthTicks.map((tick) => (
+                    <span
+                      key={`${tick.label}-${tick.col}`}
+                      style={{ left: `${(tick.col / Math.max(1, columns.length)) * 100}%` }}
+                      className="absolute top-0 select-none"
+                    >
+                      {tick.label}
+                    </span>
+                  ))}
+                </div>
+
+                <svg
+                  viewBox={`0 0 ${viewWidth} ${viewHeight}`}
+                  role="img"
+                  aria-label={`${total.toLocaleString()} GitHub contributions in the last year`}
+                  className="block h-auto w-full"
+                >
+                  {columns.map((col, colIdx) =>
+                    col.map((cell, rowIdx) => {
+                      if (!cell) return null;
+                      const x = colIdx * 13;
+                      const y = rowIdx * 13;
+                      const isActive = tooltip?.day.date === cell.date;
+                      return (
+                        <rect
+                          key={cell.date}
+                          x={x}
+                          y={y}
+                          width={10}
+                          height={10}
+                          rx={2}
+                          fill={LEVEL_FILLS[cell.level]}
+                          stroke={isActive ? '#10b981' : LEVEL_STROKES[cell.level]}
+                          strokeWidth={isActive ? 1.1 : 0.6}
+                          tabIndex={0}
+                          aria-label={`${cell.count} contributions on ${formatLongDate(cell.date)}`}
+                          className="cursor-pointer outline-none transition-[filter,stroke] duration-150 hover:brightness-95 focus-visible:stroke-emerald-500 dark:hover:brightness-125 dark:focus-visible:stroke-emerald-300"
+                          onMouseEnter={(e) => handleCellEnter(cell, e)}
+                          onFocus={(e) => handleCellEnter(cell, e)}
+                          onClick={(e) => handleCellEnter(cell, e)}
+                          onBlur={() => setTooltip(null)}
+                        />
+                      );
+                    }),
+                  )}
+                </svg>
+              </div>
             )}
           </div>
 

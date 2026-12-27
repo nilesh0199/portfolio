@@ -42,7 +42,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
     >
       <div
         data-state={state}
-        className="modal-panel relative w-full max-w-lg overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl shadow-zinc-900/15 dark:border-zinc-800/90 dark:bg-zinc-950 dark:shadow-black/85"
+        className="modal-panel relative w-full max-w-lg overflow-hidden rounded-2xl border border-[#dcd8ce] bg-[#f8f7f2] shadow-2xl shadow-stone-900/15 dark:border-zinc-800/90 dark:bg-zinc-950 dark:shadow-black/85"
         onClick={(e) => e.stopPropagation()}
       >
         {(displayed.coverImage || displayed.videoUrl) && (

@@ -13,18 +13,15 @@ interface RiveCatProps {
  * Interactive 60fps Rive cat mascot (Cat Following the Mouse).
  * Renders Rive off-layer so pointer tracking still runs natively, while a
  * lightweight display canvas keys out the built-in yellow artboard background
- * for a seamless look on both Light (#f7f7f4) and Dark (#09090b) themes.
+ * for a seamless look on both Light (#efede6) and Dark (#09090b) themes.
  */
 export function RiveCat({
-  theme,
   src = '/cat.riv',
   stateMachine = 'State Machine 1',
   className = '',
 }: RiveCatProps) {
   const sourceWrapRef = useRef<HTMLDivElement>(null);
   const displayCanvasRef = useRef<HTMLCanvasElement>(null);
-  const themeRef = useRef<Theme>(theme);
-  themeRef.current = theme;
 
   const { rive, RiveComponent } = useRive({
     src,
@@ -104,7 +101,6 @@ export function RiveCat({
           const img = ctx.getImageData(0, 0, w, h);
           const data = img.data;
           const total = w * h;
-          const isDark = themeRef.current === 'dark';
 
           // Track yellow/orange background pixels smoothly so edges stay razor-clean
           for (let p = 0; p < total; p++) {
@@ -130,17 +126,9 @@ export function RiveCat({
             // Convert edge warmth cleanly to neutral luminance first so zero orange fringe survives
             const lum = r * 0.299 + g * 0.587 + b * 0.114;
 
-            if (isDark) {
-              // Preserve the original cute black-cat polarity in Dark mode (no creepy negative eyes!):
-              // keep plush charcoal fur (#202026) with bright white eye sclera (#f4f4f5) and crisp dark
-              // tracking pupils, matching Light mode and the 3 SVG cats. Neutralize warm yellow edges
-              // down to charcoal so zero halo survives.
-              const effectiveLum = warmth > 12 ? Math.min(lum, 24) : lum;
-              const t = Math.max(0, Math.min(1, effectiveLum / 255));
-              data[i] = Math.round(32 + t * 212);
-              data[i + 1] = Math.round(32 + t * 212);
-              data[i + 2] = Math.round(38 + t * 207);
-            } else if (warmth > 16 && lum < 120) {
+            // Keep the cat's exact original colors across both themes (no recolor/inversion!).
+            // Neutralize warm yellow anti-aliased edge pixels so zero orange fringe survives.
+            if (warmth > 16 && lum < 120) {
               const n = Math.round(lum);
               data[i] = n;
               data[i + 1] = n;
@@ -169,7 +157,7 @@ export function RiveCat({
       {/* Transparent-keyed display canvas */}
       <canvas
         ref={displayCanvasRef}
-        className="pointer-events-none block h-full w-full dark:[filter:drop-shadow(0_0_0.9px_rgba(228,228,231,0.72))_drop-shadow(0_0_7px_rgba(228,228,231,0.1))]"
+        className="pointer-events-none block h-full w-full dark:[filter:drop-shadow(0_0_1.05px_rgba(244,244,245,0.9))_drop-shadow(0_0_7px_rgba(244,244,245,0.2))]"
       />
       {/* Invisible Rive source canvas driven by global window mousemove forwarding */}
       <div

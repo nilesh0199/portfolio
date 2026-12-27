@@ -57,8 +57,8 @@ function getInitialTab(): TabId {
 }
 
 function getInitialTheme(): Theme {
-  if (typeof document === 'undefined') return 'dark';
-  return document.documentElement.classList.contains('light') ? 'light' : 'dark';
+  if (typeof document === 'undefined') return 'light';
+  return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 }
 
 export default function App() {
@@ -299,7 +299,7 @@ export default function App() {
   return (
     <div
       ref={pageRef}
-      className="flex min-h-screen flex-col overflow-x-clip bg-[#f7f7f4]/80 text-zinc-900 dark:bg-[#09090b]/85 dark:text-zinc-100"
+      className="flex min-h-screen flex-col overflow-x-clip bg-[#efede6]/88 text-zinc-900 dark:bg-[#09090b]/85 dark:text-zinc-100"
     >
       {/* Static top utility bar — scrolls cleanly up and away while the pill nav floats */}
       <header className="no-print relative z-20">
@@ -313,7 +313,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setTerminalOpen(true)}
-              className="pressable hidden cursor-pointer items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 text-[12px] font-medium text-zinc-800 shadow-[0_1px_3px_rgba(15,23,42,0.06)] hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-950 sm:inline-flex sm:h-[36px] dark:border-zinc-700/90 dark:bg-zinc-900/90 dark:font-normal dark:text-zinc-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:hover:border-zinc-500 dark:hover:bg-zinc-800/90 dark:hover:text-white"
+              className="pressable hidden cursor-pointer items-center gap-2 rounded-lg border border-[#d6d2c8] bg-[#f8f7f2] px-3 text-[12px] font-medium text-zinc-800 shadow-[0_1px_3px_rgba(28,25,23,0.06)] hover:border-[#bdb8ac] hover:bg-[#fcfbf7] hover:text-zinc-950 sm:inline-flex sm:h-[36px] dark:border-zinc-700/90 dark:bg-zinc-900/90 dark:font-normal dark:text-zinc-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:hover:border-zinc-500 dark:hover:bg-zinc-800/90 dark:hover:text-white"
               aria-label="Open interactive terminal"
             >
               <Terminal className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
@@ -366,7 +366,7 @@ export default function App() {
                   <span
                     title="Available"
                     aria-hidden="true"
-                    className="absolute right-0 bottom-0 h-4 w-4 rounded-full border-2 border-[#f7f7f4] bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)] dark:border-[#09090b]"
+                    className="absolute right-0 bottom-0 h-4 w-4 rounded-full border-2 border-[#efede6] bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)] dark:border-[#09090b]"
                   />
                 </div>
                 <div>
@@ -392,19 +392,34 @@ export default function App() {
                 <p className="text-xs leading-6 text-zinc-600 dark:text-zinc-300">
                   2nd-year BCA @ GH Raisoni · $100 Wispr × WeMakeDevs · PromptWars 97.19 · 1st TechKrunch
                 </p>
-                <div className="space-y-1.5">
-                  <p className="text-[11.5px] leading-6 text-zinc-600 dark:text-zinc-300">
-                    <span className="mr-2 font-semibold text-zinc-900 dark:text-zinc-100">Now</span>
+                <dl className="grid grid-cols-[50px_1fr] items-baseline gap-x-3 gap-y-1.5 pt-0.5 text-[11.5px] leading-6">
+                  <dt className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                    Now
+                  </dt>
+                  <dd className="text-zinc-700 dark:text-zinc-300">
                     NVIDIA 6G Dev Program · Google Cloud Arcade: Legend&nbsp;Tier
-                  </p>
-                  <p
-                    className="flex items-center gap-1.5 text-[11.5px] font-medium text-zinc-900 dark:text-zinc-100"
-                    style={{ fontFamily: 'var(--font-sans)' }}
-                  >
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
-                    <span>Open to internships &amp; hackathons</span>
-                  </p>
-                </div>
+                  </dd>
+                  <dt className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                    Status
+                  </dt>
+                  <dd>
+                    <a
+                      href={`mailto:${PROFILE.email}?subject=Internship%20%2F%20Collaboration`}
+                      className="pressable group inline-flex items-center gap-2 font-medium text-zinc-950 decoration-zinc-400 underline-offset-4 hover:underline dark:text-zinc-100 dark:decoration-zinc-500"
+                      style={{ fontFamily: 'var(--font-sans)' }}
+                    >
+                      <span
+                        className="relative flex h-2 w-2 shrink-0 items-center justify-center"
+                        aria-hidden="true"
+                      >
+                        <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500/45 motion-safe:animate-ping" />
+                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      </span>
+                      <span>Available for AI &amp; backend internships</span>
+                      <ArrowUpRight className="h-3 w-3 shrink-0 text-zinc-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-zinc-700 dark:text-zinc-500 dark:group-hover:text-zinc-200" />
+                    </a>
+                  </dd>
+                </dl>
               </div>
 
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-xs">
@@ -654,7 +669,7 @@ export default function App() {
                 ].map((stat) => (
                   <div
                     key={stat.label}
-                    className="rounded-xl border border-zinc-200 bg-white px-3.5 py-3 shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:border-zinc-800 dark:bg-zinc-950/80 dark:shadow-none"
+                    className="rounded-xl border border-[#dcd8ce] bg-[#f8f7f2] px-3.5 py-3 shadow-[0_1px_3px_rgba(28,25,23,0.05)] dark:border-zinc-800 dark:bg-zinc-950/80 dark:shadow-none"
                   >
                     <div className="text-sm font-semibold text-zinc-950 tabular-nums dark:text-zinc-50">
                       {stat.value}
@@ -706,7 +721,7 @@ export default function App() {
                       className={`absolute -left-[24.5px] top-[5px] h-2 w-2 rounded-full border ${
                         idx === 0
                           ? 'border-emerald-600 bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.75)] dark:border-emerald-400'
-                          : 'border-zinc-500 bg-[#f7f7f4] dark:border-zinc-500 dark:bg-zinc-950'
+                          : 'border-zinc-500 bg-[#efede6] dark:border-zinc-500 dark:bg-zinc-950'
                       }`}
                     />
                     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">

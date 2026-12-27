@@ -33,7 +33,7 @@ export function ProjectsSection({ onSelect, limit, detailed = false }: ProjectsS
               key={project.slug}
               type="button"
               onClick={() => onSelect(project)}
-              className="group pressable-card relative flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left shadow-[0_1px_3px_rgba(15,23,42,0.05),0_10px_28px_-14px_rgba(15,23,42,0.09)] hover:border-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 dark:border-zinc-800 dark:bg-zinc-950/90 dark:shadow-none dark:hover:border-zinc-600"
+              className="group pressable-card relative flex flex-col overflow-hidden rounded-2xl border border-[#dcd8ce] bg-[#f8f7f2] text-left shadow-[0_1px_3px_rgba(28,25,23,0.05),0_10px_28px_-14px_rgba(28,25,23,0.08)] hover:border-[#c8c3b6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 dark:border-zinc-800 dark:bg-zinc-950/90 dark:shadow-none dark:hover:border-zinc-600"
             >
               {/* 16:9 project cover */}
               <div className="relative aspect-video w-full overflow-hidden border-b border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
@@ -89,7 +89,7 @@ export function ProjectsSection({ onSelect, limit, detailed = false }: ProjectsS
             tabIndex={0}
             role="button"
             aria-label={`Open ${project.title} details`}
-            className="group pressable-card relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white text-left shadow-[0_1px_3px_rgba(15,23,42,0.05),0_10px_28px_-14px_rgba(15,23,42,0.09)] hover:border-zinc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 dark:border-zinc-800 dark:bg-zinc-950/90 dark:shadow-none dark:hover:border-zinc-600"
+            className="group pressable-card relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#dcd8ce] bg-[#f8f7f2] text-left shadow-[0_1px_3px_rgba(28,25,23,0.05),0_10px_28px_-14px_rgba(28,25,23,0.08)] hover:border-[#c8c3b6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 dark:border-zinc-800 dark:bg-zinc-950/90 dark:shadow-none dark:hover:border-zinc-600"
           >
             {/* 16:9 project cover */}
             <div className="relative aspect-video w-full overflow-hidden border-b border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">

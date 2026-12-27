@@ -247,7 +247,7 @@ export function TerminalModal({
       // ignore storage errors
     }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', next === 'dark' ? '#09090b' : '#f7f7f4');
+    if (meta) meta.setAttribute('content', next === 'dark' ? '#09090b' : '#efede6');
     onSetTheme(next);
   };
 

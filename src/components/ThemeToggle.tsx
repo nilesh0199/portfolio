@@ -32,7 +32,7 @@ export function ThemeToggle({ theme, onChange }: ThemeToggleProps) {
         // ignore storage errors
       }
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', next === 'dark' ? '#09090b' : '#f7f7f4');
+      if (meta) meta.setAttribute('content', next === 'dark' ? '#09090b' : '#efede6');
       onChange(next);
     };
 
@@ -82,7 +82,7 @@ export function ThemeToggle({ theme, onChange }: ThemeToggleProps) {
       onClick={handleToggle}
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
       title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      className="pressable inline-flex h-[36px] w-[36px] cursor-pointer items-center justify-center rounded-full border border-zinc-300/90 bg-white/95 text-[19px] text-zinc-800 shadow-[0_1px_3px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-md hover:border-zinc-400 hover:bg-white hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500/50 dark:border-zinc-700/90 dark:bg-zinc-900/90 dark:text-zinc-100 dark:shadow-[0_2px_10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:border-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:ring-zinc-400/50"
+      className="pressable inline-flex h-[36px] w-[36px] cursor-pointer items-center justify-center rounded-full border border-[#d6d2c8] bg-[#f8f7f2]/95 text-[19px] text-zinc-800 shadow-[0_1px_3px_rgba(28,25,23,0.07),inset_0_1px_0_rgba(252,251,247,0.9)] backdrop-blur-md hover:border-[#bdb8ac] hover:bg-[#fcfbf7] hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500/50 dark:border-zinc-700/90 dark:bg-zinc-900/90 dark:text-zinc-100 dark:shadow-[0_2px_10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] dark:hover:border-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:ring-zinc-400/50"
     />
   );
 }
