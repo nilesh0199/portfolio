@@ -153,7 +153,7 @@ export default function App() {
     if (found) setSelectedProject(found);
   };
 
-  const mainWidth = activeTab === 'home' ? 'max-w-[740px]' : 'max-w-[680px]';
+  const mainWidth = activeTab === 'home' ? 'max-w-[820px]' : 'max-w-[780px]';
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f7f7f4]/80 text-zinc-900 dark:bg-[#09090b]/85 dark:text-zinc-100">
