@@ -17,7 +17,6 @@ interface FloatingTabsProps {
 interface BoxMetrics {
   left: number;
   right: number;
-  center: number;
   width: number;
 }
 
@@ -25,13 +24,12 @@ interface BoxMetrics {
  * Liquid-glass floating pill navigation bar combining:
  * - Optical glass surface with deeper elevation on scroll
  * - Magnetic hover spotlight pill gliding beneath the hovered tab
- * - Elastic spring-gliding active pill with automatic GPU clip-path text inversion
- * - Signature emerald "Tubelight" glow lamp riding above the active tab
+ * - Elastic spring-gliding monochrome pill with automatic GPU clip-path text inversion
  */
 export function FloatingTabs({ active, onChange }: FloatingTabsProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const [activeBox, setActiveBox] = useState<BoxMetrics>({ left: 0, right: 0, center: 0, width: 0 });
+  const [activeBox, setActiveBox] = useState<BoxMetrics>({ left: 0, right: 0, width: 0 });
   const [hoverBox, setHoverBox] = useState<{ left: number; width: number } | null>(null);
   const [ready, setReady] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -44,8 +42,7 @@ export function FloatingTabs({ active, onChange }: FloatingTabsProps) {
     const bRect = btn.getBoundingClientRect();
     const left = Math.max(0, bRect.left - cRect.left);
     const right = Math.max(0, cRect.right - bRect.right);
-    const width = bRect.width;
-    setActiveBox({ left, right, width, center: left + width / 2 });
+    setActiveBox({ left, right, width: bRect.width });
     setReady(true);
   }, [active]);
 
@@ -106,8 +103,6 @@ export function FloatingTabs({ active, onChange }: FloatingTabsProps) {
     }
   };
 
-  const lampWidth = Math.max(18, Math.min(28, activeBox.width * 0.42));
-
   return (
     <nav
       aria-label="Primary navigation"
@@ -115,24 +110,6 @@ export function FloatingTabs({ active, onChange }: FloatingTabsProps) {
       className="no-print liquid-glass-nav pointer-events-auto relative inline-flex items-center rounded-full p-1.5"
       style={{ fontFamily: 'var(--font-sans)' }}
     >
-      {/* Signature sliding emerald tubelight lamp crowning the active tab */}
-      {ready && (
-        <div
-          aria-hidden="true"
-          style={{
-            transform: `translateX(${activeBox.center - lampWidth / 2 + 6}px)`,
-            width: `${lampWidth}px`,
-          }}
-          className="pointer-events-none absolute -top-[1px] left-0 z-30 transition-[transform,width] duration-[440ms] ease-[cubic-bezier(0.22,1.15,0.36,1)]"
-        >
-          {/* Crisp physical glowing filament */}
-          <div className="h-[2.5px] w-full rounded-full bg-emerald-600 shadow-[0_0_8px_rgba(5,150,105,0.55)] dark:bg-emerald-400 dark:shadow-[0_0_10px_rgba(52,211,153,0.85)]" />
-          {/* Soft ambient halo bloom */}
-          <div className="absolute -top-1.5 -left-2 h-4 w-[calc(100%+16px)] rounded-full bg-emerald-500/25 blur-md dark:bg-emerald-400/35" />
-          <div className="absolute -top-0.5 left-0 h-2.5 w-full rounded-full bg-emerald-500/25 blur-xs dark:bg-emerald-400/40" />
-        </div>
-      )}
-
       <div
         ref={listRef}
         role="tablist"
@@ -166,7 +143,7 @@ export function FloatingTabs({ active, onChange }: FloatingTabsProps) {
             onFocus={() => handleHover(tab.id)}
             onBlur={() => setHoverBox(null)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className="pressable relative z-10 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12.5px] font-medium tracking-[-0.01em] text-zinc-600 transition-colors hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 sm:px-5 sm:py-2 sm:text-[13px] dark:text-zinc-300 dark:hover:text-white dark:focus-visible:ring-emerald-400/70"
+            className="pressable relative z-10 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12.5px] font-medium tracking-[-0.01em] text-zinc-600 transition-colors hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 sm:px-5 sm:py-2 sm:text-[13px] dark:text-zinc-300 dark:hover:text-white dark:focus-visible:ring-white/40"
           >
             {tab.label}
           </button>

@@ -579,35 +579,69 @@ html.dark .liquid-glass-nav[data-scrolled='true'] {
     inset 0 -1px 0 rgba(0, 0, 0, 0.55);
 }
 
-/* Print stylesheet for the clean in-app Resume view */
+/* Print stylesheet for the clean ATS-friendly Resume PDF */
 @media print {
   @page {
-    margin: 14mm;
+    margin: 12mm 14mm;
     size: A4;
   }
 
+  html,
   body {
     background: #ffffff !important;
     background-image: none !important;
-    color: #111827 !important;
+    color: #000000 !important;
+    font-family: var(--font-sans) !important;
   }
 
   .no-print {
     display: none !important;
   }
 
+  .print-root {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    opacity: 1 !important;
+  }
+
   .print-only-sheet {
     position: static !important;
     inset: auto !important;
+    transform: none !important;
+    opacity: 1 !important;
     background: #ffffff !important;
-    color: #111827 !important;
+    color: #000000 !important;
+    font-family: var(--font-sans) !important;
     box-shadow: none !important;
     border: none !important;
+    border-radius: 0 !important;
     max-width: 100% !important;
     width: 100% !important;
     padding: 0 !important;
     margin: 0 !important;
     overflow: visible !important;
+  }
+
+  .print-only-sheet a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+
+  .print-only-sheet h2 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .print-keep-together {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }
 

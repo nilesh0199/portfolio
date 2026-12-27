@@ -25,6 +25,12 @@ export function RiveThemeToggle({
   const sourceWrapRef = useRef<HTMLDivElement>(null);
   const displayCanvasRef = useRef<HTMLCanvasElement>(null);
   const themeTimerRef = useRef<number | null>(null);
+  const hoveredRef = useRef(false);
+  const buffersRef = useRef<{ size: number; visited: Uint8Array; queue: Int32Array }>({
+    size: 0,
+    visited: new Uint8Array(0),
+    queue: new Int32Array(0),
+  });
 
   const { rive, RiveComponent } = useRive({
     src,
@@ -79,8 +85,15 @@ export function RiveThemeToggle({
           const img = ctx.getImageData(0, 0, w, h);
           const data = img.data;
           const total = w * h;
-          const visited = new Uint8Array(total);
-          const queue = new Int32Array(total);
+          // Reuse typed arrays across frames to avoid GC stutter during the paw animation & theme wipe
+          let bufs = buffersRef.current;
+          if (bufs.size !== total) {
+            bufs = { size: total, visited: new Uint8Array(total), queue: new Int32Array(total) };
+            buffersRef.current = bufs;
+          } else {
+            bufs.visited.fill(0);
+          }
+          const { visited, queue } = bufs;
           let head = 0;
           let tail = 0;
 
@@ -168,6 +181,7 @@ export function RiveThemeToggle({
   };
 
   const setHover = (hovered: boolean) => {
+    hoveredRef.current = hovered;
     const hoverInput = getHoverInput();
     if (hoverInput) hoverInput.value = hovered;
   };
@@ -216,7 +230,7 @@ export function RiveThemeToggle({
           ],
         },
         {
-          duration: 720,
+          duration: 420,
           easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
           pseudoElement: '::view-transition-new(root)',
         },
@@ -232,7 +246,13 @@ export function RiveThemeToggle({
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
 
-    // Fire Seenu's `Click Trigger` and begin the circular theme sweep right as the paw pushes the knob
+    // Ensure the cat reacts immediately even on touch/keyboard clicks without waiting for hover
+    if (!hoveredRef.current) {
+      const hoverInput = getHoverInput();
+      if (hoverInput) hoverInput.value = true;
+    }
+
+    // Fire Seenu's `Click Trigger` and start the snappy circular reveal right as the paw launches
     const clickInput = getClickInput();
     clickInput?.fire();
 
@@ -244,7 +264,7 @@ export function RiveThemeToggle({
       themeTimerRef.current = window.setTimeout(() => {
         themeTimerRef.current = null;
         void triggerThemeReveal(next, x, y);
-      }, 500);
+      }, 90);
     }
   };
 
