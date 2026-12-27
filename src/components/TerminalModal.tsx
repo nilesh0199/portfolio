@@ -997,6 +997,11 @@ export function TerminalModal({
           pushEntry(trimmed, [{ text: `opened ${PROFILE.linkedinUrl}`, tone: 'accent' }]);
           return;
         }
+        if (argLower === 'x' || argLower === 'twitter') {
+          window.open(PROFILE.xUrl, '_blank', 'noopener,noreferrer');
+          pushEntry(trimmed, [{ text: `opened ${PROFILE.xUrl}`, tone: 'accent' }]);
+          return;
+        }
         if (argLower === 'dev' || argLower === 'dev.to') {
           window.open(PROFILE.devUrl, '_blank', 'noopener,noreferrer');
           pushEntry(trimmed, [{ text: `opened ${PROFILE.devUrl}`, tone: 'accent' }]);

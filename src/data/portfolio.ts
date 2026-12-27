@@ -74,7 +74,7 @@ export interface NoteItem {
 }
 
 export interface SocialLink {
-  id: 'email' | 'github' | 'linkedin' | 'dev';
+  id: 'email' | 'github' | 'linkedin' | 'x' | 'dev';
   label: string;
   handle: string;
   href: string;
@@ -93,6 +93,7 @@ export const PROFILE = {
   avatarUrl: '/avatar.png',
   githubUrl: 'https://github.com/nilesh0199',
   linkedinUrl: 'https://www.linkedin.com/in/nilesh-h-thipe-372291253/',
+  xUrl: 'https://x.com/Nileshthipe19',
   devUrl: 'https://dev.to/nileshthipe',
   bio: 'Second-year BCA student in Nagpur building AI agents, backend systems, and practical web tools. Focused on cloud, cybersecurity, and shipping fast.',
   aboutParagraphs: [
@@ -129,6 +130,13 @@ export const SOCIALS: SocialLink[] = [
     label: 'LinkedIn',
     handle: 'nilesh-h-thipe',
     href: 'https://www.linkedin.com/in/nilesh-h-thipe-372291253/',
+    external: true,
+  },
+  {
+    id: 'x',
+    label: 'X',
+    handle: '@Nileshthipe19',
+    href: 'https://x.com/Nileshthipe19',
     external: true,
   },
   {

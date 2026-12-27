@@ -19,7 +19,7 @@ A minimal, editorial developer portfolio combining warm porcelain light mode and
 - **Background & Resume** — Verified education timeline, expandable program highlights, community/industrial exposure, certifications separated from participation & workshop certificates, notes/demos, and a print-ready resume preview.
 - **Interactive Shell (`⌘K` / `Ctrl+K` / `/`)** — Keyboard-first terminal supporting interactive `gh` and `projects` pickers, `ls`, `cd`, `tree`, `cat`, `grep`, `find`, `man`, `neofetch`, `theme`, `goto`, `resume`, autocomplete, and command history (with touch controls on mobile).
 - **Character Mascots** — Animated vector cats across tabs alongside a cursor-tracking Rive cat on the About page that adapts to the active theme.
-- **Floating Socials Dock** — Compact glass capsule expanding into Email (opens new tab and copies address), GitHub, LinkedIn, and DEV links.
+- **Floating Socials Dock** — Compact glass capsule expanding into Email (opens new tab and copies address), GitHub, LinkedIn, X, and DEV links.
 
 ## Tech Stack
 
@@ -38,4 +38,5 @@ A minimal, editorial developer portfolio combining warm porcelain light mode and
 - **Email:** [nileshthipe123@gmail.com](mailto:nileshthipe123@gmail.com)
 - **GitHub:** [@nilesh0199](https://github.com/nilesh0199)
 - **LinkedIn:** [nilesh-h-thipe-372291253](https://www.linkedin.com/in/nilesh-h-thipe-372291253/)
+- **X (Twitter):** [@Nileshthipe19](https://x.com/Nileshthipe19)
 - **DEV:** [@nileshthipe](https://dev.to/nileshthipe)

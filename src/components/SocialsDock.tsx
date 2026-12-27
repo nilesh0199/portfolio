@@ -23,6 +23,12 @@ function SocialGlyph({ id }: { id: SocialLink['id'] }) {
           <path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.37 8.22 13.48 9.2 13.02 9.93V8.5H9.65C9.7 9.48 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.02 13.05 12.69 13.15 12.45C13.42 11.78 14.03 11.09 15.07 11.09C16.41 11.09 17.07 12.11 17.07 13.6V19.5H20.44V13.02Z" />
         </svg>
       );
+    case 'x':
+      return (
+        <svg viewBox="0 0 24 24" className="h-[16px] w-[16px]" fill="currentColor" aria-hidden="true">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+        </svg>
+      );
     case 'dev':
       return (
         <span className="font-sans text-[11px] font-bold tracking-tight" aria-hidden="true">
@@ -36,6 +42,7 @@ const BADGE_STYLE: Record<SocialLink['id'], string> = {
   email: 'bg-emerald-600 text-white shadow-[0_6px_18px_rgba(5,150,105,0.34)] dark:bg-emerald-500 dark:text-zinc-950 dark:shadow-[0_6px_18px_rgba(16,185,129,0.38)]',
   github: 'bg-zinc-950 text-white shadow-[0_6px_18px_rgba(9,9,11,0.28)] dark:bg-zinc-50 dark:text-zinc-950 dark:shadow-[0_6px_18px_rgba(255,255,255,0.16)]',
   linkedin: 'bg-[#0a66c2] text-white shadow-[0_6px_18px_rgba(10,102,194,0.36)]',
+  x: 'bg-zinc-900 text-white shadow-[0_6px_18px_rgba(9,9,11,0.28)] dark:bg-zinc-950 dark:text-zinc-50 dark:ring-1 dark:ring-white/22 dark:shadow-[0_6px_18px_rgba(0,0,0,0.45)]',
   dev: 'bg-zinc-200 text-zinc-950 ring-1 ring-black/12 dark:bg-zinc-800 dark:text-zinc-50 dark:ring-white/18',
 };
 
@@ -133,7 +140,7 @@ export function SocialsDock() {
         aria-label="Social links dock"
         className={`socials-dock-surface socials-dock-morph relative overflow-hidden transition-[width,height,border-radius,padding,transform] duration-[460ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
           expanded
-            ? 'h-[116px] w-[360px] rounded-[28px] px-7 pt-5 pb-4 sm:h-[118px] sm:w-[404px] sm:rounded-[34px] sm:px-9'
+            ? 'h-[128px] w-[min(346px,calc(100vw-24px))] rounded-[28px] px-4 pt-8 pb-3.5 sm:h-[118px] sm:w-[456px] sm:rounded-[34px] sm:px-8 sm:pt-5 sm:pb-4'
             : 'h-[32px] w-[68px] cursor-pointer rounded-full hover:scale-[1.06] active:scale-[0.94]'
         }`}
       >
@@ -143,7 +150,7 @@ export function SocialsDock() {
             type="button"
             onClick={handleClose}
             aria-label="Close social links"
-            className="pressable absolute top-4 right-5 z-20 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/8 text-zinc-700 hover:bg-black/14 hover:text-zinc-950 dark:bg-white/12 dark:text-zinc-200 dark:hover:bg-white/20 dark:hover:text-white"
+            className="pressable absolute top-2.5 right-3.5 z-20 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/8 text-zinc-700 hover:bg-black/14 hover:text-zinc-950 dark:bg-white/12 dark:text-zinc-200 dark:hover:bg-white/20 dark:hover:text-white"
           >
             <X className="h-3 w-3" />
           </button>
@@ -181,7 +188,7 @@ export function SocialsDock() {
               : 'pointer-events-none opacity-0 translate-y-2.5 scale-95'
           }`}
         >
-          <div className="flex w-full items-start justify-center gap-5 sm:gap-7">
+          <div className="flex w-full items-start justify-center gap-3.5 sm:gap-6">
             {SOCIALS.map((social, idx) => {
               const isEmailCopied = social.id === 'email' && copiedEmail;
               return (
@@ -201,7 +208,7 @@ export function SocialsDock() {
                   }`}
                 >
                   <span
-                    className={`flex h-[42px] w-[42px] items-center justify-center rounded-full transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 group-hover:scale-105 group-active:scale-95 group-focus-visible:ring-2 group-focus-visible:ring-emerald-500 ${BADGE_STYLE[social.id]}`}
+                    className={`flex h-[40px] w-[40px] items-center justify-center rounded-full transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 group-hover:scale-105 group-active:scale-95 group-focus-visible:ring-2 group-focus-visible:ring-emerald-500 sm:h-[42px] sm:w-[42px] ${BADGE_STYLE[social.id]}`}
                   >
                     {isEmailCopied ? <Check className="h-[19px] w-[19px]" aria-hidden="true" /> : <SocialGlyph id={social.id} />}
                   </span>
