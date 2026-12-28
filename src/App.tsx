@@ -366,12 +366,12 @@ export default function App() {
                 </div>
                 <div>
                   <h1
-                    className="text-[16px] font-semibold tracking-[-0.02em] text-zinc-950 sm:text-[18px] dark:text-zinc-50"
+                    className="text-[16px] font-semibold tracking-[-0.02em] text-zinc-950 sm:text-[18px] md:text-[26px] md:leading-[1.15] md:tracking-[-0.025em] dark:text-zinc-50"
                     style={{ fontFamily: 'var(--font-sans)' }}
                   >
                     {PROFILE.name}
                   </h1>
-                  <p className="mt-1 text-[11.5px] text-zinc-600 tabular-nums md:text-[13px] dark:text-zinc-400">
+                  <p className="mt-1 text-[11.5px] text-zinc-600 tabular-nums md:mt-1.5 md:text-[14.5px] dark:text-zinc-400">
                     {PROFILE.location} <span className="mx-1.5 text-zinc-400 dark:text-zinc-600">·</span> {clock}
                   </p>
                 </div>
@@ -628,12 +628,12 @@ export default function App() {
                   />
                   <div className="min-w-0">
                     <h1
-                      className="text-lg font-medium tracking-[-0.02em] text-zinc-950 sm:text-xl md:text-[22px] dark:text-zinc-50"
+                      className="text-lg font-medium tracking-[-0.02em] text-zinc-950 sm:text-xl md:text-[24px] md:leading-[1.15] md:tracking-[-0.025em] dark:text-zinc-50"
                       style={{ fontFamily: 'var(--font-sans)' }}
                     >
                       {PROFILE.name}
                     </h1>
-                    <p className="mt-0.5 text-[11px] text-zinc-600 md:text-[12.5px] dark:text-zinc-400">
+                    <p className="mt-0.5 text-[11px] text-zinc-600 md:mt-1 md:text-[13.5px] dark:text-zinc-400">
                       {PROFILE.role} · {PROFILE.location}
                     </p>
                   </div>
