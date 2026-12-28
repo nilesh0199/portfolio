@@ -139,19 +139,24 @@ export function SocialsDock() {
       <div
         role={expanded ? 'region' : undefined}
         aria-label="Social links dock"
-        className={`socials-dock-surface socials-dock-morph relative overflow-hidden transition-[width,height,border-radius,padding,transform] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`socials-dock-surface socials-dock-morph relative overflow-hidden transition-[width,height,border-radius,padding,transform] ${
           expanded
-            ? 'duration-[700ms] h-[128px] w-[min(346px,calc(100vw-24px))] rounded-[28px] px-4 pt-8 pb-3.5 sm:h-[118px] sm:w-[456px] sm:rounded-[34px] sm:px-8 sm:pt-5 sm:pb-4'
-            : 'duration-[480ms] h-[32px] w-[68px] cursor-pointer rounded-full hover:scale-[1.06] active:scale-[0.94]'
+            ? 'duration-[640ms] delay-0 ease-[cubic-bezier(0.22,1,0.36,1)] h-[118px] w-[min(316px,calc(100vw-28px))] rounded-[24px] px-4 pt-9 pb-3.5 sm:h-[108px] sm:w-[364px] sm:rounded-[28px] sm:px-6 sm:pt-4 sm:pb-4'
+            : 'duration-[420ms] delay-[90ms] ease-[cubic-bezier(0.4,0,0.2,1)] h-[32px] w-[68px] cursor-pointer rounded-full hover:scale-[1.06] active:scale-[0.94]'
         }`}
       >
-        {/* Close button shown only on mobile / touch / narrow screens — desktop closes on mouseleave */}
-        {expanded && (isTouch || isNarrow) && (
+        {/* Close button shown only on mobile / touch / narrow screens — fades in with buttons once expanded */}
+        {(isTouch || isNarrow) && (
           <button
             type="button"
             onClick={handleClose}
+            tabIndex={expanded ? 0 : -1}
             aria-label="Close social links"
-            className="pressable absolute top-2.5 right-3.5 z-20 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/8 text-zinc-700 hover:bg-black/14 hover:text-zinc-950 dark:bg-white/12 dark:text-zinc-200 dark:hover:bg-white/20 dark:hover:text-white"
+            className={`absolute top-2.5 right-3 z-20 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/8 text-zinc-700 transition-opacity hover:bg-black/14 hover:text-zinc-950 active:scale-95 dark:bg-white/12 dark:text-zinc-200 dark:hover:bg-white/20 dark:hover:text-white ${
+              expanded
+                ? 'opacity-100 delay-[240ms] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+                : 'pointer-events-none opacity-0 delay-0 duration-[120ms] ease-[cubic-bezier(0.4,0,1,1)]'
+            }`}
           >
             <X className="h-3 w-3" />
           </button>
@@ -165,8 +170,8 @@ export function SocialsDock() {
           aria-label="Open social links"
           className={`absolute inset-0 flex items-center justify-center rounded-full transition-opacity ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 ${
             expanded
-              ? 'pointer-events-none duration-[140ms] opacity-0'
-              : 'duration-[280ms] delay-[180ms] opacity-100'
+              ? 'pointer-events-none duration-[120ms] delay-0 opacity-0'
+              : 'duration-[200ms] delay-[340ms] opacity-100'
           }`}
         >
           <svg
@@ -183,12 +188,12 @@ export function SocialsDock() {
           </svg>
         </button>
 
-        {/* Expanded socials layout */}
+        {/* Expanded socials layout — all 5 buttons enter together once the capsule has opened */}
         <div
-          className={`flex h-full flex-col items-center justify-center transition-opacity ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`flex h-full flex-col items-center justify-center transition-[opacity,transform] ${
             expanded
-              ? 'opacity-100 duration-[180ms] delay-0'
-              : 'pointer-events-none opacity-0 duration-[160ms] delay-0'
+              ? 'opacity-100 translate-y-0 scale-100 duration-[260ms] delay-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+              : 'pointer-events-none opacity-0 translate-y-1.5 scale-[0.96] duration-[140ms] delay-0 ease-[cubic-bezier(0.4,0,1,1)]'
           }`}
         >
           <div className="flex w-full items-start justify-center gap-3.5 sm:gap-6">
