@@ -299,7 +299,7 @@ export default function App() {
   return (
     <div
       ref={pageRef}
-      className="flex min-h-screen flex-col overflow-x-clip bg-[#efede6]/88 text-zinc-900 dark:bg-[#09090b]/85 dark:text-zinc-100"
+      className="print-shell flex min-h-screen flex-col overflow-x-clip bg-[#efede6]/88 text-zinc-900 dark:bg-[#09090b]/85 dark:text-zinc-100"
     >
       {/* Static top utility bar — scrolls cleanly up and away while the pill nav floats */}
       <header className="no-print relative z-20">
