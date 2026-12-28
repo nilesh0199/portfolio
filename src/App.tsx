@@ -352,16 +352,16 @@ export default function App() {
           <div key="home" className={`${tabAnimClass} space-y-12 sm:space-y-16`}>
             {/* Airy hero with crisp LinkedIn portrait */}
             <section className="space-y-7">
-              <div className="flex items-center gap-4 sm:gap-5">
+              <div className="flex items-center gap-4 sm:gap-5 md:gap-6">
                 <div className="shrink-0">
                   <img
                     src={PROFILE.avatarUrl}
                     alt={PROFILE.name}
-                    width={96}
-                    height={96}
+                    width={116}
+                    height={116}
                     decoding="sync"
                     fetchPriority="high"
-                    className="h-[84px] w-[84px] rounded-2xl bg-white object-cover object-top ring-1 ring-zinc-900/10 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.18)] sm:h-[96px] sm:w-[96px] sm:rounded-[22px] dark:ring-white/15 dark:shadow-[0_12px_32px_-10px_rgba(0,0,0,0.8)]"
+                    className="h-[84px] w-[84px] rounded-2xl bg-white object-cover object-top ring-1 ring-zinc-900/10 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.18)] sm:h-[96px] sm:w-[96px] sm:rounded-[22px] md:h-[116px] md:w-[116px] md:rounded-[24px] dark:ring-white/15 dark:shadow-[0_12px_32px_-10px_rgba(0,0,0,0.8)]"
                   />
                 </div>
                 <div>
@@ -618,13 +618,13 @@ export default function App() {
             <section className="relative border-b border-zinc-200/90 pb-24 sm:pb-32 dark:border-zinc-800/80">
               <div className="space-y-7">
               <div className="flex items-start justify-between gap-3 sm:gap-4">
-                <div className="flex min-w-0 items-center gap-4">
+                <div className="flex min-w-0 items-center gap-4 md:gap-5">
                   <img
                     src={PROFILE.avatarUrl}
                     alt={PROFILE.name}
-                    width={76}
-                    height={76}
-                    className="h-[68px] w-[68px] shrink-0 rounded-2xl bg-white object-cover object-top ring-1 ring-zinc-900/10 shadow-sm sm:h-[76px] sm:w-[76px] dark:ring-white/15 dark:shadow-none"
+                    width={92}
+                    height={92}
+                    className="h-[68px] w-[68px] shrink-0 rounded-2xl bg-white object-cover object-top ring-1 ring-zinc-900/10 shadow-sm sm:h-[76px] sm:w-[76px] md:h-[92px] md:w-[92px] md:rounded-[20px] dark:ring-white/15 dark:shadow-none"
                   />
                   <div className="min-w-0">
                     <h1
