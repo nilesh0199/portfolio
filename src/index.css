@@ -623,12 +623,22 @@ html.dark .liquid-glass-nav[data-scrolled='true'] {
 /* Print stylesheet for the clean ATS-friendly Resume PDF */
 @media print {
   @page {
-    margin: 12mm 14mm;
+    margin: 9mm 10mm;
     size: A4;
   }
 
   html,
-  body {
+  body,
+  #root,
+  .print-shell {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
     background: #ffffff !important;
     background-image: none !important;
     color: #000000 !important;
@@ -643,6 +653,8 @@ html.dark .liquid-glass-nav[data-scrolled='true'] {
     position: static !important;
     inset: auto !important;
     display: block !important;
+    width: 100% !important;
+    max-width: none !important;
     overflow: visible !important;
     background: #ffffff !important;
     backdrop-filter: none !important;
@@ -656,6 +668,8 @@ html.dark .liquid-glass-nav[data-scrolled='true'] {
     position: static !important;
     inset: auto !important;
     transform: none !important;
+    will-change: auto !important;
+    isolation: auto !important;
     opacity: 1 !important;
     background: #ffffff !important;
     color: #000000 !important;
@@ -663,7 +677,7 @@ html.dark .liquid-glass-nav[data-scrolled='true'] {
     box-shadow: none !important;
     border: none !important;
     border-radius: 0 !important;
-    max-width: 100% !important;
+    max-width: none !important;
     width: 100% !important;
     padding: 0 !important;
     margin: 0 !important;
@@ -673,6 +687,8 @@ html.dark .liquid-glass-nav[data-scrolled='true'] {
   .print-only-sheet a {
     color: inherit !important;
     text-decoration: none !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   .print-only-sheet h2 {

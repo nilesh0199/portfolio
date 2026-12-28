@@ -458,7 +458,7 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
                     className="h-1.5 w-1.5 shrink-0 translate-y-[-1px] rounded-full"
                     style={{ backgroundColor: LANG_COLORS[repo.language] ?? '#71717a' }}
                   />
-                  <span className="shrink-0 font-medium text-zinc-950 transition-colors group-hover:text-emerald-700 dark:text-zinc-100 dark:group-hover:text-emerald-400">
+                  <span className="min-w-0 truncate font-medium text-zinc-950 transition-colors group-hover:text-emerald-700 sm:shrink-0 dark:text-zinc-100 dark:group-hover:text-emerald-400">
                     {repo.name}
                   </span>
                   <span className="hidden truncate text-zinc-600 sm:inline dark:text-zinc-400">

@@ -56,7 +56,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
     >
       <div
         data-state={state}
-        className="print-only-sheet modal-panel relative w-full max-w-[780px] rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl shadow-zinc-900/15 sm:p-10 dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-black/85"
+        className="print-only-sheet modal-panel relative w-full max-w-[820px] rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xl shadow-zinc-900/15 sm:p-10 dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-black/85"
         style={{ fontFamily: 'var(--font-sans)' }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -83,18 +83,18 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
         </div>
 
         {/* Clean single-column ATS-friendly resume document */}
-        <article className="space-y-5 text-[12.5px] leading-[1.48] text-zinc-900 dark:text-zinc-100 print:space-y-3.5 print:text-[10.5px] print:leading-[1.4] print:text-black">
+        <article className="space-y-5 text-[12.5px] leading-[1.48] text-zinc-900 dark:text-zinc-100 print:space-y-3 print:text-[9.5pt] print:leading-[1.4] print:text-black">
           <header className="border-b border-zinc-900 pb-3 text-center dark:border-zinc-200 print:border-black print:pb-2.5">
             <h1
               id="resume-modal-title"
-              className="text-[22px] font-bold tracking-[-0.02em] text-zinc-950 dark:text-white print:text-[18pt] print:text-black"
+              className="text-[22px] font-bold tracking-[-0.02em] text-zinc-950 dark:text-white print:text-[19pt] print:text-black"
             >
               {PROFILE.name}
             </h1>
-            <p className="mt-0.5 text-[12.5px] font-medium text-zinc-700 dark:text-zinc-300 print:text-[9.5pt] print:text-zinc-800">
+            <p className="mt-0.5 text-[12.5px] font-medium text-zinc-700 dark:text-zinc-300 print:text-[9.8pt] print:text-zinc-800">
               {PROFILE.role} · {PROFILE.location}
             </p>
-            <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[11.5px] text-zinc-700 dark:text-zinc-300 print:text-[8.8pt] print:text-black">
+            <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[11.5px] text-zinc-700 [overflow-wrap:anywhere] dark:text-zinc-300 print:text-[8.6pt] print:text-black">
               <a href={`mailto:${PROFILE.email}`} className="hover:underline">
                 {PROFILE.email}
               </a>
@@ -190,7 +190,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
                   <p className="mt-0.5 text-zinc-800 dark:text-zinc-200 print:text-black">
                     {p.summary}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400 print:text-[8.3pt] print:text-zinc-700">
+                  <p className="mt-0.5 text-[11px] text-zinc-600 [overflow-wrap:anywhere] dark:text-zinc-400 print:text-[8.2pt] print:text-zinc-700">
                     <a href={p.repoUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
                       {p.repoUrl.replace('https://', '')}
                     </a>
@@ -239,11 +239,11 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
             </h2>
             <ul className="space-y-1">
               {CREDENTIALS.map((c) => (
-                <li key={c.id} className="print-keep-together flex items-baseline justify-between gap-4">
-                  <span className="text-zinc-900 dark:text-zinc-100 print:text-black">
+                <li key={c.id} className="print-keep-together flex flex-wrap items-baseline justify-between gap-x-4">
+                  <span className="min-w-0 flex-1 text-zinc-900 dark:text-zinc-100 print:text-black">
                     <span className="font-medium">{c.title}</span> — {c.issuer}
                   </span>
-                  <span className="shrink-0 text-[11.5px] font-medium text-zinc-700 tabular-nums dark:text-zinc-300 print:text-[9pt] print:text-black">
+                  <span className="shrink-0 text-[11.5px] font-medium text-zinc-700 tabular-nums dark:text-zinc-300 print:text-[8.8pt] print:text-black">
                     {c.date}
                   </span>
                 </li>
@@ -258,11 +258,11 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
             </h2>
             <ul className="space-y-1">
               {PARTICIPATION_CERTIFICATES.map((c) => (
-                <li key={c.id} className="print-keep-together flex items-baseline justify-between gap-4">
-                  <span className="text-zinc-800 dark:text-zinc-200 print:text-black">
+                <li key={c.id} className="print-keep-together flex flex-wrap items-baseline justify-between gap-x-4">
+                  <span className="min-w-0 flex-1 text-zinc-800 dark:text-zinc-200 print:text-black">
                     {c.title} — {c.issuer}
                   </span>
-                  <span className="shrink-0 text-[11.5px] text-zinc-700 tabular-nums dark:text-zinc-300 print:text-[9pt] print:text-black">
+                  <span className="shrink-0 text-[11.5px] text-zinc-700 tabular-nums dark:text-zinc-300 print:text-[8.8pt] print:text-black">
                     {c.date}
                   </span>
                 </li>
