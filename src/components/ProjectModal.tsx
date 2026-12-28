@@ -113,7 +113,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
           {displayed.highlights && displayed.highlights.length > 0 && (
             <div className="mt-5 space-y-2 border-t border-[#e2ded5] pt-4 dark:border-zinc-800/80">
-              <h3 className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-zinc-500 md:text-[11.5px] dark:text-zinc-400">
+              <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500 md:text-[11.5px] dark:text-zinc-400">
                 Highlights
               </h3>
               <ul className="space-y-1.5 text-[11.5px] leading-5 text-zinc-700 md:text-[13px] md:leading-6 dark:text-zinc-300">

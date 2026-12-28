@@ -669,7 +669,7 @@ export default function App() {
                     <div className="text-sm font-semibold text-zinc-950 tabular-nums md:text-[17px] dark:text-zinc-50">
                       {stat.value}
                     </div>
-                    <div className="mt-0.5 text-[10.5px] text-zinc-600 md:text-[12px] dark:text-zinc-400">{stat.label}</div>
+                    <div className="mt-0.5 text-[11.5px] text-zinc-600 md:text-[12px] dark:text-zinc-400">{stat.label}</div>
                   </div>
                 ))}
               </div>
@@ -727,7 +727,7 @@ export default function App() {
                         {edu.period}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-zinc-600 md:text-[12.5px] dark:text-zinc-400">
+                    <p className="mt-0.5 text-[11.5px] text-zinc-600 md:text-[12.5px] dark:text-zinc-400">
                       {edu.credential}
                       {edu.location ? ` · ${edu.location}` : ''}
                     </p>
@@ -745,7 +745,7 @@ export default function App() {
                     <summary className="flex items-start justify-between gap-4 rounded-md py-1.5 hover:text-zinc-950 dark:hover:text-white">
                       <div className="flex items-start gap-3">
                         <span
-                          className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold text-zinc-950 shadow-xs md:mt-1"
+                          className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9.5px] font-semibold text-zinc-950 shadow-xs md:mt-1 md:h-5.5 md:w-5.5 md:text-[10px]"
                           style={{ backgroundColor: item.badgeColor }}
                         >
                           {item.badge}

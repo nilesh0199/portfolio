@@ -49,7 +49,7 @@ const BADGE_STYLE: Record<SocialLink['id'], string> = {
 /**
  * Floating frosted-glass socials capsule inspired by pixelwrld.co.
  * Rests as a minimal "..." pill; smoothly morphs open on hover (desktop)
- * or tap (mobile/keyboard) to reveal circular social badges.
+ * or tap (mobile/keyboard) to reveal rounded-square social badges.
  */
 export function SocialsDock() {
   const [expanded, setExpanded] = useState(false);
@@ -139,10 +139,10 @@ export function SocialsDock() {
       <div
         role={expanded ? 'region' : undefined}
         aria-label="Social links dock"
-        className={`socials-dock-surface socials-dock-morph relative overflow-hidden transition-[width,height,border-radius,padding,transform] duration-[460ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`socials-dock-surface socials-dock-morph relative overflow-hidden transition-[width,height,border-radius,padding,transform] ease-[cubic-bezier(0.22,1,0.36,1)] ${
           expanded
-            ? 'h-[128px] w-[min(346px,calc(100vw-24px))] rounded-[28px] px-4 pt-8 pb-3.5 sm:h-[118px] sm:w-[456px] sm:rounded-[34px] sm:px-8 sm:pt-5 sm:pb-4'
-            : 'h-[32px] w-[68px] cursor-pointer rounded-full hover:scale-[1.06] active:scale-[0.94]'
+            ? 'duration-[700ms] h-[128px] w-[min(346px,calc(100vw-24px))] rounded-[28px] px-4 pt-8 pb-3.5 sm:h-[118px] sm:w-[456px] sm:rounded-[34px] sm:px-8 sm:pt-5 sm:pb-4'
+            : 'duration-[480ms] h-[32px] w-[68px] cursor-pointer rounded-full hover:scale-[1.06] active:scale-[0.94]'
         }`}
       >
         {/* Close button shown only on mobile / touch / narrow screens — desktop closes on mouseleave */}
@@ -163,8 +163,10 @@ export function SocialsDock() {
           onClick={handleCollapsedClick}
           aria-expanded={expanded}
           aria-label="Open social links"
-          className={`absolute inset-0 flex items-center justify-center transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 rounded-full ${
-            expanded ? 'pointer-events-none opacity-0' : 'opacity-100'
+          className={`absolute inset-0 flex items-center justify-center rounded-full transition-opacity ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 ${
+            expanded
+              ? 'pointer-events-none duration-[140ms] opacity-0'
+              : 'duration-[280ms] delay-[180ms] opacity-100'
           }`}
         >
           <svg
@@ -183,14 +185,14 @@ export function SocialsDock() {
 
         {/* Expanded socials layout */}
         <div
-          className={`flex h-full flex-col items-center justify-center transition-all duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`flex h-full flex-col items-center justify-center transition-opacity ease-[cubic-bezier(0.22,1,0.36,1)] ${
             expanded
-              ? 'opacity-100 delay-100 translate-y-0 scale-100'
-              : 'pointer-events-none opacity-0 translate-y-2.5 scale-95'
+              ? 'opacity-100 duration-[180ms] delay-0'
+              : 'pointer-events-none opacity-0 duration-[160ms] delay-0'
           }`}
         >
           <div className="flex w-full items-start justify-center gap-3.5 sm:gap-6">
-            {SOCIALS.map((social, idx) => {
+            {SOCIALS.map((social) => {
               const isEmailCopied = social.id === 'email' && copiedEmail;
               return (
                 <a
@@ -201,15 +203,10 @@ export function SocialsDock() {
                   onClick={social.id === 'email' ? handleEmailClick : undefined}
                   title={social.id === 'email' ? `Email ${PROFILE.email} (also copies address)` : social.label}
                   tabIndex={expanded ? 0 : -1}
-                  style={{
-                    transitionDelay: expanded ? `${85 + idx * 45}ms` : '0ms',
-                  }}
-                  className={`group pressable flex flex-col items-center gap-2 text-zinc-700 transition-all duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-zinc-950 focus-visible:outline-none dark:text-zinc-200 dark:hover:text-white ${
-                    expanded ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
-                  }`}
+                  className="group flex flex-col items-center gap-2 text-zinc-700 transition-colors duration-150 hover:text-zinc-950 focus-visible:outline-none dark:text-zinc-200 dark:hover:text-white"
                 >
                   <span
-                    className={`flex h-[40px] w-[40px] items-center justify-center rounded-full transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 group-hover:scale-105 group-active:scale-95 group-focus-visible:ring-2 group-focus-visible:ring-emerald-500 sm:h-[42px] sm:w-[42px] ${BADGE_STYLE[social.id]}`}
+                    className={`flex h-[40px] w-[40px] items-center justify-center rounded-xl transition-transform duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 group-hover:scale-105 group-active:scale-95 group-focus-visible:ring-2 group-focus-visible:ring-emerald-500 sm:h-[42px] sm:w-[42px] ${BADGE_STYLE[social.id]}`}
                   >
                     {isEmailCopied ? <Check className="h-[19px] w-[19px]" aria-hidden="true" /> : <SocialGlyph id={social.id} />}
                   </span>

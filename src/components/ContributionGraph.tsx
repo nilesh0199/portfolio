@@ -351,7 +351,7 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
             ) : (
               <div className="w-full min-w-[560px] sm:min-w-0">
                 {/* Month labels stay aligned above their columns on both desktop and mobile */}
-                <div className="mb-1.5 relative h-3.5 text-[10px] font-medium text-zinc-600 md:h-4 md:text-[11px] dark:font-normal dark:text-zinc-400">
+                <div className="mb-1.5 relative h-4 text-[11px] font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">
                   {monthTicks.map((tick) => (
                     <span
                       key={`${tick.label}-${tick.col}`}

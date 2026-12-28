@@ -19,13 +19,14 @@ interface YouTubeThumbProps {
   videoUrl?: string;
   alt: string;
   className?: string;
+  eager?: boolean;
 }
 
 /**
  * Renders a crisp 16:9 YouTube thumbnail, automatically falling back from
  * maxresdefault to hqdefault if YouTube returns a 404 or 120×90 stub image.
  */
-export function YouTubeThumb({ videoUrl, alt, className = '' }: YouTubeThumbProps) {
+export function YouTubeThumb({ videoUrl, alt, className = '', eager = false }: YouTubeThumbProps) {
   const id = extractYouTubeId(videoUrl);
   const [tier, setTier] = useState<'maxres' | 'hq'>('maxres');
 
@@ -40,7 +41,8 @@ export function YouTubeThumb({ videoUrl, alt, className = '' }: YouTubeThumbProp
     <img
       src={src}
       alt={alt}
-      loading="lazy"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : undefined}
       decoding="async"
       onError={() => {
         if (tier === 'maxres') setTier('hq');

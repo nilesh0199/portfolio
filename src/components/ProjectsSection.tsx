@@ -41,7 +41,8 @@ export function ProjectsSection({ onSelect, limit, detailed = false }: ProjectsS
                   <img
                     src={project.coverImage}
                     alt={`${project.title} preview artwork`}
-                    loading="lazy"
+                    loading="eager"
+                    fetchPriority="high"
                     decoding="async"
                     className="h-full w-full object-cover transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] dark:brightness-[0.98] dark:group-hover:brightness-105"
                   />
@@ -49,6 +50,7 @@ export function ProjectsSection({ onSelect, limit, detailed = false }: ProjectsS
                   <YouTubeThumb
                     videoUrl={project.videoUrl}
                     alt={`${project.title} demo thumbnail`}
+                    eager
                     className="h-full w-full object-cover transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] dark:brightness-[0.98] dark:group-hover:brightness-105"
                   />
                 )}
@@ -68,7 +70,7 @@ export function ProjectsSection({ onSelect, limit, detailed = false }: ProjectsS
                   </div>
                   <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-zinc-500 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-emerald-700 dark:text-zinc-400 dark:group-hover:text-emerald-400" />
                 </div>
-                <p className="line-clamp-2 text-[11px] leading-[1.45] text-zinc-600 md:text-[12.5px] md:leading-[1.55] dark:text-zinc-400">
+                <p className="line-clamp-2 text-[11.5px] leading-[1.48] text-zinc-600 md:text-[12.5px] md:leading-[1.55] dark:text-zinc-400">
                   {project.tagline}
                 </p>
               </div>
@@ -113,7 +115,7 @@ export function ProjectsSection({ onSelect, limit, detailed = false }: ProjectsS
             {/* Detailed project body */}
             <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
               <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] text-zinc-600 md:text-[12px] dark:text-zinc-400">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] text-zinc-600 md:text-[12px] dark:text-zinc-400">
                   <span
                     className="h-1.5 w-1.5 shrink-0 rounded-full"
                     style={{ backgroundColor: project.accent }}
@@ -146,7 +148,7 @@ export function ProjectsSection({ onSelect, limit, detailed = false }: ProjectsS
                   {project.stack.map((tech) => (
                     <span
                       key={tech}
-                      className="rounded border border-[#dcd8ce] bg-[#efede6] px-1.5 py-0.5 text-[10.5px] text-zinc-700 md:px-2 md:text-[11.5px] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                      className="rounded border border-[#dcd8ce] bg-[#efede6] px-1.5 py-0.5 text-[11px] text-zinc-700 md:px-2 md:text-[11.5px] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
                     >
                       {tech}
                     </span>
