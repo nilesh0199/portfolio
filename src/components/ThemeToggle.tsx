@@ -65,8 +65,8 @@ export function ThemeToggle({ theme, onChange }: ThemeToggleProps) {
           ],
         },
         {
-          duration: 480,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          duration: 820,
+          easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
           pseudoElement: '::view-transition-new(root)',
         },
       );
@@ -78,7 +78,7 @@ export function ThemeToggle({ theme, onChange }: ThemeToggleProps) {
   return (
     <Around
       toggled={isDark}
-      duration={500}
+      duration={780}
       onClick={handleToggle}
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
       title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}

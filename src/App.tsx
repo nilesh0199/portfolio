@@ -366,7 +366,7 @@ export default function App() {
                 </div>
                 <div>
                   <h1
-                    className="text-[16px] font-semibold tracking-[-0.02em] text-zinc-950 sm:text-[18px] md:text-[26px] md:leading-[1.15] md:tracking-[-0.025em] dark:text-zinc-50"
+                    className="text-[16px] font-semibold tracking-[-0.02em] text-zinc-950 sm:text-[18px] md:text-[24px] md:leading-[1.15] md:tracking-[-0.025em] dark:text-zinc-50"
                     style={{ fontFamily: 'var(--font-sans)' }}
                   >
                     {PROFILE.name}
@@ -379,10 +379,12 @@ export default function App() {
 
               <div className="space-y-4">
                 <h2
-                  className="max-w-[24ch] text-[30px] font-medium leading-[1.14] tracking-[-0.035em] text-zinc-950 sm:text-[40px] dark:text-zinc-50"
+                  className="max-w-[24ch] text-[30px] font-medium leading-[1.14] tracking-[-0.035em] text-zinc-950 sm:text-[40px] md:max-w-none dark:text-zinc-50"
                   style={{ fontFamily: 'var(--font-sans)' }}
                 >
-                  Exploring AI agents, backend systems, and cloud security.
+                  Exploring AI agents, backend systems,{' '}
+                  <br className="hidden md:block" />
+                  and cloud security.
                 </h2>
                 <p className="text-xs leading-6 text-zinc-600 md:text-[13.5px] md:leading-7 dark:text-zinc-300">
                   2nd-year BCA @ GH Raisoni · $100 Wispr × WeMakeDevs · PromptWars 97.19 · 1st TechKrunch
@@ -628,7 +630,7 @@ export default function App() {
                   />
                   <div className="min-w-0">
                     <h1
-                      className="text-lg font-medium tracking-[-0.02em] text-zinc-950 sm:text-xl md:text-[24px] md:leading-[1.15] md:tracking-[-0.025em] dark:text-zinc-50"
+                      className="text-lg font-medium tracking-[-0.02em] text-zinc-950 sm:text-xl md:text-[22px] md:leading-[1.15] md:tracking-[-0.025em] dark:text-zinc-50"
                       style={{ fontFamily: 'var(--font-sans)' }}
                     >
                       {PROFILE.name}
