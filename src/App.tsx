@@ -357,11 +357,11 @@ export default function App() {
                   <img
                     src={PROFILE.avatarUrl}
                     alt={PROFILE.name}
-                    width={116}
-                    height={116}
+                    width={136}
+                    height={136}
                     decoding="sync"
                     fetchPriority="high"
-                    className="h-[84px] w-[84px] rounded-2xl bg-white object-cover object-top ring-1 ring-zinc-900/10 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.18)] sm:h-[96px] sm:w-[96px] sm:rounded-[22px] md:h-[116px] md:w-[116px] md:rounded-[24px] dark:ring-white/15 dark:shadow-[0_12px_32px_-10px_rgba(0,0,0,0.8)]"
+                    className="h-[84px] w-[84px] rounded-2xl bg-white object-cover object-top ring-1 ring-zinc-900/10 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.18)] sm:h-[96px] sm:w-[96px] sm:rounded-[22px] md:h-[136px] md:w-[136px] md:rounded-[28px] dark:ring-white/15 dark:shadow-[0_12px_32px_-10px_rgba(0,0,0,0.8)]"
                   />
                 </div>
                 <div>
@@ -622,9 +622,9 @@ export default function App() {
                   <img
                     src={PROFILE.avatarUrl}
                     alt={PROFILE.name}
-                    width={92}
-                    height={92}
-                    className="h-[68px] w-[68px] shrink-0 rounded-2xl bg-white object-cover object-top ring-1 ring-zinc-900/10 shadow-sm sm:h-[76px] sm:w-[76px] md:h-[92px] md:w-[92px] md:rounded-[20px] dark:ring-white/15 dark:shadow-none"
+                    width={112}
+                    height={112}
+                    className="h-[68px] w-[68px] shrink-0 rounded-2xl bg-white object-cover object-top ring-1 ring-zinc-900/10 shadow-sm sm:h-[76px] sm:w-[76px] md:h-[112px] md:w-[112px] md:rounded-[24px] dark:ring-white/15 dark:shadow-none"
                   />
                   <div className="min-w-0">
                     <h1
