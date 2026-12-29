@@ -108,15 +108,14 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
   // Map known repos without a GitHub "About" description to their verified project taglines
   const REPO_TAGLINES: Record<string, string> = useMemo(
     () => ({
-      'winter-hacks': 'Constraint-aware, organizer-blind Secret Santa platform',
+      'secret-santa-sorted': 'Constraint-aware, organizer-blind Secret Santa platform',
       clearhale: "Your family's guide to India's winter smog",
-      'clearhale-vaayu-scaler-x-wisprflow': 'Voice-first clean air intelligence for Bharat',
-      'internship-task': 'Daybook Mail — AI inbox triage desk',
-      'metromarg-graphhacks-2026': 'Graph-powered Delhi Metro closure agent',
+      'daybook-mail': 'Daybook Mail — AI inbox triage desk',
+      metromarg: 'Graph-powered Delhi Metro closure agent',
       minecraftbot: 'CraftBot 24/7 — dual-bot AFK manager & dashboard',
-      ayojan_ace_promptwars_virtual_challenge5: 'Culture-aware AI event orchestration',
+      'aayojan-ace': 'Culture-aware AI event orchestration',
       nileshthipe_promptwars: 'Perspectra — multi-perspective AI reasoning tool',
-      'offerclara-wisprflow-hackathon': 'Privacy-first job offer red-flag checker',
+      offerclara: 'Privacy-first job offer red-flag checker',
       labellens: 'Legal Metrology compliance platform (SIH26034)',
       'civicspark-promptwars': 'AI-powered election assistant',
       'kairox-ai-agent-genai-academy-track-1-project': 'Career roadmap agent (Google ADK & Gemini)',
@@ -178,10 +177,16 @@ export function ContributionGraph({ onLiveStats }: ContributionGraphProps) {
           pushed_at: string;
           html_url: string;
           fork: boolean;
+          archived: boolean;
         }>;
         if (cancelled) return;
         const clean = data
-          .filter((r) => !r.fork && r.name.toLowerCase() !== PROFILE.username.toLowerCase())
+          .filter(
+            (r) =>
+              !r.fork &&
+              !r.archived &&
+              r.name.toLowerCase() !== PROFILE.username.toLowerCase(),
+          )
           .slice(0, 5)
           .map((r) => ({
             name: r.name,

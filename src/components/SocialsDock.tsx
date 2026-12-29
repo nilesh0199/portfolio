@@ -133,7 +133,7 @@ export function SocialsDock() {
       data-swipe-ignore
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className="no-print fixed bottom-5 left-1/2 z-40 -translate-x-1/2 sm:bottom-8"
+      className="no-print fixed bottom-5 left-1/2 z-40 -translate-x-1/2 sm:bottom-5"
       style={{ fontFamily: 'var(--font-sans)' }}
     >
       <div

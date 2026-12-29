@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, Copy, Terminal } from 'lucide-react';
 import {
   CREDENTIALS,
@@ -29,7 +29,10 @@ import {
   TypingCat,
 } from './components/CuteCats';
 import { ThemeToggle, type Theme } from './components/ThemeToggle';
-import { RiveCat } from './components/RiveCat';
+
+const RiveCat = lazy(() =>
+  import('./components/RiveCat').then((m) => ({ default: m.RiveCat })),
+);
 
 function useKolkataClock(): string {
   const format = () =>
@@ -50,10 +53,37 @@ function useKolkataClock(): string {
   return `${time} IST`;
 }
 
-function getInitialTab(): TabId {
-  if (typeof window === 'undefined') return 'home';
+function parseRoute(): { tab: TabId; projectSlug: string | null } {
+  if (typeof window === 'undefined') return { tab: 'home', projectSlug: null };
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const projMatch = path.match(/^\/projects\/([^/]+)$/);
+  if (projMatch) {
+    return { tab: 'projects', projectSlug: decodeURIComponent(projMatch[1]) };
+  }
+  const seg = path.slice(1).toLowerCase();
+  if (TABS.some((t) => t.id === seg)) {
+    return { tab: seg as TabId, projectSlug: null };
+  }
+  // Support legacy #hash links seamlessly
   const hash = window.location.hash.replace('#', '').toLowerCase();
-  return TABS.some((t) => t.id === hash) ? (hash as TabId) : 'home';
+  if (TABS.some((t) => t.id === hash)) {
+    return { tab: hash as TabId, projectSlug: null };
+  }
+  return { tab: 'home', projectSlug: null };
+}
+
+function getInitialTab(): TabId {
+  return parseRoute().tab;
+}
+
+function getInitialProject(): ProjectItem | null {
+  const slug = parseRoute().projectSlug;
+  if (!slug) return null;
+  return PROJECTS.find((p) => p.slug === slug) ?? null;
+}
+
+function getTabPath(tab: TabId): string {
+  return tab === 'home' ? '/' : `/${tab}`;
 }
 
 function getInitialTheme(): Theme {
@@ -74,7 +104,7 @@ export default function App() {
   const pageRef = useRef<HTMLDivElement>(null);
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(getInitialProject);
   const [showAllCreds, setShowAllCreds] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [liveStats, setLiveStats] = useState<{
@@ -98,6 +128,7 @@ export default function App() {
 
   const selectTab = useCallback(
     (id: TabId, explicitDir?: 'next' | 'prev') => {
+      setSelectedProject(null);
       setActiveTab((prev) => {
         if (prev === id) return prev;
         const prevIdx = TABS.findIndex((t) => t.id === prev);
@@ -106,13 +137,54 @@ export default function App() {
         else setSwipeDir(nextIdx >= prevIdx ? 'next' : 'prev');
         return id;
       });
-      if (window.location.hash !== `#${id}`) {
-        window.history.replaceState(null, '', id === 'home' ? window.location.pathname : `#${id}`);
+      const nextPath = getTabPath(id);
+      if (window.location.pathname !== nextPath || window.location.hash) {
+        window.history.pushState(null, '', nextPath);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [],
   );
+
+  const openProjectModal = useCallback((project: ProjectItem) => {
+    setSelectedProject(project);
+    const nextPath = `/projects/${project.slug}`;
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState(null, '', nextPath);
+    }
+  }, []);
+
+  const closeProjectModal = useCallback(() => {
+    setSelectedProject(null);
+    if (window.location.pathname.startsWith('/projects/')) {
+      window.history.pushState(null, '', getTabPath(activeTabRef.current));
+    }
+  }, []);
+
+  // Sync browser Back/Forward navigation with tabs and project modals
+  useEffect(() => {
+    const onPopState = () => {
+      const { tab, projectSlug } = parseRoute();
+      setActiveTab(tab);
+      setSelectedProject(
+        projectSlug ? PROJECTS.find((p) => p.slug === projectSlug) ?? null : null,
+      );
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Keep document title descriptive per tab / project
+  useEffect(() => {
+    if (selectedProject) {
+      document.title = `${selectedProject.title} — ${PROFILE.name}`;
+    } else if (activeTab === 'home') {
+      document.title = PROFILE.name;
+    } else {
+      const label = TABS.find((t) => t.id === activeTab)?.label ?? activeTab;
+      document.title = `${label} — ${PROFILE.name}`;
+    }
+  }, [activeTab, selectedProject]);
 
   // Track mobile viewport (< 768px) so home-screen swipe paging runs exclusively on mobile
   useEffect(() => {
@@ -291,7 +363,7 @@ export default function App() {
 
   const handleSelectProjectSlug = (slug: string) => {
     const found = PROJECTS.find((p) => p.slug === slug);
-    if (found) setSelectedProject(found);
+    if (found) openProjectModal(found);
   };
 
   const mainWidth = 'max-w-[980px]';
@@ -333,7 +405,7 @@ export default function App() {
 
       <main
         className={`no-print mx-auto w-full flex-1 px-5 pb-20 sm:pb-24 ${mainWidth} ${
-          activeTab === 'home' ? 'pt-10 sm:pt-16' : 'pt-8 sm:pt-12'
+          activeTab === 'home' ? 'pt-9 sm:pt-12' : 'pt-8 sm:pt-12'
         }`}
         style={
           isMobileViewport
@@ -349,7 +421,7 @@ export default function App() {
       >
         {/* HOME — rich, unhurried, gallery-calm editorial space */}
         {activeTab === 'home' && (
-          <div key="home" className={`${tabAnimClass} space-y-12 sm:space-y-16`}>
+          <div key="home" className={`${tabAnimClass} space-y-10 sm:space-y-12`}>
             {/* Airy hero with crisp LinkedIn portrait */}
             <section className="space-y-7">
               <div className="flex items-center gap-4 sm:gap-5 md:gap-6">
@@ -409,8 +481,7 @@ export default function App() {
                         className="relative flex h-2 w-2 shrink-0 items-center justify-center"
                         aria-hidden="true"
                       >
-                        <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500/45 motion-safe:animate-ping" />
-                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        <span className="inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
                       </span>
                       <span>Available for AI &amp; backend internships</span>
                       <ArrowUpRight className="h-3 w-3 shrink-0 text-zinc-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-zinc-700 dark:text-zinc-500 dark:group-hover:text-zinc-200" />
@@ -441,6 +512,26 @@ export default function App() {
                   </button>
                 )}
 
+                <a
+                  href={PROFILE.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pressable inline-flex items-center gap-1 font-medium text-zinc-900 hover:text-emerald-700 dark:text-zinc-200 dark:hover:text-emerald-400"
+                >
+                  GitHub
+                  <ArrowUpRight className="h-3 w-3 text-zinc-500 dark:text-zinc-400" />
+                </a>
+
+                <a
+                  href={PROFILE.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pressable inline-flex items-center gap-1 font-medium text-zinc-900 hover:text-emerald-700 dark:text-zinc-200 dark:hover:text-emerald-400"
+                >
+                  LinkedIn
+                  <ArrowUpRight className="h-3 w-3 text-zinc-500 dark:text-zinc-400" />
+                </a>
+
                 <button
                   type="button"
                   onClick={copyEmail}
@@ -465,7 +556,7 @@ export default function App() {
             <SleepingCatDivider />
 
             {/* Just 2 flagship projects with generous calm spacing */}
-            <section className="space-y-6">
+            <section className="space-y-6 pt-4 sm:pt-7">
               <div className="flex items-center justify-between text-xs md:text-[13.5px]">
                 <span className="font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">Selected work</span>
                 <button
@@ -478,7 +569,7 @@ export default function App() {
                 </button>
               </div>
 
-              <ProjectsSection limit={2} onSelect={setSelectedProject} />
+              <ProjectsSection limit={2} onSelect={openProjectModal} />
             </section>
 
             {/* Minimal 3-row highlights strip */}
@@ -559,7 +650,7 @@ export default function App() {
               </div>
             </div>
 
-            <ProjectsSection detailed onSelect={setSelectedProject} />
+            <ProjectsSection detailed onSelect={openProjectModal} />
           </div>
         )}
 
@@ -676,8 +767,10 @@ export default function App() {
                 ))}
               </div>
               </div>
-              {/* Interactive Rive cat following the mouse along the bottom-right divider */}
-              <RiveCat theme={theme} className="absolute right-1 bottom-[-1px] sm:right-2" />
+              {/* Interactive Rive cat following the mouse — lazy-loaded only on About tab */}
+              <Suspense fallback={null}>
+                <RiveCat theme={theme} className="absolute right-1 bottom-[-1px] sm:right-2" />
+              </Suspense>
             </section>
 
             {/* Focus & Currently Exploring */}
@@ -779,7 +872,18 @@ export default function App() {
                             rel="noopener noreferrer"
                             className="pressable inline-flex items-center gap-0.5 font-medium text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
                           >
-                            repo
+                            {item.url.includes('/pulls?') ? 'merged PRs' : 'repo'}
+                            <ArrowUpRight className="h-3 w-3" />
+                          </a>
+                        )}
+                        {item.linkedinUrl && (
+                          <a
+                            href={item.linkedinUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="pressable inline-flex items-center gap-0.5 font-medium text-zinc-700 hover:text-emerald-700 dark:text-zinc-300 dark:hover:text-emerald-400"
+                          >
+                            LinkedIn post
                             <ArrowUpRight className="h-3 w-3" />
                           </a>
                         )}
@@ -795,16 +899,38 @@ export default function App() {
               <h2 className="text-xs font-medium text-zinc-600 md:text-[13.5px] dark:font-normal dark:text-zinc-400">Community &amp; exposure</h2>
               <ul className="space-y-3.5 text-xs md:text-[13.5px]">
                 {EVENTS.map((ev) => (
-                  <li key={ev.id} className="flex items-baseline justify-between gap-4">
-                    <div className="min-w-0">
-                      <div className="font-medium text-zinc-950 dark:text-zinc-100">
-                        {ev.title}
+                  <li key={ev.id}>
+                    {ev.linkedinUrl ? (
+                      <a
+                        href={ev.linkedinUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="pressable group flex items-baseline justify-between gap-4"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-medium text-zinc-950 transition-colors group-hover:text-emerald-700 dark:text-zinc-100 dark:group-hover:text-emerald-400">
+                            {ev.title}
+                          </div>
+                          <div className="mt-0.5 text-[11px] text-zinc-600 md:text-[12.5px] dark:text-zinc-400">{ev.detail}</div>
+                        </div>
+                        <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-zinc-600 tabular-nums group-hover:text-zinc-950 md:text-[12.5px] dark:text-zinc-400 dark:group-hover:text-zinc-100">
+                          <span>{ev.date}</span>
+                          <ArrowUpRight className="h-3 w-3 opacity-75" />
+                        </span>
+                      </a>
+                    ) : (
+                      <div className="flex items-baseline justify-between gap-4">
+                        <div className="min-w-0">
+                          <div className="font-medium text-zinc-950 dark:text-zinc-100">
+                            {ev.title}
+                          </div>
+                          <div className="mt-0.5 text-[11px] text-zinc-600 md:text-[12.5px] dark:text-zinc-400">{ev.detail}</div>
+                        </div>
+                        <span className="shrink-0 text-[11px] text-zinc-600 tabular-nums md:text-[12.5px] dark:text-zinc-400">
+                          {ev.date}
+                        </span>
                       </div>
-                      <div className="mt-0.5 text-[11px] text-zinc-600 md:text-[12.5px] dark:text-zinc-400">{ev.detail}</div>
-                    </div>
-                    <span className="shrink-0 text-[11px] text-zinc-600 tabular-nums md:text-[12.5px] dark:text-zinc-400">
-                      {ev.date}
-                    </span>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -833,29 +959,73 @@ export default function App() {
                   />
                 </button>
               </div>
-              <ul className="space-y-2.5 text-xs md:space-y-3 md:text-[13.5px]">
+              <ul className="space-y-3 text-xs md:space-y-3 md:text-[13.5px]">
                 {(showAllCreds ? CREDENTIALS : CREDENTIALS.filter((c) => c.featured)).map(
                   (cred) => (
                     <li key={cred.id}>
-                      {cred.url ? (
+                      {cred.url && cred.linkedinUrl ? (
+                        <div className="flex items-start justify-between gap-3 sm:items-baseline">
+                          <div className="min-w-0">
+                            <a
+                              href={cred.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="pressable text-zinc-900 transition-colors hover:text-emerald-700 dark:text-zinc-200 dark:hover:text-emerald-400"
+                            >
+                              <span>{cred.title}</span>
+                              <ArrowUpRight className="ml-1 inline-block h-3 w-3 align-baseline opacity-70" />
+                            </a>
+                            <div className="mt-0.5 text-[11px] text-zinc-500 sm:hidden dark:text-zinc-400">
+                              {cred.issuer}
+                            </div>
+                          </div>
+                          <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] text-zinc-600 tabular-nums md:text-[12.5px] dark:text-zinc-400">
+                            <span className="hidden sm:inline">{cred.issuer} ·</span>
+                            <span>{cred.date}</span>
+                            <span className="text-zinc-400 dark:text-zinc-600">·</span>
+                            <a
+                              href={cred.linkedinUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="pressable inline-flex items-center gap-0.5 font-medium text-zinc-700 hover:text-emerald-700 dark:text-zinc-300 dark:hover:text-emerald-400"
+                            >
+                              post
+                              <ArrowUpRight className="h-3 w-3 opacity-75" />
+                            </a>
+                          </span>
+                        </div>
+                      ) : cred.url || cred.linkedinUrl ? (
                         <a
-                          href={cred.url}
+                          href={cred.url ?? cred.linkedinUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="pressable group flex items-baseline justify-between gap-4"
+                          className="pressable group flex items-start justify-between gap-4 sm:items-baseline"
                         >
-                          <span className="text-zinc-900 transition-colors group-hover:text-emerald-700 dark:text-zinc-200 dark:group-hover:text-emerald-400">
-                            {cred.title}
-                          </span>
+                          <div className="min-w-0">
+                            <div className="text-zinc-900 transition-colors group-hover:text-emerald-700 dark:text-zinc-200 dark:group-hover:text-emerald-400">
+                              {cred.title}
+                            </div>
+                            <div className="mt-0.5 text-[11px] text-zinc-500 sm:hidden dark:text-zinc-400">
+                              {cred.issuer}
+                            </div>
+                          </div>
                           <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-zinc-600 tabular-nums group-hover:text-zinc-950 md:text-[12.5px] dark:text-zinc-400 dark:group-hover:text-zinc-100">
                             <span className="hidden sm:inline">{cred.issuer} ·</span>
                             <span>{cred.date}</span>
+                            {!cred.url && cred.linkedinUrl && (
+                              <span className="hidden text-zinc-500 sm:inline dark:text-zinc-400">· post</span>
+                            )}
                             <ArrowUpRight className="h-3 w-3 opacity-75" />
                           </span>
                         </a>
                       ) : (
-                        <div className="flex items-baseline justify-between gap-4">
-                          <span className="text-zinc-900 dark:text-zinc-200">{cred.title}</span>
+                        <div className="flex items-start justify-between gap-4 sm:items-baseline">
+                          <div className="min-w-0">
+                            <div className="text-zinc-900 dark:text-zinc-200">{cred.title}</div>
+                            <div className="mt-0.5 text-[11px] text-zinc-500 sm:hidden dark:text-zinc-400">
+                              {cred.issuer}
+                            </div>
+                          </div>
                           <span className="shrink-0 text-[11px] text-zinc-600 tabular-nums md:text-[12.5px] dark:text-zinc-400">
                             <span className="hidden sm:inline">{cred.issuer} · </span>
                             <span>{cred.date}</span>
@@ -872,28 +1042,41 @@ export default function App() {
                   <h3 className="text-[11px] font-medium text-zinc-600 md:text-[12.5px] dark:font-normal dark:text-zinc-400">
                     Participation &amp; workshops ({PARTICIPATION_CERTIFICATES.length})
                   </h3>
-                  <ul className="space-y-2.5 text-xs md:space-y-3 md:text-[13.5px]">
+                  <ul className="space-y-3 text-xs md:space-y-3 md:text-[13.5px]">
                     {PARTICIPATION_CERTIFICATES.map((cred) => (
                       <li key={cred.id}>
-                        {cred.url ? (
+                        {cred.url || cred.linkedinUrl ? (
                           <a
-                            href={cred.url}
+                            href={cred.url ?? cred.linkedinUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="pressable group flex items-baseline justify-between gap-4"
+                            className="pressable group flex items-start justify-between gap-4 sm:items-baseline"
                           >
-                            <span className="text-zinc-800 transition-colors group-hover:text-emerald-700 dark:text-zinc-300 dark:group-hover:text-emerald-400">
-                              {cred.title}
-                            </span>
+                            <div className="min-w-0">
+                              <div className="text-zinc-800 transition-colors group-hover:text-emerald-700 dark:text-zinc-300 dark:group-hover:text-emerald-400">
+                                {cred.title}
+                              </div>
+                              <div className="mt-0.5 text-[11px] text-zinc-500 sm:hidden dark:text-zinc-400">
+                                {cred.issuer}
+                              </div>
+                            </div>
                             <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-zinc-600 tabular-nums group-hover:text-zinc-950 md:text-[12.5px] dark:text-zinc-400 dark:group-hover:text-zinc-100">
                               <span className="hidden sm:inline">{cred.issuer} ·</span>
                               <span>{cred.date}</span>
+                              {!cred.url && cred.linkedinUrl && (
+                                <span className="hidden text-zinc-500 sm:inline dark:text-zinc-400">· post</span>
+                              )}
                               <ArrowUpRight className="h-3 w-3 opacity-75" />
                             </span>
                           </a>
                         ) : (
-                          <div className="flex items-baseline justify-between gap-4">
-                            <span className="text-zinc-800 dark:text-zinc-300">{cred.title}</span>
+                          <div className="flex items-start justify-between gap-4 sm:items-baseline">
+                            <div className="min-w-0">
+                              <div className="text-zinc-800 dark:text-zinc-300">{cred.title}</div>
+                              <div className="mt-0.5 text-[11px] text-zinc-500 sm:hidden dark:text-zinc-400">
+                                {cred.issuer}
+                              </div>
+                            </div>
                             <span className="shrink-0 text-[11px] text-zinc-600 tabular-nums md:text-[12.5px] dark:text-zinc-400">
                               <span className="hidden sm:inline">{cred.issuer} · </span>
                               <span>{cred.date}</span>
@@ -992,7 +1175,7 @@ export default function App() {
       />
       <ProjectModal
         project={selectedProject}
-        onClose={() => setSelectedProject(null)}
+        onClose={closeProjectModal}
       />
       <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
     </div>

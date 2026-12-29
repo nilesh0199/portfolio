@@ -12,8 +12,8 @@ A minimal, editorial developer portfolio combining warm porcelain light mode and
 
 ## Highlights
 
-- **Tabbed Layout** — Four focused views (`Home`, `Projects`, `Activity`, `About`) with sliding pill navigation, keyboard arrow support, and URL hash routing.
-- **Adaptive Themes** — Light and dark modes toggled by an interactive Rive cat switch with a circular View Transitions reveal.
+- **Tabbed Layout** — Four focused views (`Home`, `Projects`, `Activity`, `About`) with sliding pill navigation, keyboard arrow support, and shareable URL routing (`/projects/<slug>`).
+- **Adaptive Themes** — Warm light default and deep obsidian dark mode toggled with the `Around` switch and a circular View Transitions reveal.
 - **Hackathon Showcase** — Clean two-column gallery highlighting six recent hackathon builds (`ClearHale`, `Secret Santa, Sorted`, `MetroMarg`, `Aayojan Ace`, `OfferClara`, and `LabelLens`) with detail modals, demos, and source links.
 - **Live GitHub Activity** — Real-time annual contribution heatmap with date/count tooltips, longest streak tracking, and recently pushed repositories.
 - **Background & Resume** — Verified education timeline, expandable program highlights, community/industrial exposure, certifications separated from participation & workshop certificates, notes/demos, and a print-ready resume preview.
@@ -31,13 +31,12 @@ A minimal, editorial developer portfolio combining warm porcelain light mode and
 ## Credits
 
 - [Cat following the mouse](https://rive.app/community/files/3920-8202-cat-following-the-mouse/) by `pedroalpera` (CC BY 4.0)
-- [Cat Toggle](https://rive.app/marketplace/7544-14519-cat-toggle/) by `Seenu` (CC BY 4.0)
 
 ## Contact
 
 - **Email:** [nileshthipe123@gmail.com](mailto:nileshthipe123@gmail.com)
 - **GitHub:** [@nilesh0199](https://github.com/nilesh0199)
-- **LinkedIn:** [nilesh-h-thipe-372291253](https://www.linkedin.com/in/nilesh-h-thipe-372291253/)
+- **LinkedIn:** [nileshthipe](https://www.linkedin.com/in/nileshthipe/)
 - **X (Twitter):** [@Nileshthipe19](https://x.com/Nileshthipe19)
 - **DEV:** [@nileshthipe](https://dev.to/nileshthipe)
 

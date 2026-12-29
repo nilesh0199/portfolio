@@ -108,7 +108,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
               </a>
               <span aria-hidden="true">|</span>
               <a href={PROFILE.linkedinUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                linkedin.com/in/nilesh-h-thipe-372291253
+                linkedin.com/in/nileshthipe
               </a>
             </p>
           </header>
@@ -127,7 +127,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
               Education
             </h2>
             <ul className="space-y-1.5">
-              {EDUCATION.map((edu) => (
+              {EDUCATION.filter((edu) => edu.id !== 'avn').map((edu) => (
                 <li key={edu.id} className="print-keep-together flex flex-wrap items-baseline justify-between gap-x-4">
                   <div>
                     <span className="font-semibold text-zinc-950 dark:text-white print:text-black">
@@ -257,7 +257,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
               Workshops &amp; Participation
             </h2>
             <ul className="space-y-1">
-              {PARTICIPATION_CERTIFICATES.map((c) => (
+              {PARTICIPATION_CERTIFICATES.filter((c) => c.id !== 'be10x-ai').map((c) => (
                 <li key={c.id} className="print-keep-together flex flex-wrap items-baseline justify-between gap-x-4">
                   <span className="min-w-0 flex-1 text-zinc-800 dark:text-zinc-200 print:text-black">
                     {c.title} — {c.issuer}

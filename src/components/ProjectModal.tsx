@@ -174,6 +174,28 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             )}
+            {displayed.articleUrl && (
+              <a
+                href={displayed.articleUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pressable inline-flex items-center gap-1 text-zinc-600 hover:text-emerald-700 dark:text-zinc-300 dark:hover:text-emerald-400"
+              >
+                Write-up
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            )}
+            {displayed.linkedinUrl && (
+              <a
+                href={displayed.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pressable inline-flex items-center gap-1 text-zinc-600 hover:text-emerald-700 dark:text-zinc-300 dark:hover:text-emerald-400"
+              >
+                LinkedIn post
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            )}
           </div>
         </div>
         </div>

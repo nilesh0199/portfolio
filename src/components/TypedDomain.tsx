@@ -5,8 +5,8 @@ interface TypedDomainProps {
 }
 
 /**
- * Looping typewriter animation for the domain prompt in the top header.
- * Types out smoothly, blinks for 4 seconds, erases cleanly, and repeats.
+ * One-shot typewriter animation for the domain prompt in the top header.
+ * Types out once on load, then displays the full URL permanently.
  */
 export function TypedDomain({ text }: TypedDomainProps) {
   const [count, setCount] = useState(() =>
@@ -15,65 +15,39 @@ export function TypedDomain({ text }: TypedDomainProps) {
       ? text.length
       : 0,
   );
-  const [paused, setPaused] = useState(false);
+  const [done, setDone] = useState(() =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setCount(text.length);
-      setPaused(true);
+      setDone(true);
       return;
     }
 
     let cancelled = false;
     let timer = 0;
     let i = 0;
-    let phase: 'typing' | 'waiting' | 'deleting' | 'restart' = 'typing';
 
     setCount(0);
-    setPaused(false);
+    setDone(false);
 
     const tick = () => {
       if (cancelled) return;
-
-      if (phase === 'typing') {
-        i += 1;
-        setCount(i);
-        if (i >= text.length) {
-          phase = 'waiting';
-          setPaused(true);
-          timer = window.setTimeout(tick, 4000);
-          return;
-        }
-        const ch = text[i - 1];
-        const delay = ch === '.' ? 150 : 62 + (i % 3) * 18;
-        timer = window.setTimeout(tick, delay);
+      i += 1;
+      setCount(i);
+      if (i >= text.length) {
+        setDone(true);
         return;
       }
-
-      if (phase === 'waiting') {
-        phase = 'deleting';
-        setPaused(false);
-        timer = window.setTimeout(tick, 40);
-        return;
-      }
-
-      if (phase === 'deleting') {
-        i -= 1;
-        setCount(i);
-        if (i <= 0) {
-          phase = 'restart';
-          timer = window.setTimeout(tick, 480);
-          return;
-        }
-        timer = window.setTimeout(tick, 32);
-        return;
-      }
-
-      phase = 'typing';
-      timer = window.setTimeout(tick, 60);
+      const ch = text[i - 1];
+      const delay = ch === '.' ? 130 : 48 + (i % 3) * 16;
+      timer = window.setTimeout(tick, delay);
     };
 
-    timer = window.setTimeout(tick, 300);
+    timer = window.setTimeout(tick, 220);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
@@ -82,7 +56,7 @@ export function TypedDomain({ text }: TypedDomainProps) {
 
   return (
     <a
-      href="#"
+      href="/"
       aria-label={text}
       className="pressable inline-flex items-center gap-2 text-[13.5px] font-semibold tracking-[-0.015em] text-zinc-950 transition-colors hover:text-black sm:text-[14px] dark:font-medium dark:text-zinc-50 dark:hover:text-white"
     >
@@ -91,8 +65,8 @@ export function TypedDomain({ text }: TypedDomainProps) {
         <span>{text.slice(0, count)}</span>
         <span
           aria-hidden="true"
-          className={`ml-0.5 inline-block h-[15px] w-[8px] translate-y-[0.5px] rounded-[1px] bg-emerald-600 shadow-[0_0_8px_rgba(16,185,129,0.4)] dark:bg-emerald-400 dark:shadow-[0_0_10px_rgba(52,211,153,0.5)] ${
-            paused ? 'cursor-blink' : ''
+          className={`ml-0.5 inline-block h-[15px] w-[8px] translate-y-[0.5px] rounded-[1px] bg-emerald-600 shadow-[0_0_8px_rgba(16,185,129,0.4)] transition-opacity duration-300 dark:bg-emerald-400 dark:shadow-[0_0_10px_rgba(52,211,153,0.5)] ${
+            done ? 'opacity-0' : 'opacity-100'
           }`}
         />
       </span>
