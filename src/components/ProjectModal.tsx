@@ -98,9 +98,9 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               type="button"
               onClick={onClose}
               aria-label="Close project details"
-              className="pressable flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#d6d2c8] text-zinc-700 hover:border-[#bdb8ac] hover:bg-[#efede6] hover:text-zinc-950 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-900 dark:hover:text-white"
+              className="pressable flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-zinc-400/80 bg-zinc-200/85 text-zinc-900 shadow-[0_1px_2px_rgba(0,0,0,0.06)] hover:border-zinc-950 hover:bg-zinc-950 hover:text-white dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-zinc-100 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4 stroke-[2.25]" />
             </button>
           </div>
 

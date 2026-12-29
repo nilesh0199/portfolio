@@ -77,6 +77,7 @@ export interface NoteItem {
   source: string;
   date: string;
   url: string;
+  videoUrl?: string;
   kind: 'article' | 'demo';
 }
 
@@ -111,7 +112,7 @@ export const PROFILE = {
   version: 'v1.0.0',
   lastUpdated: 'Dec 29, 2026',
   fallbackContributions: {
-    total: 652,
+    total: 717,
     activeDays: 71,
     longestStreak: 19,
   },
@@ -186,7 +187,7 @@ export const PROJECTS: ProjectItem[] = [
     motif: 'AQI · PM2.5',
   },
   {
-    slug: 'winter-hacks',
+    slug: 'secret-santa-sorted',
     title: 'Secret Santa, Sorted',
     shortLabel: 'SANTA.SH',
     tagline: "Draws secret gift pairs so even the host can't peek — built in Next.js on AWS.",
@@ -207,7 +208,7 @@ export const PROJECTS: ProjectItem[] = [
     liveUrl: 'https://se-fa4a1739adc3467198c1d7e12df6b227.ecs.ap-southeast-2.on.aws',
     videoUrl: 'https://www.youtube.com/watch?v=2oOvU4MXZXw',
     articleUrl: 'https://dev.to/nileshthipe/why-normal-secret-santa-apps-break-building-secret-santa-sorted-on-aws-2863',
-    coverImage: '/projects/winter-hacks.webp',
+    coverImage: '/projects/secret-santa-sorted.webp',
     featured: true,
     pattern: 'checker',
     accent: '#38bdf8',
@@ -630,6 +631,7 @@ export const NOTES: NoteItem[] = [
     source: 'dev.to',
     date: 'Dec 2026',
     url: 'https://dev.to/nileshthipe/why-normal-secret-santa-apps-break-building-secret-santa-sorted-on-aws-2863',
+    videoUrl: 'https://www.youtube.com/watch?v=2oOvU4MXZXw',
     kind: 'article',
   },
   {
@@ -637,6 +639,7 @@ export const NOTES: NoteItem[] = [
     source: 'dev.to',
     date: 'Nov 2026',
     url: 'https://dev.to/nileshthipe/clearhale-beyond-aqi-numbers-making-air-quality-easier-to-understand-1glk',
+    videoUrl: 'https://www.youtube.com/watch?v=lGcJ2hVKRLY',
     kind: 'article',
   },
   {
@@ -651,6 +654,7 @@ export const NOTES: NoteItem[] = [
     source: 'dev.to',
     date: 'Oct 2026',
     url: 'https://dev.to/nileshthipe/aayojan-ace-building-an-ai-powered-event-planner-that-adapts-when-plans-change-2b4e',
+    videoUrl: 'https://youtu.be/MADncJBkCgo',
     kind: 'article',
   },
   {
@@ -658,6 +662,7 @@ export const NOTES: NoteItem[] = [
     source: 'dev.to',
     date: 'Oct 2026',
     url: 'https://dev.to/nileshthipe/before-you-pay-for-that-internship-building-offerclara-with-wispr-flow-no-2n3e',
+    videoUrl: 'https://youtu.be/uXINb5E6vwg',
     kind: 'article',
   },
   {
@@ -665,28 +670,8 @@ export const NOTES: NoteItem[] = [
     source: 'dev.to',
     date: 'Oct 2026',
     url: 'https://dev.to/nileshthipe/a-metro-closure-is-a-graph-problem-building-metromarg-with-falkordb-52j6',
+    videoUrl: 'https://youtu.be/gkXa_tMcAOI',
     kind: 'article',
-  },
-  {
-    title: 'Secret Santa, Sorted — Winter Hacks walkthrough',
-    source: 'youtube',
-    date: 'Dec 2026',
-    url: 'https://www.youtube.com/watch?v=2oOvU4MXZXw',
-    kind: 'demo',
-  },
-  {
-    title: 'ClearHale — clean air intelligence demo',
-    source: 'youtube',
-    date: 'Dec 2026',
-    url: 'https://www.youtube.com/watch?v=lGcJ2hVKRLY',
-    kind: 'demo',
-  },
-  {
-    title: 'MetroMarg — FalkorDB + Gemini graph routing demo',
-    source: 'youtube',
-    date: 'Nov 2026',
-    url: 'https://youtu.be/gkXa_tMcAOI',
-    kind: 'demo',
   },
 ];
 

@@ -39,15 +39,17 @@ export function TypedDomain({ text }: TypedDomainProps) {
       i += 1;
       setCount(i);
       if (i >= text.length) {
-        setDone(true);
+        timer = window.setTimeout(() => {
+          if (!cancelled) setDone(true);
+        }, 650);
         return;
       }
       const ch = text[i - 1];
-      const delay = ch === '.' ? 130 : 48 + (i % 3) * 16;
+      const delay = ch === '.' ? 260 : 95 + (i % 3) * 28;
       timer = window.setTimeout(tick, delay);
     };
 
-    timer = window.setTimeout(tick, 220);
+    timer = window.setTimeout(tick, 380);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);

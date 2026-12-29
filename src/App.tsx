@@ -53,12 +53,21 @@ function useKolkataClock(): string {
   return `${time} IST`;
 }
 
+const LEGACY_PROJECT_SLUGS: Record<string, string> = {
+  'winter-hacks': 'secret-santa-sorted',
+};
+
+function resolveProjectSlug(raw: string): string {
+  const normalized = raw.toLowerCase();
+  return LEGACY_PROJECT_SLUGS[normalized] ?? normalized;
+}
+
 function parseRoute(): { tab: TabId; projectSlug: string | null } {
   if (typeof window === 'undefined') return { tab: 'home', projectSlug: null };
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
   const projMatch = path.match(/^\/projects\/([^/]+)$/);
   if (projMatch) {
-    return { tab: 'projects', projectSlug: decodeURIComponent(projMatch[1]) };
+    return { tab: 'projects', projectSlug: resolveProjectSlug(decodeURIComponent(projMatch[1])) };
   }
   const seg = path.slice(1).toLowerCase();
   if (TABS.some((t) => t.id === seg)) {
@@ -174,10 +183,17 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Keep document title descriptive per tab / project
+  // Keep document title descriptive per tab / project and canonicalize legacy slugs
   useEffect(() => {
     if (selectedProject) {
       document.title = `${selectedProject.title} — ${PROFILE.name}`;
+      const canonicalPath = `/projects/${selectedProject.slug}`;
+      if (
+        window.location.pathname.startsWith('/projects/') &&
+        window.location.pathname !== canonicalPath
+      ) {
+        window.history.replaceState(null, '', canonicalPath);
+      }
     } else if (activeTab === 'home') {
       document.title = PROFILE.name;
     } else {
@@ -310,13 +326,6 @@ export default function App() {
         ? 'tab-enter-next'
         : 'tab-enter-prev'
       : 'tab-enter';
-
-  // Sync browser back/forward hash navigation
-  useEffect(() => {
-    const onHash = () => setActiveTab(getInitialTab());
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
-  }, []);
 
   // Lock background scroll while any overlay modal is open
   useEffect(() => {
@@ -459,7 +468,7 @@ export default function App() {
                   and cloud security.
                 </h2>
                 <p className="text-xs leading-6 text-zinc-600 md:text-[13.5px] md:leading-7 dark:text-zinc-300">
-                  2nd-year BCA @ GH Raisoni · $100 Wispr × WeMakeDevs · PromptWars 97.19 · 1st TechKrunch
+                  2nd-year BCA @ GH Raisoni · 48 merged OSS PRs · $100 Wispr × WeMakeDevs · PromptWars 97.19
                 </p>
                 <dl className="grid grid-cols-[50px_1fr] items-baseline gap-x-3 gap-y-1.5 pt-0.5 text-[11.5px] leading-6 md:grid-cols-[58px_1fr] md:text-[13px] md:leading-7">
                   <dt className="font-mono text-[11px] text-zinc-500 md:text-[12px] dark:text-zinc-400">
@@ -588,9 +597,29 @@ export default function App() {
 
               <ul className="divide-y divide-zinc-200/90 border-y border-zinc-200/90 dark:divide-zinc-800/80 dark:border-zinc-800/80">
                 <li className="flex flex-col gap-0.5 py-3 text-xs sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 md:py-3.5 md:text-[13.5px]">
-                  <span className="font-medium text-zinc-900 dark:text-zinc-100">
-                    NVIDIA 6G Developer Program
+                  <a
+                    href="https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Anilesh0199+-user%3Anilesh0199"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pressable inline-flex items-center gap-1 font-medium text-zinc-900 hover:text-emerald-700 dark:text-zinc-100 dark:hover:text-emerald-400"
+                  >
+                    <span>48 Merged External PRs · JWT/Redis, etcd &amp; DevTrack</span>
+                    <ArrowUpRight className="h-3 w-3 shrink-0 text-zinc-500 dark:text-zinc-400" />
+                  </a>
+                  <span className="shrink-0 tabular-nums text-[11.5px] text-zinc-500 md:text-[12.5px] dark:text-zinc-400">
+                    2026
                   </span>
+                </li>
+                <li className="flex flex-col gap-0.5 py-3 text-xs sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 md:py-3.5 md:text-[13.5px]">
+                  <a
+                    href="https://www.linkedin.com/feed/update/urn:li:activity:7536477941141250048/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pressable inline-flex items-center gap-1 font-medium text-zinc-900 hover:text-emerald-700 dark:text-zinc-100 dark:hover:text-emerald-400"
+                  >
+                    <span>NVIDIA 6G Developer Program</span>
+                    <ArrowUpRight className="h-3 w-3 shrink-0 text-zinc-500 dark:text-zinc-400" />
+                  </a>
                   <span className="shrink-0 tabular-nums text-[11.5px] text-zinc-500 md:text-[12.5px] dark:text-zinc-400">
                     Dec 2026
                   </span>
@@ -606,14 +635,6 @@ export default function App() {
                   </button>
                   <span className="shrink-0 tabular-nums text-[11.5px] text-zinc-500 md:text-[12.5px] dark:text-zinc-400">
                     Oct 2026
-                  </span>
-                </li>
-                <li className="flex flex-col gap-0.5 py-3 text-xs sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 md:py-3.5 md:text-[13.5px]">
-                  <span className="font-medium text-zinc-900 dark:text-zinc-100">
-                    1st Place · TechKrunch Brain Bytes
-                  </span>
-                  <span className="shrink-0 tabular-nums text-[11.5px] text-zinc-500 md:text-[12.5px] dark:text-zinc-400">
-                    Apr 2026
                   </span>
                 </li>
               </ul>
@@ -731,14 +752,26 @@ export default function App() {
                     </p>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setResumeOpen(true)}
-                  className="pressable inline-flex shrink-0 cursor-pointer items-center gap-1 pt-1 text-xs font-medium text-emerald-700 hover:text-emerald-800 md:text-[13.5px] dark:text-emerald-400 dark:hover:text-emerald-300"
-                >
-                  Resume
-                  <ArrowUpRight className="h-3 w-3" />
-                </button>
+                {PROFILE.resumePath ? (
+                  <a
+                    href={PROFILE.resumePath}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pressable inline-flex shrink-0 items-center gap-1 pt-1 text-xs font-medium text-emerald-700 hover:text-emerald-800 md:text-[13.5px] dark:text-emerald-400 dark:hover:text-emerald-300"
+                  >
+                    Resume
+                    <ArrowUpRight className="h-3 w-3" />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setResumeOpen(true)}
+                    className="pressable inline-flex shrink-0 cursor-pointer items-center gap-1 pt-1 text-xs font-medium text-emerald-700 hover:text-emerald-800 md:text-[13.5px] dark:text-emerald-400 dark:hover:text-emerald-300"
+                  >
+                    Resume
+                    <ArrowUpRight className="h-3 w-3" />
+                  </button>
+                )}
               </div>
 
               <div className="space-y-4 text-[13px] leading-[1.75] text-zinc-700 sm:text-[14px] dark:text-zinc-300">
@@ -751,8 +784,8 @@ export default function App() {
               <div className="grid grid-cols-2 gap-3 pt-1 sm:grid-cols-4">
                 {[
                   { value: `${PROJECTS.length}`, label: 'hackathon builds' },
+                  { value: '48', label: 'merged OSS PRs' },
                   { value: liveStats.total.toLocaleString(), label: 'contribs / year' },
-                  { value: '1st · 2nd', label: 'campus podiums' },
                   { value: `${CREDENTIALS.length}`, label: 'certifications' },
                 ].map((stat) => (
                   <div
@@ -1104,32 +1137,54 @@ export default function App() {
                   <ArrowUpRight className="h-3 w-3" />
                 </a>
               </div>
-              <ul className="space-y-2.5 text-xs md:space-y-3 md:text-[13.5px]">
+              <ul className="space-y-3 text-xs md:space-y-3 md:text-[13.5px]">
                 {NOTES.map((note) => (
-                  <li key={note.url}>
+                  <li
+                    key={note.url}
+                    className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
+                  >
                     <a
                       href={note.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="pressable group flex items-baseline justify-between gap-4"
+                      className="pressable min-w-0 text-zinc-900 transition-colors hover:text-emerald-700 dark:text-zinc-200 dark:hover:text-emerald-400"
                     >
-                      <span className="text-zinc-900 transition-colors group-hover:text-emerald-700 dark:text-zinc-200 dark:group-hover:text-emerald-400">
-                        <span className="mr-2 text-zinc-400 dark:text-zinc-500">›</span>
-                        {note.title}
-                      </span>
-                      <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-zinc-600 group-hover:text-zinc-950 md:text-[12.5px] dark:text-zinc-400 dark:group-hover:text-zinc-100">
+                      <span className="mr-2 text-zinc-400 dark:text-zinc-500">›</span>
+                      {note.title}
+                    </a>
+                    <span className="inline-flex shrink-0 items-center gap-1.5 pl-4 text-[11px] text-zinc-600 sm:pl-0 md:text-[12.5px] dark:text-zinc-400">
+                      <a
+                        href={note.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="pressable inline-flex items-center gap-0.5 hover:text-zinc-950 dark:hover:text-zinc-100"
+                      >
                         <span>{note.source}</span>
                         <ArrowUpRight className="h-3 w-3 opacity-75" />
-                      </span>
-                    </a>
+                      </a>
+                      {note.videoUrl && (
+                        <>
+                          <span className="text-zinc-400 dark:text-zinc-600">·</span>
+                          <a
+                            href={note.videoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="pressable inline-flex items-center gap-0.5 hover:text-emerald-700 dark:hover:text-emerald-400"
+                          >
+                            <span>demo</span>
+                            <ArrowUpRight className="h-3 w-3 opacity-75" />
+                          </a>
+                        </>
+                      )}
+                    </span>
                   </li>
                 ))}
               </ul>
             </section>
 
             {/* Connect links */}
-            <footer className="border-t border-zinc-200/90 pt-10 text-xs md:text-[13.5px] dark:border-zinc-800/80">
-              <ul className="flex flex-wrap items-center gap-x-7 gap-y-3">
+            <footer className="border-t border-zinc-200/90 pt-10 text-xs md:text-[13px] dark:border-zinc-800/80">
+              <ul className="flex flex-wrap items-center gap-x-5 gap-y-3">
                 {SOCIALS.map((social) => (
                   <li key={social.id}>
                     <a
@@ -1166,7 +1221,13 @@ export default function App() {
       <TerminalModal
         open={terminalOpen}
         onClose={() => setTerminalOpen(false)}
-        onOpenResume={() => setResumeOpen(true)}
+        onOpenResume={() => {
+          if (PROFILE.resumePath) {
+            window.open(PROFILE.resumePath, '_blank', 'noopener,noreferrer');
+          } else {
+            setResumeOpen(true);
+          }
+        }}
         onSelectProjectSlug={handleSelectProjectSlug}
         onSwitchTab={selectTab}
         theme={theme}

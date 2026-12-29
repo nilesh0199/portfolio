@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Copy, Maximize2, Minimize2, Terminal, Trash2, X } from 'lucide-react';
 import {
   CREDENTIALS,
   EDUCATION,
@@ -19,7 +19,7 @@ import type { Theme } from './ThemeToggle';
 
 interface TerminalLine {
   text: string;
-  tone?: 'default' | 'muted' | 'accent' | 'error' | 'head';
+  tone?: 'default' | 'muted' | 'accent' | 'error' | 'head' | 'dir';
 }
 
 interface TerminalEntry {
@@ -27,6 +27,8 @@ interface TerminalEntry {
   prompt: string;
   command: string;
   lines: TerminalLine[];
+  failed?: boolean;
+  timestamp: string;
 }
 
 interface PickerItem {
@@ -148,6 +150,112 @@ const MAN_PAGES: Record<string, string[]> = {
 
 const HINT_COMMANDS = ['help', 'gh', 'projects', 'neofetch'];
 
+const FILE_SUGGESTIONS = [
+  ...PROJECTS.map((p) => p.slug),
+  'README.md',
+  'skills.txt',
+  'contact.txt',
+  'bio.txt',
+  'education.txt',
+  'highlights.txt',
+  'certs.txt',
+  'events.txt',
+  '.gitconfig',
+  '.profile',
+  '.theme',
+  'github',
+  'linkedin',
+  'x',
+  'dev',
+];
+
+function formatLoginStamp(ms: number): string {
+  const d = new Date(ms);
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: PROFILE.timezone,
+    weekday: 'short',
+    month: 'short',
+    day: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).formatToParts(d);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  return `${get('weekday')} ${get('month')} ${get('day')} ${get('hour')}:${get('minute')}:${get('second')} ${get('year')}`;
+}
+
+function formatShortTime(ms: number): string {
+  return new Date(ms).toLocaleTimeString('en-IN', {
+    timeZone: PROFILE.timezone,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+}
+
+function getInlineSuggestion(rawInput: string, history: string[]): string | null {
+  const raw = rawInput.trimStart();
+  if (!raw || raw.length > 64) return null;
+  const lower = raw.toLowerCase();
+
+  // Prioritize recent history match when it extends the current input
+  const histMatch = history.find((h) => h.toLowerCase().startsWith(lower) && h.length > raw.length);
+  if (histMatch) return rawInput + histMatch.slice(raw.length);
+
+  const trailingSpace = /\s$/.test(raw);
+  const parts = raw.trim().split(/\s+/);
+  if (parts.length === 1 && !trailingSpace) {
+    const match = COMMAND_LIST.find((c) => c.startsWith(parts[0].toLowerCase()) && c !== parts[0].toLowerCase());
+    return match ? rawInput + match.slice(parts[0].length) : null;
+  }
+
+  const verb = parts[0].toLowerCase();
+  const partial = trailingSpace ? '' : (parts[parts.length - 1] ?? '').toLowerCase();
+  let candidates: string[] = [];
+  if (verb === 'cat' || verb === 'open' || verb === 'xdg-open') {
+    candidates = FILE_SUGGESTIONS;
+  } else if (verb === 'cd' || verb === 'ls') {
+    candidates = ['projects', 'about', 'notes', '..'];
+  } else if (verb === 'goto') {
+    candidates = ['home', 'projects', 'activity', 'about'];
+  } else if (verb === 'theme') {
+    candidates = ['light', 'dark', 'set', 'toggle'];
+  } else if (verb === 'man') {
+    candidates = Object.keys(MAN_PAGES);
+  } else if (verb === 'gh') {
+    candidates = ['repo', 'list', 'view', 'open', 'status', ...PROJECTS.map((p) => p.slug)];
+  }
+  const found = candidates.find((c) => c.toLowerCase().startsWith(partial) && c.length > partial.length);
+  return found ? rawInput + found.slice(partial.length) : null;
+}
+
+const URL_REGEX = /(https?:\/\/[^\s)]+)/g;
+
+function renderLinkedText(text: string) {
+  if (!text.includes('http://') && !text.includes('https://')) return text;
+  const parts = text.split(URL_REGEX);
+  return parts.map((part, idx) => {
+    if (/^https?:\/\//.test(part)) {
+      return (
+        <a
+          key={idx}
+          href={part}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="underline decoration-zinc-500/70 underline-offset-2 transition-colors hover:text-emerald-300 hover:decoration-emerald-400"
+        >
+          {part}
+        </a>
+      );
+    }
+    return part;
+  });
+}
+
 function useIsTouchDevice(): boolean {
   const [isTouch, setIsTouch] = useState(false);
 
@@ -180,6 +288,10 @@ export function TerminalModal({
   const [picker, setPicker] = useState<ActivePicker | null>(null);
   const [bootTime] = useState(() => Date.now());
   const [entries, setEntries] = useState<TerminalEntry[]>([]);
+  const [showBanner, setShowBanner] = useState(true);
+  const [expanded, setExpanded] = useState(false);
+  const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [termSize, setTermSize] = useState({ cols: 80, rows: 20 });
 
   const { rendered, visible } = useAnimatedPresence(open, 280);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -187,7 +299,16 @@ export function TerminalModal({
   const scrollRef = useRef<HTMLDivElement>(null);
   const idRef = useRef(1);
 
+  const loginStamp = useMemo(() => formatLoginStamp(bootTime), [bootTime]);
+  const suggestion = useMemo(
+    () => (picker ? null : getInlineSuggestion(input, history)),
+    [input, history, picker],
+  );
+  const lastFailed = entries.length > 0 && Boolean(entries[entries.length - 1]?.failed);
+
   const restoreFocus = () => {
+    const sel = typeof window !== 'undefined' ? window.getSelection()?.toString() : '';
+    if (sel) return;
     if (picker) pickerRef.current?.focus();
     else inputRef.current?.focus();
   };
@@ -199,11 +320,29 @@ export function TerminalModal({
   }, [open, picker]);
 
   useEffect(() => {
+    if (!open || !scrollRef.current) return;
+    const el = scrollRef.current;
+    const updateSize = () => {
+      const innerW = Math.max(200, el.clientWidth - 36);
+      const innerH = Math.max(120, el.clientHeight - 28);
+      setTermSize({
+        cols: Math.max(32, Math.floor(innerW / 7.2)),
+        rows: Math.max(10, Math.floor(innerH / 20)),
+      });
+    };
+    updateSize();
+    const ro = new ResizeObserver(updateSize);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [open, rendered, expanded]);
+
+  useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l') {
         e.preventDefault();
         setEntries([]);
+        setShowBanner(false);
         return;
       }
       if (e.key === 'Escape') {
@@ -224,16 +363,52 @@ export function TerminalModal({
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [entries, open, picker]);
+  }, [entries, open, picker, expanded]);
 
   if (!rendered) return null;
 
   const state = visible ? 'open' : 'closed';
 
-  const pushEntry = (command: string, lines: TerminalLine[], promptOverride?: string) => {
+  const clearScrollback = () => {
+    setEntries([]);
+    setShowBanner(false);
+    setPicker(null);
+    window.setTimeout(() => inputRef.current?.focus(), 0);
+  };
+
+  const copyEntry = async (entry: TerminalEntry) => {
+    const out = [
+      entry.command ? `nilesh@nileshterminal:${entry.prompt}$ ${entry.command}` : '',
+      ...entry.lines.map((l) => l.text),
+    ]
+      .filter(Boolean)
+      .join('\n');
+    try {
+      await navigator.clipboard.writeText(out);
+      setCopiedId(entry.id);
+      window.setTimeout(() => setCopiedId((prev) => (prev === entry.id ? null : prev)), 1400);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const pushEntry = (
+    command: string,
+    lines: TerminalLine[],
+    promptOverride?: string,
+    failedOverride?: boolean,
+  ) => {
+    const failed = failedOverride ?? lines.some((l) => l.tone === 'error');
     setEntries((prev) => [
       ...prev,
-      { id: idRef.current++, prompt: promptOverride ?? cwd, command, lines },
+      {
+        id: idRef.current++,
+        prompt: promptOverride ?? cwd,
+        command,
+        lines,
+        failed,
+        timestamp: formatShortTime(Date.now()),
+      },
     ]);
   };
 
@@ -536,6 +711,7 @@ export function TerminalModal({
         { text: `repo:  ${proj.repoUrl}`, tone: 'muted' },
         ...(proj.liveUrl ? [{ text: `live:  ${proj.liveUrl}`, tone: 'muted' as const }] : []),
         ...(proj.videoUrl ? [{ text: `demo:  ${proj.videoUrl}`, tone: 'muted' as const }] : []),
+        ...(proj.articleUrl ? [{ text: `post:  ${proj.articleUrl}`, tone: 'muted' as const }] : []),
       ]);
       return;
     }
@@ -565,6 +741,7 @@ export function TerminalModal({
       case 'clear':
       case 'cls':
         setEntries([]);
+        setShowBanner(false);
         return;
 
       case 'exit':
@@ -591,7 +768,7 @@ export function TerminalModal({
         const secs = Math.floor((Date.now() - bootTime) / 1000);
         const mins = Math.floor(secs / 60);
         pushEntry(trimmed, [
-          { text: `up ${mins}m ${secs % 60}s, 1 user (tty0), load average: 0.04, 0.07, 0.05` },
+          { text: `up ${mins}m ${secs % 60}s, 1 user (pts/0), load average: 0.04, 0.07, 0.05` },
         ]);
         return;
       }
@@ -600,7 +777,9 @@ export function TerminalModal({
       case 'printenv':
         pushEntry(trimmed, [
           { text: `USER=${PROFILE.username}` },
+          { text: `LOGNAME=${PROFILE.username}` },
           { text: `HOSTNAME=${PROFILE.domain}` },
+          { text: `OSTYPE=linux-gnu` },
           { text: `HOME=/home/nilesh` },
           { text: `PWD=/home/nilesh${cwd === '~' ? '' : cwd.slice(1)}` },
           { text: `SHELL=/bin/nsh` },
@@ -704,31 +883,41 @@ export function TerminalModal({
           { perms: '-rw-r--r--', name: 'skills.txt', date: 'Dec 2026' },
           { perms: '-rw-r--r--', name: 'contact.txt', date: 'Dec 2026' },
         ];
-        pushEntry(trimmed, [
-          {
-            text: showLong
-              ? entriesList.map((e) => `${e.perms}  nilesh  ${e.date}  ${e.name}`).join('\n')
-              : entriesList.map((e) => e.name).join('  '),
-          },
-        ]);
+        pushEntry(
+          trimmed,
+          showLong
+            ? entriesList.map((e) => ({
+                text: `${e.perms}  nilesh  ${e.date}  ${e.name}`,
+                tone: e.name.endsWith('/') ? ('dir' as const) : ('default' as const),
+              }))
+            : [
+                {
+                  text: entriesList.filter((e) => e.name.endsWith('/')).map((e) => e.name).join('  '),
+                  tone: 'dir',
+                },
+                {
+                  text: entriesList.filter((e) => !e.name.endsWith('/')).map((e) => e.name).join('  '),
+                },
+              ],
+        );
         return;
       }
 
       case 'tree':
         pushEntry(trimmed, [
           { text: '.', tone: 'accent' },
-          { text: '├── projects/' },
+          { text: '├── projects/', tone: 'dir' },
           ...PROJECTS.map((p, i) => ({
             text: `│   ${i === PROJECTS.length - 1 ? '└──' : '├──'} ${p.slug}.md`,
             tone: 'muted' as const,
           })),
-          { text: '├── about/' },
+          { text: '├── about/', tone: 'dir' },
           { text: '│   ├── bio.txt', tone: 'muted' },
           { text: '│   ├── education.txt', tone: 'muted' },
           { text: '│   ├── highlights.txt', tone: 'muted' },
           { text: '│   ├── certs.txt', tone: 'muted' },
           { text: '│   └── events.txt', tone: 'muted' },
-          { text: '├── notes/' },
+          { text: '├── notes/', tone: 'dir' },
           { text: '├── README.md' },
           { text: '├── skills.txt' },
           { text: '└── contact.txt' },
@@ -907,7 +1096,12 @@ export function TerminalModal({
 
       case 'resume':
       case 'cv':
-        pushEntry(trimmed, [{ text: 'opening resume preview...', tone: 'accent' }]);
+        pushEntry(trimmed, [
+          {
+            text: PROFILE.resumePath ? `opened ${PROFILE.resumePath}` : 'opening resume preview...',
+            tone: 'accent',
+          },
+        ]);
         onClose();
         onOpenResume();
         return;
@@ -951,7 +1145,15 @@ export function TerminalModal({
         return;
 
       case 'uname':
-        pushEntry(trimmed, [{ text: 'nileshterminal 1.0.0 web-x86_64 React/Vite Vercel' }]);
+        if (argLower === '-r') {
+          pushEntry(trimmed, [{ text: '6.8.0-51-generic' }]);
+        } else if (argLower.includes('-a')) {
+          pushEntry(trimmed, [
+            { text: `Linux ${PROFILE.domain} 6.8.0-51-generic #52-Ubuntu SMP x86_64 GNU/Linux` },
+          ]);
+        } else {
+          pushEntry(trimmed, [{ text: 'Linux' }]);
+        }
         return;
 
       case 'echo':
@@ -971,13 +1173,15 @@ export function TerminalModal({
         pushEntry(trimmed, [
           { text: '  _   _ _____   nilesh@nileshterminal.dev', tone: 'accent' },
           { text: ' | \\ | |_   _|  -------------------------', tone: 'muted' },
-          { text: ' |  \\| | | |    role:   BCA Student · AI Builder' },
-          { text: ' | |\\  | | |    loc:    Nagpur, India' },
-          { text: ' |_| \\_| |_|    host:   Vercel' },
+          { text: ' |  \\| | | |    os:     Linux x86_64 (GNU/Linux)' },
+          { text: ' | |\\  | | |    kernel: 6.8.0-51-generic' },
+          { text: ' |_| \\_| |_|    role:   BCA Student · AI Builder' },
+          { text: '                loc:    Nagpur, India' },
           { text: `                github: ${stats.total.toLocaleString()} contribs / yr` },
           { text: `                theme:  ${theme}` },
-          { text: `                tty:    ${isTouch ? 'touch' : 'keyboard-only'}` },
-          { text: `                shell:  nsh ${PROFILE.version}`, tone: 'muted' },
+          { text: `                tty:    ${isTouch ? 'pts/0 (touch)' : '/dev/pts/0'}` },
+          { text: `                size:   ${termSize.cols}x${termSize.rows}` },
+          { text: `                shell:  nsh ${PROFILE.version} (bash-compat)`, tone: 'muted' },
         ]);
         return;
 
@@ -1089,50 +1293,19 @@ export function TerminalModal({
       const next = historyIdx - 1;
       setHistoryIdx(next);
       setInput(history[next]);
-    } else if (e.key === 'Tab') {
-      e.preventDefault();
-      const raw = input.trimStart();
-      if (!raw) return;
-      const parts = raw.split(/\s+/);
-      if (parts.length === 1) {
-        const match = COMMAND_LIST.find((c) => c.startsWith(parts[0].toLowerCase()));
-        if (match) setInput(match);
-        return;
+    } else if (
+      e.key === 'Tab' ||
+      (e.key === 'ArrowRight' &&
+        suggestion &&
+        e.currentTarget.selectionStart === input.length &&
+        e.currentTarget.selectionEnd === input.length)
+    ) {
+      if (suggestion) {
+        e.preventDefault();
+        setInput(suggestion);
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
       }
-      const verb = parts[0].toLowerCase();
-      const partial = (parts[parts.length - 1] ?? '').toLowerCase();
-      const prefix = parts.slice(0, -1).join(' ');
-      let candidates: string[] = [];
-      if (verb === 'cat' || verb === 'open' || verb === 'xdg-open') {
-        candidates = [
-          ...PROJECTS.map((p) => p.slug),
-          'README.md',
-          'skills.txt',
-          'contact.txt',
-          'bio.txt',
-          'education.txt',
-          'certs.txt',
-          'events.txt',
-          '.gitconfig',
-          '.profile',
-          '.theme',
-          'github',
-          'linkedin',
-          'dev',
-        ];
-      } else if (verb === 'cd' || verb === 'ls') {
-        candidates = ['projects', 'about', 'notes', '..'];
-      } else if (verb === 'goto') {
-        candidates = ['home', 'projects', 'activity', 'about'];
-      } else if (verb === 'theme') {
-        candidates = ['light', 'dark', 'set', 'toggle'];
-      } else if (verb === 'man') {
-        candidates = Object.keys(MAN_PAGES);
-      } else if (verb === 'gh') {
-        candidates = ['repo', 'list', 'view', 'open', 'status', ...PROJECTS.map((p) => p.slug)];
-      }
-      const found = candidates.find((c) => c.toLowerCase().startsWith(partial));
-      if (found) setInput(`${prefix} ${found}`);
     }
   };
 
@@ -1140,6 +1313,8 @@ export function TerminalModal({
     switch (tone) {
       case 'accent':
         return 'text-emerald-400';
+      case 'dir':
+        return 'text-sky-400';
       case 'head':
         return 'text-zinc-50';
       case 'error':
@@ -1154,58 +1329,153 @@ export function TerminalModal({
   return (
     <div
       data-state={state}
-      className="no-print modal-backdrop fixed inset-0 z-50 flex items-start justify-center bg-zinc-950/60 px-4 pt-[11vh] backdrop-blur-md dark:bg-black/80"
-      onClick={() => {
-        if (isTouch) onClose();
-        else restoreFocus();
-      }}
+      className="no-print modal-backdrop fixed inset-0 z-50 flex items-start justify-center bg-zinc-950/60 px-3 pt-[6vh] backdrop-blur-md sm:px-4 sm:pt-[9vh] dark:bg-black/80"
+      onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Interactive portfolio terminal"
     >
       <div
         data-state={state}
-        className="modal-panel flex w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-zinc-700/80 bg-[#0b0b0e] shadow-2xl shadow-black/90"
+        className={`modal-panel flex w-full flex-col overflow-hidden rounded-xl border border-white/[0.12] bg-[#0c0c10]/[0.97] shadow-[0_32px_90px_-16px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl transition-[max-width] duration-300 ${
+          expanded ? 'max-w-4xl' : 'max-w-[740px]'
+        }`}
         onClick={(e) => {
           e.stopPropagation();
           if (!isTouch) restoreFocus();
         }}
       >
-        {/* Minimal TTY window chrome */}
-        <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-2.5 text-[11px] text-zinc-300">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]" />
-            <span>
-              nilesh@{PROFILE.domain}:{cwd}
+        {/* Realistic Ghostty / Warp-inspired title bar with session tab & visible top-right controls */}
+        <div className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#131318] px-3 text-[11px] text-zinc-300 select-none sm:px-3.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2 rounded-md border border-white/[0.08] bg-[#0c0c10] px-2.5 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+              <Terminal className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+              <span className="truncate font-medium text-zinc-100">nsh</span>
+              <span className="hidden text-zinc-600 sm:inline">·</span>
+              <span className="hidden truncate text-zinc-400 sm:inline">
+                nilesh@{PROFILE.domain}
+              </span>
+            </div>
+            <span className="hidden truncate text-[10.5px] text-zinc-500 md:inline">
+              {cwd}
             </span>
           </div>
-          {isTouch ? (
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            {entries.length > 0 && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  clearScrollback();
+                }}
+                aria-label="Clear terminal"
+                title="Clear scrollback (Ctrl+L)"
+                className="pressable flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-transparent text-zinc-400 hover:border-white/[0.1] hover:bg-white/[0.06] hover:text-zinc-100"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            )}
             <button
               type="button"
-              onClick={onClose}
-              aria-label="Close terminal"
-              className="pressable flex h-6 w-6 cursor-pointer items-center justify-center rounded text-zinc-300 hover:bg-zinc-800 hover:text-white"
+              onClick={(e) => {
+                e.stopPropagation();
+                setExpanded((prev) => !prev);
+                window.setTimeout(() => restoreFocus(), 20);
+              }}
+              aria-label={expanded ? 'Restore terminal size' : 'Expand terminal'}
+              title={expanded ? 'Restore size' : 'Expand window'}
+              className="pressable hidden h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-transparent text-zinc-400 hover:border-white/[0.1] hover:bg-white/[0.06] hover:text-zinc-100 sm:flex"
             >
-              <X className="h-3.5 w-3.5" />
+              {expanded ? (
+                <Minimize2 className="h-3.5 w-3.5" />
+              ) : (
+                <Maximize2 className="h-3.5 w-3.5" />
+              )}
             </button>
-          ) : (
-            <span className="text-[10.5px] text-zinc-400">Esc / exit</span>
-          )}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onClose();
+              }}
+              aria-label="Close terminal"
+              title="Close (Esc)"
+              className="pressable flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-zinc-600/80 bg-zinc-800/90 text-zinc-100 shadow-[0_1px_2px_rgba(0,0,0,0.35)] hover:border-zinc-100 hover:bg-zinc-100 hover:text-zinc-950"
+            >
+              <X className="h-3.5 w-3.5 stroke-[2.25]" />
+            </button>
+          </div>
         </div>
 
-        {/* Scrollback */}
+        {/* Scrollback + inline prompt (authentic single-surface TTY viewport) */}
         <div
           ref={scrollRef}
-          className="h-[330px] overflow-y-auto px-4 py-3 text-xs leading-5 sm:h-[370px]"
+          className={`terminal-scroll cursor-text overflow-y-auto px-4 py-3.5 font-mono text-[12px] leading-5 transition-[height] duration-300 sm:px-5 sm:text-[12.5px] ${
+            expanded ? 'h-[62dvh] max-h-[620px]' : 'h-[52dvh] max-h-[420px] sm:h-[400px]'
+          }`}
         >
           <div className="space-y-3">
+            {/* Authentic Linux login session banner */}
+            {showBanner && (
+              <div className="space-y-1 border-b border-white/[0.06] pb-3 text-[11.5px] leading-5">
+                <p className="text-zinc-300">
+                  Linux {PROFILE.domain} 6.8.0-51-generic x86_64 GNU/Linux
+                </p>
+                <p className="text-zinc-500">
+                  Last login: {loginStamp} on pts/0 from 127.0.0.1
+                </p>
+                <p className="text-zinc-400">
+                  <span className="text-emerald-400">nsh</span> {PROFILE.version}{' '}
+                  <span className="text-zinc-500">(xterm-256color)</span> · Type{' '}
+                  <span className="text-zinc-200">help</span>,{' '}
+                  <span className="text-zinc-200">Tab</span> to autocomplete, or{' '}
+                  <span className="text-zinc-200">gh</span> for repos.
+                </p>
+              </div>
+            )}
+
+            {/* Command blocks */}
             {entries.map((entry) => (
-              <div key={entry.id} className="space-y-1">
+              <div key={entry.id} className="group space-y-1">
                 {entry.command !== 'welcome' && (
-                  <div className="flex items-center gap-2 text-zinc-300">
-                    <span className="text-[11px] text-zinc-400">{entry.prompt}</span>
-                    <span className="text-emerald-400">❯</span>
-                    <span className="text-zinc-50">{entry.command}</span>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-0 text-[12px]">
+                      <span className="hidden text-emerald-400 sm:inline">
+                        nilesh@nileshterminal
+                      </span>
+                      <span className="hidden text-zinc-400 sm:inline">:</span>
+                      <span className="text-sky-400">{entry.prompt}</span>
+                      <span
+                        className={`mr-2 ${entry.failed ? 'text-rose-400' : 'text-emerald-400'}`}
+                      >
+                        $
+                      </span>
+                      <span className="break-all text-zinc-50">{entry.command}</span>
+                    </div>
+                    {!isTouch && entry.command && (
+                      <div className="flex shrink-0 items-center gap-1.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                        <span className="text-[10px] text-zinc-500 tabular-nums">
+                          {entry.timestamp}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            copyEntry(entry);
+                          }}
+                          aria-label="Copy command output"
+                          title="Copy block"
+                          className="flex h-5 w-5 cursor-pointer items-center justify-center rounded text-zinc-500 hover:bg-white/[0.08] hover:text-zinc-200"
+                        >
+                          {copiedId === entry.id ? (
+                            <Check className="h-3 w-3 text-emerald-400" />
+                          ) : (
+                            <Copy className="h-3 w-3" />
+                          )}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
                 {entry.lines.length > 0 && (
@@ -1213,9 +1483,9 @@ export function TerminalModal({
                     {entry.lines.map((line, i) => (
                       <pre
                         key={i}
-                        className={`whitespace-pre-wrap break-words font-mono text-[11.5px] leading-5 ${toneClass(line.tone)}`}
+                        className={`whitespace-pre-wrap break-words font-mono text-[11.5px] leading-5 sm:text-[12px] ${toneClass(line.tone)}`}
                       >
-                        {line.text}
+                        {renderLinkedText(line.text)}
                       </pre>
                     ))}
                   </div>
@@ -1231,7 +1501,7 @@ export function TerminalModal({
                 onKeyDown={handlePickerKeyDown}
                 role="listbox"
                 aria-label={picker.title}
-                className="mt-2 rounded-lg border border-zinc-700/80 bg-zinc-950 p-2 outline-none focus:border-emerald-400/70"
+                className="mt-2 rounded-lg border border-white/[0.1] bg-[#08080b] p-2 outline-none focus:border-emerald-400/70"
               >
                 <div className="mb-1.5 flex items-center justify-between gap-2 px-2 text-[11px]">
                   <span className="font-medium text-emerald-400">{picker.title}</span>
@@ -1307,58 +1577,89 @@ export function TerminalModal({
                 </ul>
               </div>
             )}
+
+            {/* Active inline Linux prompt with ghost autosuggestions */}
+            {!picker && (
+              <div className="flex items-center pt-0.5 text-[12px]">
+                <span className="hidden shrink-0 text-emerald-400 sm:inline">
+                  nilesh@nileshterminal
+                </span>
+                <span className="hidden shrink-0 text-zinc-400 sm:inline">:</span>
+                <span className="shrink-0 text-sky-400">{cwd}</span>
+                <span
+                  className={`mr-2 shrink-0 ${lastFailed ? 'text-rose-400' : 'text-emerald-400'}`}
+                >
+                  $
+                </span>
+                <div className="relative min-w-0 flex-1">
+                  {suggestion && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre font-mono text-[12px] leading-5 text-zinc-600 sm:text-[12.5px]"
+                    >
+                      <span className="invisible">{input}</span>
+                      {suggestion.slice(input.length)}
+                    </span>
+                  )}
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={handleInputKeyDown}
+                    aria-label="Terminal command input"
+                    autoComplete="off"
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    className="relative z-10 w-full bg-transparent font-mono text-[12px] leading-5 text-zinc-50 caret-emerald-400 focus:outline-none sm:text-[12.5px]"
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Prompt input */}
-        <div className="flex items-center gap-2 border-t border-zinc-800 px-4 py-2.5 text-xs">
-          <span className="text-[11px] text-zinc-400">{cwd}</span>
-          <span className="text-emerald-400">❯</span>
-          <input
-            ref={inputRef}
-            type="text"
-            value={input}
-            disabled={Boolean(picker)}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleInputKeyDown}
-            placeholder={
-              picker
-                ? isTouch
-                  ? 'tap an option above...'
-                  : '↑/↓ or j/k, Enter, Esc'
-                : 'type a command...'
-            }
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            className="w-full bg-transparent text-xs text-zinc-50 placeholder:text-zinc-500 focus:outline-none disabled:opacity-60"
-          />
-        </div>
-
-        {/* Minimal command hints: tappable on mobile/touch, non-interactive hints on desktop */}
-        <div className="flex flex-wrap items-center gap-1.5 border-t border-zinc-800 bg-zinc-950 px-4 py-2">
-          {HINT_COMMANDS.map((cmd) =>
-            isTouch ? (
-              <button
-                key={cmd}
-                type="button"
-                onClick={() => {
-                  setPicker(null);
-                  runCommand(cmd);
-                }}
-                className="pressable rounded border border-zinc-700/80 px-2.5 py-1 text-[10.5px] text-zinc-200 active:bg-zinc-800"
-              >
-                {cmd}
-              </button>
-            ) : (
-              <span
-                key={cmd}
-                className="pointer-events-none select-none rounded border border-zinc-800 bg-zinc-900/60 px-2 py-0.5 text-[10.5px] text-zinc-300"
-              >
-                {cmd}
+        {/* Slim tmux-style status bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] bg-[#131318] px-3.5 py-2 text-[10.5px] text-zinc-400 select-none">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {HINT_COMMANDS.map((cmd) =>
+              isTouch ? (
+                <button
+                  key={cmd}
+                  type="button"
+                  onClick={() => {
+                    setPicker(null);
+                    runCommand(cmd);
+                  }}
+                  className="pressable rounded border border-zinc-700/80 bg-zinc-900/70 px-2 py-0.5 text-[10.5px] text-zinc-200 active:bg-zinc-800"
+                >
+                  {cmd}
+                </button>
+              ) : (
+                <span
+                  key={cmd}
+                  className="pointer-events-none rounded border border-white/[0.07] bg-white/[0.03] px-1.5 py-0.5 text-[10px] text-zinc-300"
+                >
+                  {cmd}
+                </span>
+              ),
+            )}
+            {!isTouch && (
+              <span className="ml-1.5 hidden text-[10px] text-zinc-500 md:inline">
+                Tab complete · ↑↓ history · Esc close
               </span>
-            ),
-          )}
+            )}
+          </div>
+          <div className="hidden items-center gap-2.5 text-[10px] text-zinc-500 tabular-nums sm:flex">
+            <span>{picker ? 'MENU' : lastFailed ? 'EXIT 1' : 'READY'}</span>
+            <span>·</span>
+            <span>UTF-8</span>
+            <span>·</span>
+            <span>
+              {termSize.cols}×{termSize.rows}
+            </span>
+          </div>
         </div>
       </div>
     </div>
