@@ -521,7 +521,7 @@ export const EVENTS: EventItem[] = [
     id: 'aws-lambda',
     title: 'Serverless Applications with AWS Lambda',
     detail: 'Session by AWS Student Builder Group IGDTUW',
-    date: '2026',
+    date: 'Jul 2026',
     linkedinUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7481385326297632768/',
   },
   {
@@ -620,8 +620,8 @@ export const PARTICIPATION_CERTIFICATES: CredentialItem[] = [
 export const STACK: StackGroup[] = [
   { category: 'languages', items: ['TypeScript', 'JavaScript', 'Python', 'C', 'C++', 'SQL'] },
   { category: 'web', items: ['React', 'Next.js', 'Node.js', 'Express', 'Vite', 'Tailwind'] },
-  { category: 'ai / agents', items: ['Gemini', 'Google ADK', 'Groq', 'FalkorDB', 'Cloud Vision'] },
-  { category: 'cloud / db', items: ['Google Cloud', 'AWS', 'Supabase', 'Firebase', 'MongoDB'] },
+  { category: 'ai / agents', items: ['Gemini', 'Google ADK', 'Groq', 'Cloud Vision'] },
+  { category: 'data / cloud', items: ['Google Cloud', 'AWS', 'Supabase', 'Firebase', 'MongoDB', 'FalkorDB'] },
   { category: 'tools', items: ['Git', 'GitHub', 'Docker', 'Linux', 'Vercel', 'Render'] },
 ];
 

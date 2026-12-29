@@ -475,7 +475,7 @@ export default function App() {
                     Now
                   </dt>
                   <dd className="text-zinc-700 dark:text-zinc-300">
-                    NVIDIA 6G Dev Program · Google Cloud Arcade: Legend&nbsp;Tier
+                    NVIDIA 6G Dev Program
                   </dd>
                   <dt className="font-mono text-[11px] text-zinc-500 md:text-[12px] dark:text-zinc-400">
                     Status
