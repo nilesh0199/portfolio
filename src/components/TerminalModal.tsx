@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Copy, Maximize2, Minimize2, Terminal, Trash2, X } from 'lucide-react';
+import { Check, Copy, Maximize2, Minimize2, Plus, Terminal, Trash2, X } from 'lucide-react';
 import {
   CREDENTIALS,
   EDUCATION,
@@ -25,10 +25,65 @@ interface TerminalLine {
 interface TerminalEntry {
   id: number;
   prompt: string;
+  promptKind?: 'ps1' | 'ps2';
+  promptLines?: PromptSegment[][];
   command: string;
   lines: TerminalLine[];
   failed?: boolean;
   timestamp: string;
+}
+
+interface PromptSegment {
+  text: string;
+  tone: 'user' | 'cwd' | 'symbol' | 'muted' | 'plain';
+  color?: string;
+  bold?: boolean;
+}
+
+interface TerminalSession {
+  id: number;
+  tty: number;
+  cwd: DirKey;
+  entries: TerminalEntry[];
+  showBanner: boolean;
+  input: string;
+  historyIdx: number;
+  multilineBuf: string | null;
+  picker: ActivePicker | null;
+}
+
+const DEFAULT_USER = 'guest';
+const DEFAULT_PS1 = '\\u@\\h:\\w\\$ ';
+const DEFAULT_PS2 = '> ';
+const DEFAULT_PS3 = '#? ';
+const DEFAULT_ALIASES: Record<string, string> = {
+  ll: 'ls -la',
+  la: 'ls -a',
+  '..': 'cd ..',
+};
+const MAX_TABS = 5;
+
+const STORAGE_KEYS = {
+  user: 'nileshterminal-user',
+  ps1: 'nileshterminal-ps1',
+  ps2: 'nileshterminal-ps2',
+  ps3: 'nileshterminal-ps3',
+  aliases: 'nileshterminal-aliases',
+  history: 'nileshterminal-history',
+} as const;
+
+function createSession(id: number, tty: number): TerminalSession {
+  return {
+    id,
+    tty,
+    cwd: '~',
+    entries: [],
+    showBanner: true,
+    input: '',
+    historyIdx: -1,
+    multilineBuf: null,
+    picker: null,
+  };
 }
 
 interface PickerItem {
@@ -80,6 +135,12 @@ const COMMAND_LIST = [
   'date',
   'env',
   'printenv',
+  'export',
+  'unset',
+  'alias',
+  'unalias',
+  'source',
+  'reset',
   'echo',
   'history',
   'theme',
@@ -146,6 +207,47 @@ const MAN_PAGES: Record<string, string[]> = {
     'SYNOPSIS',
     '  goto <home|projects|activity|about>',
   ],
+  export: [
+    'NAME',
+    '  export - set shell prompt and session variables',
+    'SYNOPSIS',
+    "  export PS1='\\u@\\h:\\w\\$ '   |   PS1='...'   |   unset PS1",
+    "  export PS2='> '             |   export PS3='#? '   |   export USER=alice",
+    'ESCAPES (PS1 / PS2 / PS3)',
+    '  \\u  user      \\h  short host   \\H  full host   \\w  cwd   \\W  base dir',
+    '  \\$  $ symbol  \\t  24h time     \\T  12h time    \\d  date  \\n  newline',
+    '  \\[\\e[36m\\]  cyan   \\[\\e[33m\\]  yellow   \\[\\e[35m\\]  magenta   \\[\\e[0m\\]  reset',
+  ],
+  unset: [
+    'NAME',
+    '  unset - reset PS1, PS2, PS3, or USER back to default',
+    'SYNOPSIS',
+    '  unset <PS1|PS2|PS3|USER>',
+  ],
+  alias: [
+    'NAME',
+    '  alias - list or define command shortcuts',
+    'SYNOPSIS',
+    "  alias   |   alias name='command'",
+    'EXAMPLES',
+    "  alias ll='ls -la'   alias me='neofetch'   unalias me",
+  ],
+  unalias: [
+    'NAME',
+    '  unalias - remove defined command aliases',
+    'SYNOPSIS',
+    '  unalias <name>   |   unalias -a',
+  ],
+  source: [
+    'NAME',
+    '  source - reload ~/.bashrc configuration',
+    'SYNOPSIS',
+    '  source ~/.bashrc   |   . ~/.bashrc',
+  ],
+  reset: [
+    'NAME',
+    '  reset - clear scrollback and reinitialize current tty',
+  ],
 };
 
 const HINT_COMMANDS = ['help', 'gh', 'projects', 'neofetch'];
@@ -160,6 +262,7 @@ const FILE_SUGGESTIONS = [
   'highlights.txt',
   'certs.txt',
   'events.txt',
+  '.bashrc',
   '.gitconfig',
   '.profile',
   '.theme',
@@ -196,7 +299,281 @@ function formatShortTime(ms: number): string {
   });
 }
 
-function getInlineSuggestion(rawInput: string, history: string[]): string | null {
+function readStoredString(key: string, fallback: string): string {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const val = localStorage.getItem(key);
+    return val !== null ? val : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStoredString(key: string, value: string | null) {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function readStoredHistory(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.history);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string').slice(0, 50) : [];
+  } catch {
+    return [];
+  }
+}
+
+function readStoredAliases(): Record<string, string> {
+  if (typeof window === 'undefined') return { ...DEFAULT_ALIASES };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.aliases);
+    if (!raw) return { ...DEFAULT_ALIASES };
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      const clean: Record<string, string> = {};
+      for (const [k, v] of Object.entries(parsed)) {
+        if (typeof v === 'string' && /^[a-zA-Z0-9._-]+$/.test(k)) clean[k] = v.slice(0, 80);
+      }
+      return clean;
+    }
+    return { ...DEFAULT_ALIASES };
+  } catch {
+    return { ...DEFAULT_ALIASES };
+  }
+}
+
+function writeStoredAliases(aliases: Record<string, string>) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.aliases, JSON.stringify(aliases));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+const ANSI_COLORS: Record<string, string> = {
+  '30': 'text-zinc-700',
+  '31': 'text-rose-400',
+  '32': 'text-emerald-400',
+  '33': 'text-amber-300',
+  '34': 'text-sky-400',
+  '35': 'text-fuchsia-400',
+  '36': 'text-cyan-400',
+  '37': 'text-zinc-100',
+  '90': 'text-zinc-500',
+  '91': 'text-rose-300',
+  '92': 'text-emerald-300',
+  '93': 'text-amber-200',
+  '94': 'text-sky-300',
+  '95': 'text-fuchsia-300',
+  '96': 'text-cyan-300',
+  '97': 'text-white',
+};
+
+function stripOuterQuotes(raw: string): string {
+  const trimmed = raw.trim();
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith("'") && trimmed.endsWith("'")) ||
+      (trimmed.startsWith('"') && trimmed.endsWith('"')))
+  ) {
+    return trimmed.slice(1, -1);
+  }
+  return trimmed;
+}
+
+function parseVarAssignment(input: string): { name: 'PS1' | 'PS2' | 'PS3' | 'USER'; value: string } | null {
+  const match = input.match(/^(?:export\s+)?(PS1|PS2|PS3|USER)=(.*)$/);
+  if (!match) return null;
+  const name = match[1] as 'PS1' | 'PS2' | 'PS3' | 'USER';
+  const value = stripOuterQuotes(match[2]).slice(0, 80);
+  return { name, value };
+}
+
+function needsContinuation(buffer: string): 'backslash' | 'single' | 'double' | null {
+  let inSingle = false;
+  let inDouble = false;
+  let escaped = false;
+  for (let i = 0; i < buffer.length; i++) {
+    const ch = buffer[i];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (ch === '\\' && !inSingle) {
+      escaped = true;
+      continue;
+    }
+    if (ch === "'" && !inDouble) {
+      inSingle = !inSingle;
+      continue;
+    }
+    if (ch === '"' && !inSingle) {
+      inDouble = !inDouble;
+    }
+  }
+  if (inSingle) return 'single';
+  if (inDouble) return 'double';
+  if (escaped) return 'backslash';
+  return null;
+}
+
+function formatShortDate(ms: number): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: PROFILE.timezone,
+    weekday: 'short',
+    month: 'short',
+    day: '2-digit',
+  }).formatToParts(new Date(ms));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  return `${get('weekday')} ${get('month')} ${get('day')}`;
+}
+
+function format12hTime(ms: number): string {
+  return new Date(ms).toLocaleTimeString('en-US', {
+    timeZone: PROFILE.timezone,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true,
+  }).replace(/\s?[AP]M$/i, '');
+}
+
+function expandPrompt(
+  template: string,
+  ctx: { user: string; cwd: string },
+): PromptSegment[][] {
+  const shortHost = PROFILE.domain.split('.')[0] ?? 'nileshterminal';
+  const baseDir = ctx.cwd === '~' ? '~' : ctx.cwd.split('/').pop() ?? ctx.cwd;
+  const now = Date.now();
+  const lines: PromptSegment[][] = [[]];
+  let activeColor: string | undefined;
+  let activeBold = false;
+
+  const pushSeg = (text: string, tone: PromptSegment['tone']) => {
+    if (!text) return;
+    lines[lines.length - 1].push({
+      text,
+      tone,
+      ...(activeColor ? { color: activeColor } : {}),
+      ...(activeBold ? { bold: true } : {}),
+    });
+  };
+
+  // Strip Bash non-printing wrappers \[ and \]
+  const cleaned = template.replace(/\\\[|\\\]/g, '');
+
+  for (let i = 0; i < cleaned.length; i++) {
+    const ch = cleaned[i];
+    if (ch === '\\' && i + 1 < cleaned.length) {
+      const next = cleaned[i + 1];
+      // Parse ANSI SGR escapes: \e[36m or \033[1;32m
+      if (next === 'e' && cleaned[i + 2] === '[') {
+        const end = cleaned.indexOf('m', i + 3);
+        if (end !== -1) {
+          const codes = cleaned.slice(i + 3, end).split(';');
+          for (const c of codes) {
+            if (c === '0' || c === '') {
+              activeColor = undefined;
+              activeBold = false;
+            } else if (c === '1') {
+              activeBold = true;
+            } else if (ANSI_COLORS[c]) {
+              activeColor = ANSI_COLORS[c];
+            }
+          }
+          i = end;
+          continue;
+        }
+      }
+      if (cleaned.slice(i, i + 5) === '\\033[') {
+        const end = cleaned.indexOf('m', i + 5);
+        if (end !== -1) {
+          const codes = cleaned.slice(i + 5, end).split(';');
+          for (const c of codes) {
+            if (c === '0' || c === '') {
+              activeColor = undefined;
+              activeBold = false;
+            } else if (c === '1') {
+              activeBold = true;
+            } else if (ANSI_COLORS[c]) {
+              activeColor = ANSI_COLORS[c];
+            }
+          }
+          i = end;
+          continue;
+        }
+      }
+      i += 1;
+      switch (next) {
+        case 'u':
+          pushSeg(ctx.user, 'user');
+          break;
+        case 'h':
+          pushSeg(shortHost, 'user');
+          break;
+        case 'H':
+          pushSeg(PROFILE.domain, 'user');
+          break;
+        case 'w':
+          pushSeg(ctx.cwd, 'cwd');
+          break;
+        case 'W':
+          pushSeg(baseDir, 'cwd');
+          break;
+        case '$':
+          pushSeg('$', 'symbol');
+          break;
+        case 't':
+          pushSeg(formatShortTime(now), 'muted');
+          break;
+        case 'T':
+          pushSeg(format12hTime(now), 'muted');
+          break;
+        case 'd':
+          pushSeg(formatShortDate(now), 'muted');
+          break;
+        case 's':
+          pushSeg('nsh', 'plain');
+          break;
+        case 'v':
+          pushSeg('1.0', 'muted');
+          break;
+        case 'n':
+          lines.push([]);
+          break;
+        case '\\':
+          pushSeg('\\', 'plain');
+          break;
+        default:
+          pushSeg(`\\${next}`, 'plain');
+      }
+    } else if (ch === '@' || ch === ':') {
+      const prev = lines[lines.length - 1][lines[lines.length - 1].length - 1];
+      const tone: PromptSegment['tone'] = ch === '@' && prev?.tone === 'user' ? 'user' : 'muted';
+      pushSeg(ch, tone);
+    } else {
+      pushSeg(ch, 'plain');
+    }
+  }
+  return lines;
+}
+
+function promptLinesToPlain(lines: PromptSegment[][]): string {
+  return lines.map((line) => line.map((s) => s.text).join('')).join('\n');
+}
+
+function getInlineSuggestion(
+  rawInput: string,
+  history: string[],
+  aliasNames: string[] = [],
+): string | null {
   const raw = rawInput.trimStart();
   if (!raw || raw.length > 64) return null;
   const lower = raw.toLowerCase();
@@ -225,6 +602,15 @@ function getInlineSuggestion(rawInput: string, history: string[]): string | null
     candidates = ['light', 'dark', 'set', 'toggle'];
   } else if (verb === 'man') {
     candidates = Object.keys(MAN_PAGES);
+  } else if (verb === 'source' || verb === '.') {
+    candidates = ['~/.bashrc', '.bashrc'];
+  } else if (verb === 'unalias') {
+    candidates = ['-a', ...aliasNames];
+  } else if (verb === 'export' || verb === 'unset') {
+    candidates =
+      verb === 'export'
+        ? ["PS1='\\u@\\h:\\w\\$ '", "PS2='> '", "PS3='#? '", 'USER=']
+        : ['PS1', 'PS2', 'PS3', 'USER'];
   } else if (verb === 'gh') {
     candidates = ['repo', 'list', 'view', 'open', 'status', ...PROJECTS.map((p) => p.slug)];
   }
@@ -281,17 +667,65 @@ export function TerminalModal({
   stats,
 }: TerminalModalProps) {
   const isTouch = useIsTouchDevice();
-  const [input, setInput] = useState('');
-  const [cwd, setCwd] = useState<DirKey>('~');
-  const [history, setHistory] = useState<string[]>([]);
-  const [historyIdx, setHistoryIdx] = useState(-1);
-  const [picker, setPicker] = useState<ActivePicker | null>(null);
+  const nextSessionIdRef = useRef(2);
+  const nextTtyRef = useRef(1);
+  const [sessions, setSessions] = useState<TerminalSession[]>(() => [createSession(1, 0)]);
+  const [activeSessionId, setActiveSessionId] = useState(1);
+  const [user, setUser] = useState<string>(() =>
+    readStoredString(STORAGE_KEYS.user, DEFAULT_USER) || DEFAULT_USER,
+  );
+  const [ps1, setPs1] = useState<string>(() => readStoredString(STORAGE_KEYS.ps1, DEFAULT_PS1));
+  const [ps2, setPs2] = useState<string>(() => readStoredString(STORAGE_KEYS.ps2, DEFAULT_PS2));
+  const [ps3, setPs3] = useState<string>(() => readStoredString(STORAGE_KEYS.ps3, DEFAULT_PS3));
+  const [aliases, setAliases] = useState<Record<string, string>>(readStoredAliases);
+  const [history, setHistory] = useState<string[]>(readStoredHistory);
   const [bootTime] = useState(() => Date.now());
-  const [entries, setEntries] = useState<TerminalEntry[]>([]);
-  const [showBanner, setShowBanner] = useState(true);
   const [expanded, setExpanded] = useState(false);
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [termSize, setTermSize] = useState({ cols: 80, rows: 20 });
+
+  const activeSession = sessions.find((s) => s.id === activeSessionId) ?? sessions[0];
+  const { cwd, entries, showBanner, input, historyIdx, multilineBuf, picker } = activeSession;
+
+  const updateActive = (fn: (s: TerminalSession) => TerminalSession) => {
+    const targetId = activeSession.id;
+    setSessions((prev) => prev.map((s) => (s.id === targetId ? fn(s) : s)));
+  };
+  const setCwd = (val: DirKey) => updateActive((s) => ({ ...s, cwd: val }));
+  const setInput = (val: string) => updateActive((s) => ({ ...s, input: val }));
+  const setHistoryIdx = (val: number) => updateActive((s) => ({ ...s, historyIdx: val }));
+  const setMultilineBuf = (val: string | null) => updateActive((s) => ({ ...s, multilineBuf: val }));
+  const setPicker = (val: ActivePicker | null) => updateActive((s) => ({ ...s, picker: val }));
+  const setShowBanner = (val: boolean) => updateActive((s) => ({ ...s, showBanner: val }));
+  const setEntries = (updater: TerminalEntry[] | ((prev: TerminalEntry[]) => TerminalEntry[])) =>
+    updateActive((s) => ({
+      ...s,
+      entries: typeof updater === 'function' ? updater(s.entries) : updater,
+    }));
+
+  const addSession = () => {
+    if (sessions.length >= MAX_TABS) return;
+    const id = nextSessionIdRef.current++;
+    const tty = nextTtyRef.current++;
+    setSessions((prev) => [...prev, createSession(id, tty)]);
+    setActiveSessionId(id);
+    window.setTimeout(() => inputRef.current?.focus(), 20);
+  };
+
+  const closeSession = (targetId: number) => {
+    if (sessions.length <= 1) {
+      onClose();
+      return;
+    }
+    const idx = sessions.findIndex((s) => s.id === targetId);
+    const nextSessions = sessions.filter((s) => s.id !== targetId);
+    setSessions(nextSessions);
+    if (activeSession.id === targetId) {
+      const fallback = nextSessions[Math.max(0, idx - 1)] ?? nextSessions[0];
+      if (fallback) setActiveSessionId(fallback.id);
+    }
+    window.setTimeout(() => inputRef.current?.focus(), 20);
+  };
 
   const { rendered, visible } = useAnimatedPresence(open, 280);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -300,9 +734,25 @@ export function TerminalModal({
   const idRef = useRef(1);
 
   const loginStamp = useMemo(() => formatLoginStamp(bootTime), [bootTime]);
+  const activePs1Lines = useMemo(
+    () => expandPrompt(ps1, { user, cwd }),
+    [ps1, user, cwd, entries.length],
+  );
+  const activePs2Lines = useMemo(
+    () => expandPrompt(ps2, { user, cwd }),
+    [ps2, user, cwd, multilineBuf],
+  );
+  const activePs3Plain = useMemo(
+    () => promptLinesToPlain(expandPrompt(ps3, { user, cwd })),
+    [ps3, user, cwd, picker],
+  );
+  const isDefaultPs1 = ps1 === DEFAULT_PS1;
   const suggestion = useMemo(
-    () => (picker ? null : getInlineSuggestion(input, history)),
-    [input, history, picker],
+    () =>
+      picker || multilineBuf !== null
+        ? null
+        : getInlineSuggestion(input, history, Object.keys(aliases)),
+    [input, history, picker, multilineBuf, aliases],
   );
   const lastFailed = entries.length > 0 && Boolean(entries[entries.length - 1]?.failed);
 
@@ -363,7 +813,7 @@ export function TerminalModal({
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [entries, open, picker, expanded]);
+  }, [entries, open, picker, expanded, activeSessionId]);
 
   if (!rendered) return null;
 
@@ -373,12 +823,16 @@ export function TerminalModal({
     setEntries([]);
     setShowBanner(false);
     setPicker(null);
+    setMultilineBuf(null);
     window.setTimeout(() => inputRef.current?.focus(), 0);
   };
 
   const copyEntry = async (entry: TerminalEntry) => {
+    const prefix = entry.promptLines
+      ? promptLinesToPlain(entry.promptLines)
+      : `${user}@nileshterminal:${entry.prompt}$ `;
     const out = [
-      entry.command ? `nilesh@nileshterminal:${entry.prompt}$ ${entry.command}` : '',
+      entry.command ? `${prefix}${entry.command}` : '',
       ...entry.lines.map((l) => l.text),
     ]
       .filter(Boolean)
@@ -397,19 +851,62 @@ export function TerminalModal({
     lines: TerminalLine[],
     promptOverride?: string,
     failedOverride?: boolean,
+    promptKind: 'ps1' | 'ps2' = 'ps1',
+    promptLinesOverride?: PromptSegment[][],
   ) => {
     const failed = failedOverride ?? lines.some((l) => l.tone === 'error');
+    const savedPromptLines =
+      promptLinesOverride ??
+      expandPrompt(promptKind === 'ps2' ? ps2 : ps1, {
+        user,
+        cwd: promptOverride ?? cwd,
+      });
     setEntries((prev) => [
       ...prev,
       {
         id: idRef.current++,
         prompt: promptOverride ?? cwd,
+        promptKind,
+        promptLines: savedPromptLines,
         command,
         lines,
         failed,
         timestamp: formatShortTime(Date.now()),
       },
     ]);
+  };
+
+  const recordHistory = (cmdText: string) => {
+    setHistory((prev) => {
+      const next = [cmdText, ...prev.filter((item) => item !== cmdText)].slice(0, 50);
+      try {
+        localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const expandVars = (text: string): string => {
+    const map: Record<string, string> = {
+      PS1: ps1,
+      PS2: ps2,
+      PS3: ps3,
+      USER: user,
+      LOGNAME: user,
+      HOSTNAME: PROFILE.domain,
+      HOME: '/home/nilesh',
+      PWD: `/home/nilesh${cwd === '~' ? '' : cwd.slice(1)}`,
+      SHELL: '/bin/nsh',
+      TERM: 'xterm-256color',
+      OSTYPE: 'linux-gnu',
+      THEME: theme,
+      LANG: 'en_IN.UTF-8',
+    };
+    return text.replace(/\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?/g, (whole, name: string) =>
+      name in map ? map[name] : whole,
+    );
   };
 
   const applyThemeValue = (next: Theme) => {
@@ -603,6 +1100,21 @@ export function TerminalModal({
       .replace(/^~\//, '')
       .replace(/^\.\//, '');
 
+    if (cleaned === '.bashrc') {
+      const aliasLines = Object.entries(aliases).map(([k, v]) => ({
+        text: `alias ${k}='${v}'`,
+      }));
+      pushEntry(cmdText, [
+        { text: '# ~/.bashrc: executed by nsh for interactive sessions', tone: 'muted' },
+        { text: `export USER='${user}'` },
+        { text: `export PS1='${ps1}'` },
+        { text: `export PS2='${ps2}'` },
+        { text: `export PS3='${ps3}'` },
+        ...(aliasLines.length > 0 ? [{ text: '' }, ...aliasLines] : []),
+      ]);
+      return;
+    }
+
     if (cleaned === '.gitconfig') {
       pushEntry(cmdText, [
         { text: '[user]', tone: 'head' },
@@ -722,19 +1234,77 @@ export function TerminalModal({
   };
 
   const runCommand = (raw: string) => {
-    const trimmed = raw.trim();
-    if (!trimmed) {
-      pushEntry('', []);
-      return;
-    }
-    setHistory((prev) => [trimmed, ...prev.slice(0, 49)]);
+    const isContinuation = multilineBuf !== null;
+    const promptKind: 'ps1' | 'ps2' = isContinuation ? 'ps2' : 'ps1';
+    const combined = isContinuation ? `${multilineBuf}${raw}` : raw;
+
     setHistoryIdx(-1);
     setInput('');
 
-    const parts = trimmed.split(/\s+/);
-    const cmd = parts[0].toLowerCase();
-    const args = parts.slice(1);
-    const argStr = args.join(' ').trim();
+    // Trigger real Bash PS2 continuation on unclosed quotes or trailing backslash
+    const cont = needsContinuation(combined);
+    if (cont) {
+      pushEntry(raw, [], undefined, false, promptKind);
+      setMultilineBuf(cont === 'backslash' ? combined.slice(0, -1) : `${combined}\n`);
+      return;
+    }
+
+    if (isContinuation) setMultilineBuf(null);
+
+    const trimmed = combined.trim();
+    const displayCmd = raw;
+    if (!trimmed) {
+      pushEntry(displayCmd, [], undefined, false, promptKind);
+      return;
+    }
+
+    recordHistory(trimmed);
+
+    const applyPromptVar = (name: 'PS1' | 'PS2' | 'PS3' | 'USER', rawValue: string) => {
+      if (name === 'PS1') {
+        const next = rawValue === 'reset' ? DEFAULT_PS1 : rawValue || DEFAULT_PS1;
+        setPs1(next);
+        writeStoredString(STORAGE_KEYS.ps1, next === DEFAULT_PS1 ? null : next);
+        pushEntry(displayCmd, [], undefined, false, promptKind);
+      } else if (name === 'PS2') {
+        const next = rawValue === 'reset' ? DEFAULT_PS2 : rawValue || DEFAULT_PS2;
+        setPs2(next);
+        writeStoredString(STORAGE_KEYS.ps2, next === DEFAULT_PS2 ? null : next);
+        pushEntry(displayCmd, [], undefined, false, promptKind);
+      } else if (name === 'PS3') {
+        const next = rawValue === 'reset' ? DEFAULT_PS3 : rawValue || DEFAULT_PS3;
+        setPs3(next);
+        writeStoredString(STORAGE_KEYS.ps3, next === DEFAULT_PS3 ? null : next);
+        pushEntry(displayCmd, [], undefined, false, promptKind);
+      } else {
+        const cleaned = rawValue.replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 20);
+        const next = rawValue === 'reset' || !cleaned ? DEFAULT_USER : cleaned;
+        setUser(next);
+        writeStoredString(STORAGE_KEYS.user, next === DEFAULT_USER ? null : next);
+        pushEntry(displayCmd, [], undefined, false, promptKind);
+      }
+    };
+
+    // Direct or exported PS1 / PS2 / PS3 / USER assignments (silent success like real Bash)
+    const assignment = parseVarAssignment(trimmed);
+    if (assignment) {
+      applyPromptVar(assignment.name, assignment.value);
+      return;
+    }
+
+    // Expand one level of user-defined shell aliases (e.g. ll -> ls -la)
+    const rawFirstSpace = trimmed.search(/\s/);
+    const rawHead = rawFirstSpace === -1 ? trimmed : trimmed.slice(0, rawFirstSpace);
+    const rawTail = rawFirstSpace === -1 ? '' : trimmed.slice(rawFirstSpace);
+    const effective =
+      rawHead in aliases && rawHead !== 'alias' && rawHead !== 'unalias'
+        ? `${aliases[rawHead]}${rawTail}`
+        : trimmed;
+
+    const firstSpace = effective.search(/\s/);
+    const cmd = (firstSpace === -1 ? effective : effective.slice(0, firstSpace)).toLowerCase();
+    const argStr = firstSpace === -1 ? '' : effective.slice(firstSpace + 1).trim();
+    const args = argStr ? argStr.split(/\s+/) : [];
     const argLower = argStr.toLowerCase();
 
     switch (cmd) {
@@ -744,49 +1314,230 @@ export function TerminalModal({
         setShowBanner(false);
         return;
 
+      case 'reset':
+        setEntries([]);
+        setShowBanner(true);
+        setPicker(null);
+        setMultilineBuf(null);
+        return;
+
       case 'exit':
       case 'quit':
         setPicker(null);
-        onClose();
+        closeSession(activeSession.id);
         return;
 
       case 'pwd':
-        pushEntry(trimmed, [{ text: `/home/nilesh${cwd === '~' ? '' : cwd.slice(1)}` }]);
+        pushEntry(displayCmd, [{ text: `/home/nilesh${cwd === '~' ? '' : cwd.slice(1)}` }], undefined, false, promptKind);
         return;
 
       case 'hostname':
-        pushEntry(trimmed, [{ text: PROFILE.domain }]);
+        pushEntry(displayCmd, [{ text: PROFILE.domain }], undefined, false, promptKind);
         return;
 
       case 'id':
-        pushEntry(trimmed, [
-          { text: `uid=1000(${PROFILE.username}) gid=1000(dev) groups=1000(dev),27(sudo),999(hackathons)` },
-        ]);
+        pushEntry(
+          displayCmd,
+          [
+            {
+              text:
+                user === 'nilesh'
+                  ? 'uid=1000(nilesh) gid=1000(dev) groups=1000(dev),27(sudo),999(hackathons)'
+                  : `uid=1001(${user}) gid=1001(${user}) groups=1001(${user}),100(visitors)`,
+            },
+          ],
+          undefined,
+          false,
+          promptKind,
+        );
         return;
 
       case 'uptime': {
         const secs = Math.floor((Date.now() - bootTime) / 1000);
         const mins = Math.floor(secs / 60);
-        pushEntry(trimmed, [
-          { text: `up ${mins}m ${secs % 60}s, 1 user (pts/0), load average: 0.04, 0.07, 0.05` },
-        ]);
+        pushEntry(
+          displayCmd,
+          [
+            {
+              text: `up ${mins}m ${secs % 60}s, ${sessions.length} ${sessions.length === 1 ? 'user' : 'users'} (pts/${activeSession.tty}), load average: 0.04, 0.07, 0.05`,
+            },
+          ],
+          undefined,
+          false,
+          promptKind,
+        );
+        return;
+      }
+
+      case 'alias': {
+        if (!argStr) {
+          const list = Object.entries(aliases).map(([k, v]) => ({
+            text: `alias ${k}='${v}'`,
+          }));
+          pushEntry(displayCmd, list, undefined, false, promptKind);
+          return;
+        }
+        const eqIdx = argStr.indexOf('=');
+        if (eqIdx === -1) {
+          const found = aliases[argStr];
+          pushEntry(
+            displayCmd,
+            found
+              ? [{ text: `alias ${argStr}='${found}'` }]
+              : [{ text: `nsh: alias: ${argStr}: not found`, tone: 'error' }],
+            undefined,
+            !found,
+            promptKind,
+          );
+          return;
+        }
+        const name = argStr.slice(0, eqIdx).trim();
+        const val = stripOuterQuotes(argStr.slice(eqIdx + 1)).slice(0, 80);
+        if (!/^[a-zA-Z0-9._-]+$/.test(name) || !val) {
+          pushEntry(
+            displayCmd,
+            [{ text: "usage: alias name='command'", tone: 'error' }],
+            undefined,
+            true,
+            promptKind,
+          );
+          return;
+        }
+        const next = { ...aliases, [name]: val };
+        if (Object.keys(next).length > 25) {
+          pushEntry(
+            displayCmd,
+            [{ text: 'nsh: alias: maximum alias limit reached', tone: 'error' }],
+            undefined,
+            true,
+            promptKind,
+          );
+          return;
+        }
+        setAliases(next);
+        writeStoredAliases(next);
+        pushEntry(displayCmd, [], undefined, false, promptKind);
+        return;
+      }
+
+      case 'unalias': {
+        if (args[0] === '-a') {
+          setAliases({ ...DEFAULT_ALIASES });
+          writeStoredAliases({ ...DEFAULT_ALIASES });
+          pushEntry(displayCmd, [], undefined, false, promptKind);
+          return;
+        }
+        const target = args[0];
+        if (!target) {
+          pushEntry(displayCmd, [{ text: 'usage: unalias <name> | -a', tone: 'muted' }], undefined, false, promptKind);
+          return;
+        }
+        if (!(target in aliases)) {
+          pushEntry(displayCmd, [{ text: `nsh: unalias: ${target}: not found`, tone: 'error' }], undefined, true, promptKind);
+          return;
+        }
+        const next = { ...aliases };
+        delete next[target];
+        setAliases(next);
+        writeStoredAliases(next);
+        pushEntry(displayCmd, [], undefined, false, promptKind);
+        return;
+      }
+
+      case 'source':
+      case '.': {
+        const target = argStr.replace(/^~\//, '').replace(/^\.\//, '');
+        if (target === '.bashrc' || !target) {
+          setUser(readStoredString(STORAGE_KEYS.user, DEFAULT_USER) || DEFAULT_USER);
+          setPs1(readStoredString(STORAGE_KEYS.ps1, DEFAULT_PS1));
+          setPs2(readStoredString(STORAGE_KEYS.ps2, DEFAULT_PS2));
+          setPs3(readStoredString(STORAGE_KEYS.ps3, DEFAULT_PS3));
+          setAliases(readStoredAliases());
+          pushEntry(displayCmd, [], undefined, false, promptKind);
+          return;
+        }
+        pushEntry(
+          displayCmd,
+          [{ text: `nsh: ${target}: No such file or directory`, tone: 'error' }],
+          undefined,
+          true,
+          promptKind,
+        );
+        return;
+      }
+
+      case 'export':
+        if (!argStr) {
+          pushEntry(
+            displayCmd,
+            [
+              { text: `export USER='${user}'` },
+              { text: `export PS1='${ps1}'` },
+              { text: `export PS2='${ps2}'` },
+              { text: `export PS3='${ps3}'` },
+            ],
+            undefined,
+            false,
+            promptKind,
+          );
+          return;
+        }
+        pushEntry(
+          displayCmd,
+          [{ text: 'usage: export <PS1|PS2|PS3|USER>=<value> (try: man export)', tone: 'muted' }],
+          undefined,
+          false,
+          promptKind,
+        );
+        return;
+
+      case 'unset': {
+        const target = args[0];
+        if (target === 'PS1') {
+          setPs1(DEFAULT_PS1);
+          writeStoredString(STORAGE_KEYS.ps1, null);
+          pushEntry(displayCmd, [{ text: 'PS1 reset to default', tone: 'accent' }], undefined, false, promptKind);
+        } else if (target === 'PS2') {
+          setPs2(DEFAULT_PS2);
+          writeStoredString(STORAGE_KEYS.ps2, null);
+          pushEntry(displayCmd, [{ text: 'PS2 reset to default', tone: 'accent' }], undefined, false, promptKind);
+        } else if (target === 'PS3') {
+          setPs3(DEFAULT_PS3);
+          writeStoredString(STORAGE_KEYS.ps3, null);
+          pushEntry(displayCmd, [{ text: 'PS3 reset to default', tone: 'accent' }], undefined, false, promptKind);
+        } else if (target === 'USER') {
+          setUser(DEFAULT_USER);
+          writeStoredString(STORAGE_KEYS.user, null);
+          pushEntry(displayCmd, [{ text: 'USER reset to guest', tone: 'accent' }], undefined, false, promptKind);
+        } else {
+          pushEntry(displayCmd, [{ text: 'usage: unset <PS1|PS2|PS3|USER>', tone: 'muted' }], undefined, false, promptKind);
+        }
         return;
       }
 
       case 'env':
       case 'printenv':
-        pushEntry(trimmed, [
-          { text: `USER=${PROFILE.username}` },
-          { text: `LOGNAME=${PROFILE.username}` },
-          { text: `HOSTNAME=${PROFILE.domain}` },
-          { text: `OSTYPE=linux-gnu` },
-          { text: `HOME=/home/nilesh` },
-          { text: `PWD=/home/nilesh${cwd === '~' ? '' : cwd.slice(1)}` },
-          { text: `SHELL=/bin/nsh` },
-          { text: `TERM=xterm-256color` },
-          { text: `THEME=${theme}` },
-          { text: `LANG=en_IN.UTF-8` },
-        ]);
+        pushEntry(
+          displayCmd,
+          [
+            { text: `USER=${user}` },
+            { text: `LOGNAME=${user}` },
+            { text: `HOSTNAME=${PROFILE.domain}` },
+            { text: `OSTYPE=linux-gnu` },
+            { text: `HOME=/home/nilesh` },
+            { text: `PWD=/home/nilesh${cwd === '~' ? '' : cwd.slice(1)}` },
+            { text: `SHELL=/bin/nsh` },
+            { text: `TERM=xterm-256color` },
+            { text: `PS1=${ps1}` },
+            { text: `PS2=${ps2}` },
+            { text: `PS3=${ps3}` },
+            { text: `THEME=${theme}` },
+            { text: `LANG=en_IN.UTF-8` },
+          ],
+          undefined,
+          false,
+          promptKind,
+        );
         return;
 
       case 'sudo':
@@ -870,7 +1621,8 @@ export function TerminalModal({
           ...(showAll
             ? [
                 { perms: 'drwxr-xr-x', name: './', date: 'Dec 2026' },
-                { perms: 'drwxr-xr-x', name: '../', date: 'Dec 2026' },
+                { perms: '-rw-r--r--', name: '../', date: 'Dec 2026' },
+                { perms: '-rw-r--r--', name: '.bashrc', date: 'Dec 2026' },
                 { perms: '-rw-r--r--', name: '.gitconfig', date: 'Dec 2026' },
                 { perms: '-rw-r--r--', name: '.profile', date: 'Dec 2026' },
                 { perms: '-rw-r--r--', name: '.theme', date: 'Dec 2026' },
@@ -1079,8 +1831,9 @@ export function TerminalModal({
           { text: '  ls [-la] | cd <dir> | pwd | tree | cat <file> | grep <q> | find <q>' },
           { text: 'site & shell:', tone: 'head' },
           { text: '  goto <tab> | theme [set light|dark] | resume | man <cmd>' },
-          { text: '  whoami | id | hostname | uname -a | uptime | env | date | echo | history' },
-          { text: '  neofetch | xdg-open <target> | clear (Ctrl+L) | exit (Ctrl+D)' },
+          { text: '  whoami | id | hostname | uname -a | uptime | env | export | unset | date' },
+          { text: '  alias | unalias | source ~/.bashrc | echo | history [-c] | reset | clear' },
+          { text: '  prompts: PS1/PS2/PS3/USER (supports \\u \\h \\w \\$ \\t \\n and ANSI colors)', tone: 'muted' },
         ]);
         return;
 
@@ -1156,30 +1909,53 @@ export function TerminalModal({
         }
         return;
 
-      case 'echo':
-        pushEntry(trimmed, [{ text: argStr }]);
+      case 'echo': {
+        const isSingleQuoted = argStr.startsWith("'") && argStr.endsWith("'") && argStr.length >= 2;
+        const inner = stripOuterQuotes(argStr);
+        const expanded = isSingleQuoted ? inner : expandVars(inner);
+        pushEntry(
+          displayCmd,
+          expanded.split('\n').map((line) => ({ text: line })),
+          undefined,
+          false,
+          promptKind,
+        );
         return;
+      }
 
       case 'history':
+        if (args[0] === '-c') {
+          setHistory([]);
+          try {
+            localStorage.removeItem(STORAGE_KEYS.history);
+          } catch {
+            // ignore storage errors
+          }
+          pushEntry(displayCmd, [], undefined, false, promptKind);
+          return;
+        }
         pushEntry(
-          trimmed,
+          displayCmd,
           [...history]
             .reverse()
             .map((h, idx) => ({ text: `  ${String(idx + 1).padStart(2, ' ')}  ${h}` })),
+          undefined,
+          false,
+          promptKind,
         );
         return;
 
       case 'neofetch':
         pushEntry(trimmed, [
-          { text: '  _   _ _____   nilesh@nileshterminal.dev', tone: 'accent' },
+          { text: `  _   _ _____   ${user}@nileshterminal.dev`, tone: 'accent' },
           { text: ' | \\ | |_   _|  -------------------------', tone: 'muted' },
           { text: ' |  \\| | | |    os:     Linux x86_64 (GNU/Linux)' },
           { text: ' | |\\  | | |    kernel: 6.8.0-51-generic' },
-          { text: ' |_| \\_| |_|    role:   BCA Student · AI Builder' },
+          { text: ' |_| \\_| |_|    owner:  Nilesh H. Thipe' },
           { text: '                loc:    Nagpur, India' },
           { text: `                github: ${stats.total.toLocaleString()} contribs / yr` },
           { text: `                theme:  ${theme}` },
-          { text: `                tty:    ${isTouch ? 'pts/0 (touch)' : '/dev/pts/0'}` },
+          { text: `                tty:    ${isTouch ? `pts/${activeSession.tty} (touch)` : `/dev/pts/${activeSession.tty}`}` },
           { text: `                size:   ${termSize.cols}x${termSize.rows}` },
           { text: `                shell:  nsh ${PROFILE.version} (bash-compat)`, tone: 'muted' },
         ]);
@@ -1264,13 +2040,14 @@ export function TerminalModal({
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
       e.preventDefault();
-      pushEntry(`${input}^C`, []);
+      pushEntry(`${input}^C`, [], undefined, false, multilineBuf !== null ? 'ps2' : 'ps1');
+      setMultilineBuf(null);
       setInput('');
       return;
     }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && !input) {
       e.preventDefault();
-      onClose();
+      closeSession(activeSession.id);
       return;
     }
 
@@ -1326,6 +2103,60 @@ export function TerminalModal({
     }
   };
 
+  const renderPromptSegs = (segs: PromptSegment[], failed: boolean, isPs2 = false) =>
+    segs.map((seg, idx) => {
+      const cls = seg.color
+        ? seg.color
+        : isPs2
+          ? 'text-zinc-400'
+          : seg.tone === 'user'
+            ? 'text-emerald-400'
+            : seg.tone === 'cwd'
+              ? 'text-sky-400'
+              : seg.tone === 'symbol'
+                ? failed
+                  ? 'text-rose-400'
+                  : 'text-emerald-400'
+                : seg.tone === 'muted'
+                  ? 'text-zinc-400'
+                  : 'text-zinc-200';
+      return (
+        <span key={idx} className={`whitespace-pre ${cls} ${seg.bold ? 'font-semibold' : ''}`}>
+          {seg.text}
+        </span>
+      );
+    });
+
+  const renderSavedPrompt = (entry: TerminalEntry) => {
+    const isPs2 = entry.promptKind === 'ps2';
+    const lines =
+      entry.promptLines ?? expandPrompt(isPs2 ? ps2 : ps1, { user, cwd: entry.prompt });
+    const isDefault = !isPs2 && promptLinesToPlain(lines) === `${user}@nileshterminal:${entry.prompt}$ `;
+    if (isDefault) {
+      return (
+        <>
+          <span className="hidden text-emerald-400 sm:inline">{user}@nileshterminal</span>
+          <span className="hidden text-zinc-400 sm:inline">:</span>
+          <span className="text-sky-400">{entry.prompt}</span>
+          <span className={`mr-2 ${entry.failed ? 'text-rose-400' : 'text-emerald-400'}`}>$</span>
+        </>
+      );
+    }
+    return (
+      <>
+        {lines.map((line, i) => (
+          <span key={i} className={i < lines.length - 1 ? 'block w-full' : ''}>
+            {renderPromptSegs(line, Boolean(entry.failed), isPs2)}
+          </span>
+        ))}
+      </>
+    );
+  };
+
+  const activePromptLines = multilineBuf !== null ? activePs2Lines : activePs1Lines;
+  const activePromptLeadLines = activePromptLines.slice(0, -1);
+  const activePromptTail = activePromptLines[activePromptLines.length - 1] ?? [];
+
   return (
     <div
       data-state={state}
@@ -1337,7 +2168,7 @@ export function TerminalModal({
     >
       <div
         data-state={state}
-        className={`modal-panel flex w-full flex-col overflow-hidden rounded-xl border border-white/[0.12] bg-[#0c0c10]/[0.97] shadow-[0_32px_90px_-16px_rgba(0,0,0,0.92),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl transition-[max-width] duration-300 ${
+        className={`modal-panel flex w-full flex-col overflow-hidden rounded-[10px] border border-white/[0.12] bg-[#141416] shadow-[0_28px_80px_-14px_rgba(0,0,0,0.88)] transition-[max-width] duration-300 ${
           expanded ? 'max-w-4xl' : 'max-w-[740px]'
         }`}
         onClick={(e) => {
@@ -1345,23 +2176,70 @@ export function TerminalModal({
           if (!isTouch) restoreFocus();
         }}
       >
-        {/* Realistic Ghostty / Warp-inspired title bar with session tab & visible top-right controls */}
-        <div className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#131318] px-3 text-[11px] text-zinc-300 select-none sm:px-3.5">
-          <div className="flex min-w-0 items-center gap-2">
-            <div className="flex min-w-0 items-center gap-2 rounded-md border border-white/[0.08] bg-[#0c0c10] px-2.5 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-              <Terminal className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-              <span className="truncate font-medium text-zinc-100">nsh</span>
-              <span className="hidden text-zinc-600 sm:inline">·</span>
-              <span className="hidden truncate text-zinc-400 sm:inline">
-                nilesh@{PROFILE.domain}
-              </span>
+        {/* GNOME Terminal-inspired header bar with multi-session tabs, + button, and right-top controls */}
+        <div className="flex h-10 shrink-0 items-end justify-between gap-2 border-b border-black/70 bg-[#222226] px-2 pt-1.5 text-[11px] text-zinc-300 select-none sm:px-2.5">
+          <div className="no-scrollbar flex min-w-0 flex-1 items-end gap-1 overflow-x-auto">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                addSession();
+              }}
+              disabled={sessions.length >= MAX_TABS}
+              aria-label="New terminal tab"
+              title={sessions.length >= MAX_TABS ? `Max ${MAX_TABS} tabs` : 'New terminal tab'}
+              className="pressable mb-1 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-zinc-300 hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Plus className="h-3.5 w-3.5 stroke-[2.25]" />
+            </button>
+
+            <div className="flex min-w-0 items-end gap-1" role="tablist" aria-label="Terminal sessions">
+              {sessions.map((sess) => {
+                const isActive = sess.id === activeSession.id;
+                const label =
+                  sessions.length === 1
+                    ? `${user}@${PROFILE.domain}: ${sess.cwd}`
+                    : `pts/${sess.tty} · ${sess.cwd}`;
+                return (
+                  <div
+                    key={sess.id}
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveSessionId(sess.id);
+                      window.setTimeout(() => restoreFocus(), 10);
+                    }}
+                    className={`group flex h-8 max-w-[230px] shrink-0 cursor-pointer items-center gap-1.5 rounded-t-md border-x border-t px-2.5 transition-colors sm:max-w-[280px] ${
+                      isActive
+                        ? 'relative top-[1px] border-white/[0.1] border-t-emerald-400/80 bg-[#141416] text-zinc-100'
+                        : 'border-transparent bg-transparent text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-200'
+                    }`}
+                  >
+                    <Terminal
+                      className={`h-3 w-3 shrink-0 ${isActive ? 'text-emerald-400' : 'text-zinc-500'}`}
+                    />
+                    <span className="truncate font-mono text-[11px]">{label}</span>
+                    {sessions.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          closeSession(sess.id);
+                        }}
+                        aria-label={`Close tab pts/${sess.tty}`}
+                        className="ml-0.5 flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-zinc-500 hover:bg-white/[0.12] hover:text-zinc-100"
+                      >
+                        <X className="h-2.5 w-2.5 stroke-[2.5]" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-            <span className="hidden truncate text-[10.5px] text-zinc-500 md:inline">
-              {cwd}
-            </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="mb-1 flex shrink-0 items-center gap-1">
             {entries.length > 0 && (
               <button
                 type="button"
@@ -1371,7 +2249,7 @@ export function TerminalModal({
                 }}
                 aria-label="Clear terminal"
                 title="Clear scrollback (Ctrl+L)"
-                className="pressable flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-transparent text-zinc-400 hover:border-white/[0.1] hover:bg-white/[0.06] hover:text-zinc-100"
+                className="pressable flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-zinc-400 hover:bg-white/[0.08] hover:text-zinc-100"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -1385,7 +2263,7 @@ export function TerminalModal({
               }}
               aria-label={expanded ? 'Restore terminal size' : 'Expand terminal'}
               title={expanded ? 'Restore size' : 'Expand window'}
-              className="pressable hidden h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-transparent text-zinc-400 hover:border-white/[0.1] hover:bg-white/[0.06] hover:text-zinc-100 sm:flex"
+              className="pressable hidden h-7 w-7 cursor-pointer items-center justify-center rounded-md text-zinc-400 hover:bg-white/[0.08] hover:text-zinc-100 sm:flex"
             >
               {expanded ? (
                 <Minimize2 className="h-3.5 w-3.5" />
@@ -1401,7 +2279,7 @@ export function TerminalModal({
               }}
               aria-label="Close terminal"
               title="Close (Esc)"
-              className="pressable flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-zinc-600/80 bg-zinc-800/90 text-zinc-100 shadow-[0_1px_2px_rgba(0,0,0,0.35)] hover:border-zinc-100 hover:bg-zinc-100 hover:text-zinc-950"
+              className="pressable flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-zinc-500/70 bg-zinc-700/80 text-zinc-100 hover:border-zinc-100 hover:bg-zinc-100 hover:text-zinc-950"
             >
               <X className="h-3.5 w-3.5 stroke-[2.25]" />
             </button>
@@ -1423,7 +2301,7 @@ export function TerminalModal({
                   Linux {PROFILE.domain} 6.8.0-51-generic x86_64 GNU/Linux
                 </p>
                 <p className="text-zinc-500">
-                  Last login: {loginStamp} on pts/0 from 127.0.0.1
+                  Last login: {loginStamp} on pts/{activeSession.tty} from 127.0.0.1
                 </p>
                 <p className="text-zinc-400">
                   <span className="text-emerald-400">nsh</span> {PROFILE.version}{' '}
@@ -1440,17 +2318,8 @@ export function TerminalModal({
               <div key={entry.id} className="group space-y-1">
                 {entry.command !== 'welcome' && (
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 flex-wrap items-center gap-x-0 text-[12px]">
-                      <span className="hidden text-emerald-400 sm:inline">
-                        nilesh@nileshterminal
-                      </span>
-                      <span className="hidden text-zinc-400 sm:inline">:</span>
-                      <span className="text-sky-400">{entry.prompt}</span>
-                      <span
-                        className={`mr-2 ${entry.failed ? 'text-rose-400' : 'text-emerald-400'}`}
-                      >
-                        $
-                      </span>
+                    <div className="flex min-w-0 flex-wrap items-center text-[12px]">
+                      {renderSavedPrompt(entry)}
                       <span className="break-all text-zinc-50">{entry.command}</span>
                     </div>
                     {!isTouch && entry.command && (
@@ -1575,53 +2444,75 @@ export function TerminalModal({
                     );
                   })}
                 </ul>
+                <div className="mt-1.5 flex items-center justify-between border-t border-white/[0.06] px-2 pt-1.5 text-[11px]">
+                  <span className="whitespace-pre font-mono text-emerald-400">
+                    {activePs3Plain}
+                    <span className="cursor-blink ml-0.5 inline-block h-3 w-1.5 align-middle bg-emerald-400" />
+                  </span>
+                  <span className="text-[10px] text-zinc-500">PS3</span>
+                </div>
               </div>
             )}
 
-            {/* Active inline Linux prompt with ghost autosuggestions */}
+            {/* Active inline Linux prompt (PS1, or PS2 during continuation) with ghost autosuggestions */}
             {!picker && (
-              <div className="flex items-center pt-0.5 text-[12px]">
-                <span className="hidden shrink-0 text-emerald-400 sm:inline">
-                  nilesh@nileshterminal
-                </span>
-                <span className="hidden shrink-0 text-zinc-400 sm:inline">:</span>
-                <span className="shrink-0 text-sky-400">{cwd}</span>
-                <span
-                  className={`mr-2 shrink-0 ${lastFailed ? 'text-rose-400' : 'text-emerald-400'}`}
-                >
-                  $
-                </span>
-                <div className="relative min-w-0 flex-1">
-                  {suggestion && (
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre font-mono text-[12px] leading-5 text-zinc-600 sm:text-[12.5px]"
-                    >
-                      <span className="invisible">{input}</span>
-                      {suggestion.slice(input.length)}
+              <div className="pt-0.5 text-[12px]">
+                {activePromptLeadLines.map((line, i) => (
+                  <div key={i} className="flex flex-wrap items-center leading-5">
+                    {renderPromptSegs(line, lastFailed, multilineBuf !== null)}
+                  </div>
+                ))}
+                <div className="flex items-center">
+                  {multilineBuf === null && isDefaultPs1 ? (
+                    <>
+                      <span className="hidden shrink-0 text-emerald-400 sm:inline">
+                        {user}@nileshterminal
+                      </span>
+                      <span className="hidden shrink-0 text-zinc-400 sm:inline">:</span>
+                      <span className="shrink-0 text-sky-400">{cwd}</span>
+                      <span
+                        className={`mr-2 shrink-0 ${lastFailed ? 'text-rose-400' : 'text-emerald-400'}`}
+                      >
+                        $
+                      </span>
+                    </>
+                  ) : (
+                    <span className="flex shrink-0 items-center">
+                      {renderPromptSegs(activePromptTail, lastFailed, multilineBuf !== null)}
                     </span>
                   )}
-                  <input
-                    ref={inputRef}
-                    type="text"
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={handleInputKeyDown}
-                    aria-label="Terminal command input"
-                    autoComplete="off"
-                    autoCapitalize="off"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    className="relative z-10 w-full bg-transparent font-mono text-[12px] leading-5 text-zinc-50 caret-emerald-400 focus:outline-none sm:text-[12.5px]"
-                  />
+                  <div className="relative min-w-0 flex-1">
+                    {suggestion && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre font-mono text-[12px] leading-5 text-zinc-600 sm:text-[12.5px]"
+                      >
+                        <span className="invisible">{input}</span>
+                        {suggestion.slice(input.length)}
+                      </span>
+                    )}
+                    <input
+                      ref={inputRef}
+                      type="text"
+                      value={input}
+                      onChange={(e) => setInput(e.target.value)}
+                      onKeyDown={handleInputKeyDown}
+                      aria-label={multilineBuf !== null ? 'Continuation command input' : 'Terminal command input'}
+                      autoComplete="off"
+                      autoCapitalize="off"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      className="relative z-10 w-full bg-transparent font-mono text-[12px] leading-5 text-zinc-50 caret-emerald-400 focus:outline-none sm:text-[12.5px]"
+                    />
+                  </div>
                 </div>
               </div>
             )}
           </div>
         </div>
 
-        {/* Slim tmux-style status bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] bg-[#131318] px-3.5 py-2 text-[10.5px] text-zinc-400 select-none">
+        {/* Slim Linux status bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] bg-[#1b1b1f] px-3 py-1.5 text-[10.5px] text-zinc-400 select-none">
           <div className="flex flex-wrap items-center gap-1.5">
             {HINT_COMMANDS.map((cmd) =>
               isTouch ? (
@@ -1652,7 +2543,11 @@ export function TerminalModal({
             )}
           </div>
           <div className="hidden items-center gap-2.5 text-[10px] text-zinc-500 tabular-nums sm:flex">
-            <span>{picker ? 'MENU' : lastFailed ? 'EXIT 1' : 'READY'}</span>
+            <span>pts/{activeSession.tty}</span>
+            <span>·</span>
+            <span>
+              {picker ? 'PS3' : multilineBuf !== null ? 'PS2' : lastFailed ? 'EXIT 1' : 'READY'}
+            </span>
             <span>·</span>
             <span>UTF-8</span>
             <span>·</span>
