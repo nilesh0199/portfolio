@@ -2196,21 +2196,23 @@ export function TerminalModal({
             <div className="flex min-w-0 items-end gap-1" role="tablist" aria-label="Terminal sessions">
               {sessions.map((sess) => {
                 const isActive = sess.id === activeSession.id;
-                const label =
-                  sessions.length === 1
-                    ? `${user}@${PROFILE.domain}: ${sess.cwd}`
-                    : `pts/${sess.tty} · ${sess.cwd}`;
+                const label = `${user}@nileshterminal: ${sess.cwd}`;
                 return (
                   <div
                     key={sess.id}
                     role="tab"
                     aria-selected={isActive}
+                    title={`pts/${sess.tty} — ${label}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       setActiveSessionId(sess.id);
                       window.setTimeout(() => restoreFocus(), 10);
                     }}
-                    className={`group flex h-8 max-w-[230px] shrink-0 cursor-pointer items-center gap-1.5 rounded-t-md border-x border-t px-2.5 transition-colors sm:max-w-[280px] ${
+                    className={`group flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-t-md border-x border-t px-2.5 transition-colors ${
+                      sessions.length > 1
+                        ? 'max-w-[195px] sm:max-w-[235px]'
+                        : 'max-w-[250px] sm:max-w-[300px]'
+                    } ${
                       isActive
                         ? 'relative top-[1px] border-white/[0.1] border-t-emerald-400/80 bg-[#141416] text-zinc-100'
                         : 'border-transparent bg-transparent text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-200'
@@ -2227,7 +2229,7 @@ export function TerminalModal({
                           e.stopPropagation();
                           closeSession(sess.id);
                         }}
-                        aria-label={`Close tab pts/${sess.tty}`}
+                        aria-label={`Close tab ${label}`}
                         className="ml-0.5 flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-zinc-500 hover:bg-white/[0.12] hover:text-zinc-100"
                       >
                         <X className="h-2.5 w-2.5 stroke-[2.5]" />

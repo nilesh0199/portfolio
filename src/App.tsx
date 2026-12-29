@@ -581,7 +581,7 @@ export default function App() {
               <ProjectsSection limit={2} onSelect={openProjectModal} />
             </section>
 
-            {/* Minimal 3-row highlights strip */}
+            {/* Minimal 4-row highlights strip */}
             <section className="space-y-4">
               <div className="flex items-center justify-between text-xs md:text-[13.5px]">
                 <span className="font-medium text-zinc-600 dark:font-normal dark:text-zinc-400">Highlights</span>
@@ -635,6 +635,20 @@ export default function App() {
                   </button>
                   <span className="shrink-0 tabular-nums text-[11.5px] text-zinc-500 md:text-[12.5px] dark:text-zinc-400">
                     Oct 2026
+                  </span>
+                </li>
+                <li className="flex flex-col gap-0.5 py-3 text-xs sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 md:py-3.5 md:text-[13.5px]">
+                  <a
+                    href="https://www.linkedin.com/feed/update/urn:li:activity:7506803231990149122/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pressable inline-flex items-center gap-1 font-medium text-zinc-900 hover:text-emerald-700 dark:text-zinc-100 dark:hover:text-emerald-400"
+                  >
+                    <span>Google Cloud Arcade: Legend Tier · 121 Points</span>
+                    <ArrowUpRight className="h-3 w-3 shrink-0 text-zinc-500 dark:text-zinc-400" />
+                  </a>
+                  <span className="shrink-0 tabular-nums text-[11.5px] text-zinc-500 md:text-[12.5px] dark:text-zinc-400">
+                    Aug 2026
                   </span>
                 </li>
               </ul>
