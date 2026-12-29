@@ -414,7 +414,7 @@ export default function App() {
 
       <main
         className={`no-print mx-auto w-full flex-1 px-5 pb-20 sm:pb-24 ${mainWidth} ${
-          activeTab === 'home' ? 'pt-9 sm:pt-[72px]' : 'pt-8 sm:pt-12'
+          activeTab === 'home' ? 'pt-[60px] sm:pt-[72px]' : 'pt-8 sm:pt-12'
         }`}
         style={
           isMobileViewport
@@ -431,7 +431,7 @@ export default function App() {
         {/* HOME — rich, unhurried, gallery-calm editorial space */}
         {activeTab === 'home' && (
           <div key="home" className={`${tabAnimClass} space-y-10 sm:space-y-12`}>
-            <div className="space-y-10 sm:space-y-6">
+            <div className="space-y-4 sm:space-y-6">
               {/* Airy hero with crisp LinkedIn portrait */}
               <section className="space-y-7">
               <div className="flex items-center gap-4 sm:gap-5 md:gap-6">
