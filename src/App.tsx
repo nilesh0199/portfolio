@@ -468,7 +468,7 @@ export default function App() {
                   and cloud security.
                 </h2>
                 <p className="text-xs leading-6 text-zinc-600 md:text-[13.5px] md:leading-7 dark:text-zinc-300">
-                  2nd-year BCA @ GH Raisoni · 48 merged OSS PRs · $100 Wispr × WeMakeDevs · PromptWars 97.19
+                  2nd-year BCA @ GH Raisoni · 48 merged OSS PRs · $100 Wispr × WeMakeDevs · PromptWars 97.19/100
                 </p>
                 <dl className="grid grid-cols-[50px_1fr] items-baseline gap-x-3 gap-y-1.5 pt-0.5 text-[11.5px] leading-6 md:grid-cols-[58px_1fr] md:text-[13px] md:leading-7">
                   <dt className="font-mono text-[11px] text-zinc-500 md:text-[12px] dark:text-zinc-400">

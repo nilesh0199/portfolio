@@ -106,7 +106,7 @@ export const PROFILE = {
   bio: 'Second-year BCA student in Nagpur building AI agents, backend systems, and practical web tools. Focused on cloud infrastructure, application security, and reliable software.',
   aboutParagraphs: [
     'I am a second-year BCA student at GH Raisoni University, Nagpur, and an aspiring software developer with a strong interest in cybersecurity, cloud technologies, agentic AI, and problem solving. I enjoy understanding how systems work under the hood and turning rough ideas into working prototypes.',
-    'Across Python, TypeScript/JavaScript, C, C++, SQL, Git, Google Cloud, and AWS, I learn by shipping—actively participating in hackathons, open-source programs, technical workshops, and coding challenges.',
+    'Across Python, TypeScript/JavaScript, C, C++, SQL, Git, Google Cloud, and AWS, I learn by building—actively participating in hackathons, open-source programs, technical workshops, and coding challenges.',
   ],
   resumePath: '/resume.pdf',
   version: 'v1.0.0',
@@ -691,13 +691,6 @@ export const FALLBACK_RECENT_REPOS = [
     url: 'https://github.com/nilesh0199/ClearHale',
   },
   {
-    name: 'aayojan-ace',
-    description: 'Culture-aware event planner powered by Gemini & Firebase',
-    language: 'TypeScript',
-    updatedAt: 'Nov 8, 2026',
-    url: 'https://github.com/nilesh0199/aayojan-ace',
-  },
-  {
     name: 'daybook-mail',
     description: 'Daybook Mail — AI inbox triage desk',
     language: 'JavaScript',
@@ -710,6 +703,13 @@ export const FALLBACK_RECENT_REPOS = [
     language: 'Python',
     updatedAt: 'Nov 10, 2026',
     url: 'https://github.com/nilesh0199/metromarg',
+  },
+  {
+    name: 'aayojan-ace',
+    description: 'Culture-aware event planner powered by Gemini & Firebase',
+    language: 'TypeScript',
+    updatedAt: 'Nov 8, 2026',
+    url: 'https://github.com/nilesh0199/aayojan-ace',
   },
 ];
 

@@ -16,8 +16,8 @@ A minimal, editorial developer portfolio combining warm porcelain light mode and
 - **Adaptive Themes** — Warm light default and deep obsidian dark mode toggled with the `Around` switch and a circular View Transitions reveal.
 - **Hackathon Showcase** — Clean two-column gallery highlighting six recent hackathon builds (`ClearHale`, `Secret Santa, Sorted`, `MetroMarg`, `Aayojan Ace`, `OfferClara`, and `LabelLens`) with detail modals, demos, and source links.
 - **Live GitHub Activity** — Real-time annual contribution heatmap with date/count tooltips, longest streak tracking, and recently pushed repositories.
-- **Background & Resume** — Verified education timeline, expandable program highlights, community/industrial exposure, certifications separated from participation & workshop certificates, notes/demos, and a print-ready resume preview.
-- **Interactive Shell (`⌘K` / `Ctrl+K` / `/`)** — Keyboard-first terminal supporting interactive `gh` and `projects` pickers, `ls`, `cd`, `tree`, `cat`, `grep`, `find`, `man`, `neofetch`, `theme`, `goto`, `resume`, autocomplete, and command history (with touch controls on mobile).
+- **Background & Resume** — Verified education timeline, expandable program highlights, community/industrial exposure, certifications separated from participation & workshop certificates, notes/demos, and a direct 1-page ATS PDF resume (`/resume.pdf`).
+- **Interactive Linux Shell (`⌘K` / `Ctrl+K` / `/`)** — Multi-tab GNOME Terminal-style shell (`+` for `pts/0`, `pts/1`, …) supporting `PS1`/`PS2`/`PS3`/`USER` with ANSI colors, `alias`/`unalias`, live `~/.bashrc` & `source`, `history -c`, `reset`, GNU-style `help <cmd>` & `--help`, interactive `gh` and `projects` menus, `ls`, `cd`, `tree`, `cat`, `grep`, `find`, `man`, `neofetch`, `theme`, `goto`, and `resume`.
 - **Character Mascots** — Animated vector cats across tabs alongside a cursor-tracking Rive cat on the About page that adapts to the active theme.
 - **Floating Socials Dock** — Compact glass capsule expanding into Email (opens new tab and copies address), GitHub, LinkedIn, X, and DEV links.
 

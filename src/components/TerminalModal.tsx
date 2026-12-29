@@ -44,6 +44,7 @@ interface TerminalSession {
   id: number;
   tty: number;
   cwd: DirKey;
+  prevCwd: DirKey;
   entries: TerminalEntry[];
   showBanner: boolean;
   input: string;
@@ -77,6 +78,7 @@ function createSession(id: number, tty: number): TerminalSession {
     id,
     tty,
     cwd: '~',
+    prevCwd: '~',
     entries: [],
     showBanner: true,
     input: '',
@@ -170,7 +172,7 @@ const MAN_PAGES: Record<string, string[]> = {
     'SYNOPSIS',
     '  ls [-a] [-l] [-la] [dir]',
     'OPTIONS',
-    '  -a   show hidden dotfiles (.gitconfig, .profile, .theme)',
+    '  -a   show hidden dotfiles (.bashrc, .gitconfig, .profile, .theme)',
     '  -l   long listing format with permissions and dates',
   ],
   cat: [
@@ -249,6 +251,191 @@ const MAN_PAGES: Record<string, string[]> = {
     '  reset - clear scrollback and reinitialize current tty',
   ],
 };
+
+const HELP_TOPICS: Record<string, { usage: string; lines: string[] }> = {
+  help: {
+    usage: 'help [-s] [pattern]',
+    lines: [
+      'Display information about builtin commands.',
+      '  -s        output only a short usage synopsis for each topic',
+      '  <cmd>     show detailed help for a specific command (or run `<cmd> --help`)',
+    ],
+  },
+  cd: {
+    usage: 'cd [dir | ~ | home | .. | -]',
+    lines: [
+      'Change the shell working directory.',
+      '  ~ , home , /home , ..   return to home (~)',
+      '  -                       switch to the previous directory',
+      '  projects | about | notes  open a subdirectory',
+    ],
+  },
+  ls: {
+    usage: 'ls [-a] [-l] [-la] [dir]',
+    lines: [
+      'List information about files and directories.',
+      '  -a   include dotfiles (.bashrc, .gitconfig, .profile, .theme)',
+      '  -l   use a long listing format with permissions and dates',
+    ],
+  },
+  pwd: {
+    usage: 'pwd',
+    lines: ['Print the full pathname of the current working directory.'],
+  },
+  tree: {
+    usage: 'tree',
+    lines: ['List portfolio directories and files in a tree-like format.'],
+  },
+  cat: {
+    usage: 'cat <file | slug>',
+    lines: [
+      'Print file contents to standard output.',
+      'Examples: cat README.md | cat ~/.bashrc | cat clearhale',
+    ],
+  },
+  grep: {
+    usage: 'grep <pattern>',
+    lines: ['Search projects, stack, timeline, certifications, and notes.'],
+  },
+  find: {
+    usage: 'find [query]',
+    lines: ['List files whose path contains the given substring.'],
+  },
+  export: {
+    usage: "export [NAME=VALUE]",
+    lines: [
+      'Set prompt or session variables persisted across sessions.',
+      "  export PS1='\\u@\\h:\\w\\$ '   primary prompt (supports \\u \\h \\H \\w \\W \\$ \\t \\T \\d \\n)",
+      "  export PS2='> '             continuation prompt (trailing \\ or unclosed quote)",
+      "  export PS3='#? '            interactive menu prompt (gh / projects)",
+      '  export USER=<name>          change session username (default: guest)',
+      '  ANSI colors in PS1–PS3: \\[\\e[31m\\]–\\[\\e[36m\\], \\[\\e[1m\\], \\[\\e[0m\\]',
+    ],
+  },
+  unset: {
+    usage: 'unset <PS1 | PS2 | PS3 | USER>',
+    lines: ['Reset a prompt or session variable back to its default value.'],
+  },
+  alias: {
+    usage: "alias [name[='value']]",
+    lines: [
+      'List or define shell command aliases.',
+      "Defaults: ll='ls -la', la='ls -a', ..='cd ..'",
+      "Example: alias me='neofetch'",
+    ],
+  },
+  unalias: {
+    usage: 'unalias [-a] <name>',
+    lines: [
+      'Remove a defined command alias.',
+      '  -a   reset aliases back to defaults',
+    ],
+  },
+  source: {
+    usage: 'source [~/.bashrc]   |   . ~/.bashrc',
+    lines: ['Reload ~/.bashrc prompt variables and aliases into the active shell.'],
+  },
+  env: {
+    usage: 'env | printenv',
+    lines: ['Display current environment variables (USER, PS1, PS2, PS3, SHELL, OSTYPE, THEME).'],
+  },
+  echo: {
+    usage: 'echo [text | $VAR]',
+    lines: [
+      'Write arguments to standard output, expanding $VAR unless single-quoted.',
+      'Supports multiline PS2 continuation on unclosed quotes or trailing \\.',
+    ],
+  },
+  history: {
+    usage: 'history [-c]',
+    lines: [
+      'Display saved command history (last 50 entries; recall with ↑/↓).',
+      '  -c   clear all saved command history',
+    ],
+  },
+  reset: {
+    usage: 'reset',
+    lines: ['Reinitialize the current terminal tab (clears scrollback and restores banner).'],
+  },
+  clear: {
+    usage: 'clear   (shortcut: Ctrl+L)',
+    lines: ['Clear the current tab scrollback buffer.'],
+  },
+  exit: {
+    usage: 'exit | quit   (shortcut: Ctrl+D on empty line)',
+    lines: ['Close the current tab, or close the terminal if it is the last tab.'],
+  },
+  gh: {
+    usage: 'gh [repo list | repo view <name> | repo open <name> | status]',
+    lines: ['Browse and open GitHub repositories using an interactive PS3 menu.'],
+  },
+  projects: {
+    usage: 'projects | select',
+    lines: ['Open an interactive PS3 menu to inspect or launch hackathon builds.'],
+  },
+  goto: {
+    usage: 'goto <home | projects | activity | about>',
+    lines: ['Navigate to a portfolio page tab and close the terminal.'],
+  },
+  theme: {
+    usage: 'theme [set <light|dark> | toggle]',
+    lines: ['Switch or toggle the portfolio color theme.'],
+  },
+  resume: {
+    usage: 'resume | cv',
+    lines: ['Open the PDF resume.'],
+  },
+  whoami: {
+    usage: 'whoami | about',
+    lines: ["Display Nilesh H. Thipe's developer profile summary."],
+  },
+  id: {
+    usage: 'id',
+    lines: ['Print real user and group IDs for the active session user.'],
+  },
+  hostname: {
+    usage: 'hostname',
+    lines: ['Print the host domain name (nileshterminal.dev).'],
+  },
+  uname: {
+    usage: 'uname [-a | -r]',
+    lines: [
+      'Print Linux kernel and system information.',
+      '  -r   kernel release only',
+      '  -a   all system information',
+    ],
+  },
+  uptime: {
+    usage: 'uptime',
+    lines: ['Show session uptime, active tty count, and load averages.'],
+  },
+  date: {
+    usage: 'date',
+    lines: ['Print the current date and time in IST (Asia/Kolkata).'],
+  },
+  neofetch: {
+    usage: 'neofetch',
+    lines: ['Display system summary alongside ASCII logo (os, kernel, tty, size, shell).'],
+  },
+  man: {
+    usage: 'man <cmd>',
+    lines: ['Format and display the manual page for a command.'],
+  },
+  open: {
+    usage: 'open | xdg-open <project-slug | github | linkedin | x | dev>',
+    lines: ['Open a project menu or external profile link in a new tab.'],
+  },
+};
+
+HELP_TOPICS.ps1 = HELP_TOPICS.export;
+HELP_TOPICS.ps2 = HELP_TOPICS.export;
+HELP_TOPICS.ps3 = HELP_TOPICS.export;
+HELP_TOPICS['xdg-open'] = HELP_TOPICS.open;
+HELP_TOPICS.printenv = HELP_TOPICS.env;
+HELP_TOPICS.quit = HELP_TOPICS.exit;
+HELP_TOPICS.about = HELP_TOPICS.whoami;
+HELP_TOPICS.cv = HELP_TOPICS.resume;
+HELP_TOPICS['.'] = HELP_TOPICS.source;
 
 const HINT_COMMANDS = ['help', 'gh', 'projects', 'neofetch'];
 
@@ -595,13 +782,15 @@ function getInlineSuggestion(
   if (verb === 'cat' || verb === 'open' || verb === 'xdg-open') {
     candidates = FILE_SUGGESTIONS;
   } else if (verb === 'cd' || verb === 'ls') {
-    candidates = ['projects', 'about', 'notes', '..'];
+    candidates = ['projects', 'about', 'notes', 'home', '~', '..', '-'];
   } else if (verb === 'goto') {
     candidates = ['home', 'projects', 'activity', 'about'];
   } else if (verb === 'theme') {
     candidates = ['light', 'dark', 'set', 'toggle'];
   } else if (verb === 'man') {
-    candidates = Object.keys(MAN_PAGES);
+    candidates = Array.from(new Set([...Object.keys(MAN_PAGES), ...Object.keys(HELP_TOPICS)]));
+  } else if (verb === 'help') {
+    candidates = ['-s', ...Object.keys(HELP_TOPICS).filter((k) => k !== '.')];
   } else if (verb === 'source' || verb === '.') {
     candidates = ['~/.bashrc', '.bashrc'];
   } else if (verb === 'unalias') {
@@ -691,7 +880,8 @@ export function TerminalModal({
     const targetId = activeSession.id;
     setSessions((prev) => prev.map((s) => (s.id === targetId ? fn(s) : s)));
   };
-  const setCwd = (val: DirKey) => updateActive((s) => ({ ...s, cwd: val }));
+  const setCwd = (val: DirKey) =>
+    updateActive((s) => ({ ...s, prevCwd: s.cwd === val ? s.prevCwd : s.cwd, cwd: val }));
   const setInput = (val: string) => updateActive((s) => ({ ...s, input: val }));
   const setHistoryIdx = (val: number) => updateActive((s) => ({ ...s, historyIdx: val }));
   const setMultilineBuf = (val: string | null) => updateActive((s) => ({ ...s, multilineBuf: val }));
@@ -793,6 +983,7 @@ export function TerminalModal({
         e.preventDefault();
         setEntries([]);
         setShowBanner(false);
+        setMultilineBuf(null);
         return;
       }
       if (e.key === 'Escape') {
@@ -1130,11 +1321,11 @@ export function TerminalModal({
 
     if (cleaned === '.profile') {
       pushEntry(cmdText, [
-        { text: `export USER="${PROFILE.username}"` },
+        { text: `export USER="${user}"` },
         { text: `export HOSTNAME="${PROFILE.domain}"` },
         { text: `export LOCATION="${PROFILE.location}"` },
         { text: `export THEME="${theme}"` },
-        { text: 'export OPEN_TO="internships,hackathons,oss"' },
+        { text: 'export OPEN_TO="ai-backend-internships,oss,hackathons"' },
       ]);
       return;
     }
@@ -1213,7 +1404,10 @@ export function TerminalModal({
     }
 
     const proj = PROJECTS.find(
-      (p) => p.slug === base || p.title.toLowerCase().includes(base),
+      (p) =>
+        p.slug === base ||
+        p.title.toLowerCase() === base ||
+        (base.length >= 3 && p.title.toLowerCase().includes(base)),
     );
     if (proj) {
       pushEntry(cmdText, [
@@ -1306,6 +1500,22 @@ export function TerminalModal({
     const argStr = firstSpace === -1 ? '' : effective.slice(firstSpace + 1).trim();
     const args = argStr ? argStr.split(/\s+/) : [];
     const argLower = argStr.toLowerCase();
+
+    // Standard GNU-style `<cmd> --help` support across builtins
+    if (args.length === 1 && args[0] === '--help' && cmd in HELP_TOPICS) {
+      const topic = HELP_TOPICS[cmd];
+      pushEntry(
+        displayCmd,
+        [
+          { text: `Usage: ${topic.usage}`, tone: 'head' },
+          ...topic.lines.map((line) => ({ text: `  ${line}` })),
+        ],
+        undefined,
+        false,
+        promptKind,
+      );
+      return;
+    }
 
     switch (cmd) {
       case 'clear':
@@ -1496,19 +1706,19 @@ export function TerminalModal({
         if (target === 'PS1') {
           setPs1(DEFAULT_PS1);
           writeStoredString(STORAGE_KEYS.ps1, null);
-          pushEntry(displayCmd, [{ text: 'PS1 reset to default', tone: 'accent' }], undefined, false, promptKind);
+          pushEntry(displayCmd, [], undefined, false, promptKind);
         } else if (target === 'PS2') {
           setPs2(DEFAULT_PS2);
           writeStoredString(STORAGE_KEYS.ps2, null);
-          pushEntry(displayCmd, [{ text: 'PS2 reset to default', tone: 'accent' }], undefined, false, promptKind);
+          pushEntry(displayCmd, [], undefined, false, promptKind);
         } else if (target === 'PS3') {
           setPs3(DEFAULT_PS3);
           writeStoredString(STORAGE_KEYS.ps3, null);
-          pushEntry(displayCmd, [{ text: 'PS3 reset to default', tone: 'accent' }], undefined, false, promptKind);
+          pushEntry(displayCmd, [], undefined, false, promptKind);
         } else if (target === 'USER') {
           setUser(DEFAULT_USER);
           writeStoredString(STORAGE_KEYS.user, null);
-          pushEntry(displayCmd, [{ text: 'USER reset to guest', tone: 'accent' }], undefined, false, promptKind);
+          pushEntry(displayCmd, [], undefined, false, promptKind);
         } else {
           pushEntry(displayCmd, [{ text: 'usage: unset <PS1|PS2|PS3|USER>', tone: 'muted' }], undefined, false, promptKind);
         }
@@ -1542,43 +1752,76 @@ export function TerminalModal({
 
       case 'sudo':
         if (argLower.startsWith('rm')) {
-          pushEntry(trimmed, [
-            { text: 'rm: cannot remove `/`: nice try :)', tone: 'error' },
-          ]);
+          pushEntry(
+            displayCmd,
+            [{ text: "rm: cannot remove '/': Permission denied", tone: 'error' }],
+            undefined,
+            true,
+            promptKind,
+          );
         } else if (argLower === 'hire' || argLower.includes('hire')) {
-          pushEntry(trimmed, [
-            {
-              text: `[sudo] access granted: ${PROFILE.name} is open to internships & hackathons.`,
-              tone: 'accent',
-            },
-            { text: `email: ${PROFILE.email}`, tone: 'muted' },
-          ]);
+          pushEntry(
+            displayCmd,
+            [
+              {
+                text: `${PROFILE.name} — available for AI & backend internships.`,
+                tone: 'accent',
+              },
+              { text: `email: ${PROFILE.email}`, tone: 'muted' },
+            ],
+            undefined,
+            false,
+            promptKind,
+          );
         } else {
-          pushEntry(trimmed, [
-            { text: `sudo: ${args[0] ?? 'command'}: user is not in the sudoers file.`, tone: 'error' },
-          ]);
+          pushEntry(
+            displayCmd,
+            [{ text: `sudo: ${args[0] ?? 'command'}: ${user} is not in the sudoers file.`, tone: 'error' }],
+            undefined,
+            true,
+            promptKind,
+          );
         }
         return;
 
       case 'cd': {
-        const target = (args[0] ?? '~').toLowerCase().replace(/^~\//, '').replace(/\/$/, '');
-        if (!target || target === '~' || target === '/home/nilesh' || target === '..') {
+        const rawTarget = (args[0] ?? '~').trim();
+        const target = rawTarget.toLowerCase().replace(/^~\//, '').replace(/\/$/, '');
+        if (rawTarget === '-') {
+          const dest = activeSession.prevCwd;
+          setCwd(dest);
+          pushEntry(displayCmd, [{ text: `/home/nilesh${dest === '~' ? '' : dest.slice(1)}` }], undefined, false, promptKind);
+          return;
+        }
+        if (
+          !target ||
+          target === '~' ||
+          target === 'home' ||
+          target === '/home' ||
+          target === '/home/nilesh' ||
+          target === '/home/guest' ||
+          target === '..'
+        ) {
           setCwd('~');
-          pushEntry(trimmed, []);
+          pushEntry(displayCmd, [], undefined, false, promptKind);
           return;
         }
         if (target === 'projects' || target === 'about' || target === 'notes') {
           setCwd(`~/${target}` as DirKey);
-          pushEntry(trimmed, []);
+          pushEntry(displayCmd, [], undefined, false, promptKind);
           return;
         }
-        pushEntry(trimmed, [{ text: `cd: ${args[0]}: No such file or directory`, tone: 'error' }]);
+        pushEntry(displayCmd, [{ text: `cd: ${args[0]}: No such file or directory`, tone: 'error' }], undefined, true, promptKind);
         return;
       }
 
       case 'ls': {
         const flags = args.filter((a) => a.startsWith('-')).join('');
-        const pathArg = args.find((a) => !a.startsWith('-'))?.toLowerCase().replace(/\/$/, '');
+        const pathArg = args
+          .find((a) => !a.startsWith('-'))
+          ?.toLowerCase()
+          .replace(/^~\//, '')
+          .replace(/\/$/, '');
         const showLong = flags.includes('l');
         const showAll = flags.includes('a');
         const targetDir: DirKey =
@@ -1588,7 +1831,12 @@ export function TerminalModal({
               ? '~/about'
               : pathArg === 'notes'
                 ? '~/notes'
-                : pathArg === '~'
+                : pathArg === '~' ||
+                    pathArg === '..' ||
+                    pathArg === 'home' ||
+                    pathArg === '/home' ||
+                    pathArg === '/home/nilesh' ||
+                    pathArg === '/home/guest'
                   ? '~'
                   : cwd;
 
@@ -1598,22 +1846,38 @@ export function TerminalModal({
               ? `-rw-r--r--  nilesh  ${p.year.padEnd(8, ' ')}  ${p.slug}.md`
               : `${p.slug}.md`,
           );
-          pushEntry(trimmed, [{ text: showLong ? rows.join('\n') : rows.join('  ') }]);
+          pushEntry(displayCmd, [{ text: showLong ? rows.join('\n') : rows.join('  ') }], undefined, false, promptKind);
           return;
         }
         if (targetDir === '~/about') {
           const files = ['bio.txt', 'education.txt', 'highlights.txt', 'certs.txt', 'events.txt'];
-          pushEntry(trimmed, [
-            {
-              text: showLong
-                ? files.map((f) => `-rw-r--r--  nilesh  Dec 2026  ${f}`).join('\n')
-                : files.join('  '),
-            },
-          ]);
+          pushEntry(
+            displayCmd,
+            [
+              {
+                text: showLong
+                  ? files.map((f) => `-rw-r--r--  nilesh  Dec 2026  ${f}`).join('\n')
+                  : files.join('  '),
+              },
+            ],
+            undefined,
+            false,
+            promptKind,
+          );
           return;
         }
         if (targetDir === '~/notes') {
-          pushEntry(trimmed, NOTES.map((n) => ({ text: `[${n.source}] ${n.title}` })));
+          pushEntry(
+            displayCmd,
+            NOTES.map((n) => ({
+              text: showLong
+                ? `-rw-r--r--  nilesh  ${n.date.padEnd(8, ' ')}  [${n.source}] ${n.title}`
+                : `[${n.source}] ${n.title}`,
+            })),
+            undefined,
+            false,
+            promptKind,
+          );
           return;
         }
 
@@ -1621,7 +1885,7 @@ export function TerminalModal({
           ...(showAll
             ? [
                 { perms: 'drwxr-xr-x', name: './', date: 'Dec 2026' },
-                { perms: '-rw-r--r--', name: '../', date: 'Dec 2026' },
+                { perms: 'drwxr-xr-x', name: '../', date: 'Dec 2026' },
                 { perms: '-rw-r--r--', name: '.bashrc', date: 'Dec 2026' },
                 { perms: '-rw-r--r--', name: '.gitconfig', date: 'Dec 2026' },
                 { perms: '-rw-r--r--', name: '.profile', date: 'Dec 2026' },
@@ -1636,7 +1900,7 @@ export function TerminalModal({
           { perms: '-rw-r--r--', name: 'contact.txt', date: 'Dec 2026' },
         ];
         pushEntry(
-          trimmed,
+          displayCmd,
           showLong
             ? entriesList.map((e) => ({
                 text: `${e.perms}  nilesh  ${e.date}  ${e.name}`,
@@ -1651,6 +1915,9 @@ export function TerminalModal({
                   text: entriesList.filter((e) => !e.name.endsWith('/')).map((e) => e.name).join('  '),
                 },
               ],
+          undefined,
+          false,
+          promptKind,
         );
         return;
       }
@@ -1727,6 +1994,7 @@ export function TerminalModal({
           './README.md',
           './skills.txt',
           './contact.txt',
+          './.bashrc',
           './.gitconfig',
           './.profile',
           './.theme',
@@ -1745,23 +2013,54 @@ export function TerminalModal({
 
       case 'man': {
         const page = MAN_PAGES[argLower];
-        if (!page) {
-          pushEntry(trimmed, [
-            {
-              text: argLower
-                ? `No manual entry for ${argLower}. Available: ${Object.keys(MAN_PAGES).join(', ')}`
-                : `usage: man <${Object.keys(MAN_PAGES).join('|')}>`,
-              tone: 'muted',
-            },
-          ]);
+        const topic = HELP_TOPICS[argLower];
+        if (!page && !topic) {
+          pushEntry(
+            displayCmd,
+            [
+              {
+                text: argLower
+                  ? `No manual entry for ${argLower}`
+                  : 'What manual page do you want?\nFor example, try `man ls` or `man export`.',
+                tone: argLower ? 'error' : 'muted',
+              },
+            ],
+            undefined,
+            Boolean(argLower),
+            promptKind,
+          );
+          return;
+        }
+        if (page) {
+          pushEntry(
+            displayCmd,
+            page.map((line) => ({
+              text: line,
+              tone: /^[A-Z ()]+$/.test(line) ? ('head' as const) : ('default' as const),
+            })),
+            undefined,
+            false,
+            promptKind,
+          );
           return;
         }
         pushEntry(
-          trimmed,
-          page.map((line) => ({
-            text: line,
-            tone: /^[A-Z ()]+$/.test(line) ? ('head' as const) : ('default' as const),
-          })),
+          displayCmd,
+          [
+            { text: 'NAME', tone: 'head' },
+            { text: `  ${argLower} - ${topic.lines[0]}` },
+            { text: 'SYNOPSIS', tone: 'head' },
+            { text: `  ${topic.usage}` },
+            ...(topic.lines.length > 1
+              ? [
+                  { text: 'DESCRIPTION', tone: 'head' as const },
+                  ...topic.lines.slice(1).map((l) => ({ text: `  ${l}` })),
+                ]
+              : []),
+          ],
+          undefined,
+          false,
+          promptKind,
         );
         return;
       }
@@ -1819,23 +2118,80 @@ export function TerminalModal({
           pushEntry(trimmed, [{ text: 'usage: cat <file|slug> (try: man cat)', tone: 'muted' }]);
           return;
         }
-        printFile(argStr, trimmed);
+        printFile(argStr, displayCmd);
         return;
 
-      case 'help':
-        pushEntry(trimmed, [
-          { text: 'interactive menus (↑/↓ or j/k + Enter, touch on mobile):', tone: 'head' },
-          { text: '  gh           gh repo list / view / open / status' },
-          { text: '  projects     browse & open hackathon builds' },
-          { text: 'filesystem & search:', tone: 'head' },
-          { text: '  ls [-la] | cd <dir> | pwd | tree | cat <file> | grep <q> | find <q>' },
-          { text: 'site & shell:', tone: 'head' },
-          { text: '  goto <tab> | theme [set light|dark] | resume | man <cmd>' },
-          { text: '  whoami | id | hostname | uname -a | uptime | env | export | unset | date' },
-          { text: '  alias | unalias | source ~/.bashrc | echo | history [-c] | reset | clear' },
-          { text: '  prompts: PS1/PS2/PS3/USER (supports \\u \\h \\w \\$ \\t \\n and ANSI colors)', tone: 'muted' },
-        ]);
+      case 'help': {
+        const shortOnly = args[0] === '-s';
+        const topicArg = (shortOnly ? args[1] : args[0])?.toLowerCase();
+
+        if (topicArg) {
+          const topic = HELP_TOPICS[topicArg];
+          if (!topic) {
+            pushEntry(
+              displayCmd,
+              [
+                {
+                  text: `nsh: help: no help topics match '${topicArg}'.  Try 'help help'.`,
+                  tone: 'error',
+                },
+              ],
+              undefined,
+              true,
+              promptKind,
+            );
+            return;
+          }
+          pushEntry(
+            displayCmd,
+            shortOnly
+              ? [{ text: `${topicArg}: ${topic.usage}` }]
+              : [
+                  { text: `${topicArg}: ${topic.usage}`, tone: 'head' },
+                  ...topic.lines.map((line) => ({ text: `    ${line}` })),
+                ],
+            undefined,
+            false,
+            promptKind,
+          );
+          return;
+        }
+
+        const headerLines: TerminalLine[] = [
+          { text: `GNU nsh, version ${PROFILE.version.replace(/^v/, '')}(1)-release (x86_64-pc-linux-gnu)`, tone: 'head' },
+          { text: "These shell commands are defined internally.  Type `help' to see this list.", tone: 'muted' },
+          { text: "Type `help name' to find out more about the command `name'.  (or `<cmd> --help`)", tone: 'muted' },
+          { text: '' },
+        ];
+        const summaryPairs = [
+          "alias [name[='val']]               gh [repo list|view|open|status]",
+          'cat <file|slug>                    goto <home|projects|activity|about>',
+          'cd [dir|~|home|..|-]               grep <pattern>',
+          'clear  (Ctrl+L)                    help [-s] [pattern]',
+          'date                               history [-c]',
+          'echo [text|$VAR]                   hostname | id | uname [-a|-r]',
+          'env | printenv                     ls [-la] [dir]',
+          'exit | quit  (Ctrl+D)              man <cmd> | neofetch',
+          "export [PS1|PS2|PS3|USER=...]      open | xdg-open <target>",
+          'find [query]                       projects | pwd | reset | resume',
+          'source ~/.bashrc                   theme [light|dark|toggle]',
+          'tree                               unalias [-a] <name>',
+          'unset <PS1|PS2|PS3|USER>           uptime | whoami',
+        ];
+        pushEntry(
+          displayCmd,
+          [
+            ...headerLines,
+            ...summaryPairs.map((text) => ({ text })),
+            { text: '' },
+            { text: 'Use + in the top bar to open another terminal tab (pts/0, pts/1, ...).', tone: 'muted' },
+          ],
+          undefined,
+          false,
+          promptKind,
+        );
         return;
+      }
 
       case 'whoami':
       case 'about':
@@ -2210,8 +2566,8 @@ export function TerminalModal({
                     }}
                     className={`group flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-t-md border-x border-t px-2.5 transition-colors ${
                       sessions.length > 1
-                        ? 'max-w-[195px] sm:max-w-[235px]'
-                        : 'max-w-[250px] sm:max-w-[300px]'
+                        ? 'max-w-[210px] sm:max-w-[270px]'
+                        : 'max-w-[260px] sm:max-w-[320px]'
                     } ${
                       isActive
                         ? 'relative top-[1px] border-white/[0.1] border-t-emerald-400/80 bg-[#141416] text-zinc-100'
